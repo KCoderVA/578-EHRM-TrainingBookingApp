@@ -22,6 +22,10 @@ limitations under the License.
 **Package resource GUID:** `0d7d81d1-4b8d-4ac2-9a6e-32b776aaf4ca`
 **Component version:** v1.0.0 (new at project v1.2.7)
 
+> **Status @ v1.3.7:** v1.0.0 is the released, documented flow described below. Two later development
+> snapshots of the same flow (v1.3.0 and v1.3.6, exported September 2026) are tracked next to it but are
+> **not part of any release** - see [Development snapshots (unreleased)](#development-snapshots-unreleased).
+
 ## Purpose
 
 This automated cloud flow ingests the recurring TMS Program Completion Detail CSV delivered by the
@@ -53,8 +57,9 @@ TMS automated reporting service (approximately every 6 hours)
   -> Power BI refresh reads the canonical SharePoint CSV
 ```
 
-The Power BI dataset refresh is not initiated by this flow. Refresh scheduling and credentials remain
-Power BI service configuration concerns.
+The Power BI dataset refresh is not initiated by this (v1.0.0) flow; the unreleased v1.3.6 snapshot does
+start refreshes (see [Development snapshots](#development-snapshots-unreleased)). Refresh scheduling and
+credentials remain Power BI service configuration concerns.
 
 ## Trigger and filters
 
@@ -66,7 +71,7 @@ The `When_a_new_email_arrives_(V3)` trigger uses Office 365 Outlook `OnNewEmailV
 | Sender | `TMS-NoReply@va.ns2cloud.com` |
 | Include attachments | `true` |
 | Only messages with attachments | `true` |
-| Subject filter | None |
+| Subject filter | None in the released v1.0.0 export (the unreleased v1.3.0 snapshot adds one) |
 | Split-on behavior | One flow run per message returned by the trigger |
 
 The trigger does not itself guarantee a CSV attachment. The attachment loop applies a separate,
@@ -115,6 +120,9 @@ On import, map them to authorized connections in the target environment. The Out
 access to the monitored mailbox; the SharePoint identity needs edit rights on the canonical file and
 contribute rights in the archive folder.
 
+This table describes the released v1.0.0 flow. The unreleased v1.3.6 snapshot also binds Teams, Power BI,
+and Excel Online (Business) connections.
+
 ## SharePoint and Power BI contract
 
 | Item | Contract |
@@ -130,6 +138,9 @@ Treat the canonical file path and CSV schema as an integration contract. Renamin
 folder, file, or CSV columns can break the flow or Power BI refresh.
 
 ## Known risks and recommended hardening
+
+These items describe the released v1.0.0 flow. For how the unreleased snapshots differ, see
+[Development snapshots (unreleased)](#development-snapshots-unreleased).
 
 1. **Downstream actions are outside the CSV condition.** If an email contains a non-CSV attachment,
    `GetAttatchment` is skipped but `Compose(rawContent_fromAttatchedCSV)` still runs after the condition
@@ -166,6 +177,61 @@ folder, file, or CSV columns can break the flow or Power BI refresh.
 9. Test non-CSV, uppercase `.CSV`, empty, malformed, quoted-comma, duplicate, and multiple-attachment
    cases before production approval.
 
+## Development snapshots (unreleased)
+
+Two later iterations of this flow are tracked as unpacked flow packages next to the released v1.0.0 export.
+They are **work-in-progress references, not releases**, and the risk list and deployment checklist above
+were written for v1.0.0. Both snapshots were exported under a different display name,
+`578EHRMTrainingApp_onEmailFromTMSReport-SaveAttatchedCSV` (spelled as exported), and share package
+resource `d0468a0c-bd8f-4c7c-bcc9-bc3acff57657`.
+
+| Snapshot | Package label | Exported | Connections | Shape |
+|---|---|---|---|---|
+| v1.3.0 | `v1.3.0_578EHRMTrainingApp_onEmailFromTMSReport-SaveAttatchedCSV` | 2026-09-10 | Outlook, SharePoint | 7 actions: one attachment loop with a `.csv` condition |
+| v1.3.6 | `v1.3.6_578EHRMTrainingApp_onEmailFromTMSReport-SaveAttatchedCSV` | 2026-09-25 | Outlook, SharePoint, Teams, Power BI, Excel Online (Business) | 98 actions including nested ones: a testing-marker condition with six iteration branches (v1-v6) |
+
+The snapshot folders hold the longest file paths in the repository (about 200 characters from the repository
+root). On Windows, if a clone or checkout fails with "Filename too long", run
+`git config --global core.longpaths true` or clone into a shorter folder.
+
+### v1.3.0 - simplified archive chain
+
+The trigger keeps the released recipient, sender, and attachment filters and **adds a subject filter**
+(`[EXTERNAL] Background Report Job Notification`). Inside the `.csv` condition the flow retrieves the
+attachment, then updates the canonical SharePoint CSV and (in parallel) creates a dated `.csv` copy in
+`TMS_Reports/archives`, reads the canonical file back, and creates a dated `.xlsx` file in the same
+folder. The v1.0.0 Compose/Select row-parsing branch is gone.
+
+### v1.3.6 - iteration container with Power BI and Teams steps
+
+The trigger keeps the recipient, sender, and attachment filters but **has no subject filter**. A top-level
+`Conditional(TESTING_CONTAINER)` runs the newest iteration (`v6_ForEach(emailAttatchment)`) when the email
+subject does not contain a testing marker; the five earlier iterations stay in its else branch and run only
+when the marker is present. What each iteration contains:
+
+| Iteration | Contents |
+|---|---|
+| v1 | The v1.3.0 shape: canonical update, dated archive copies, and a read-back of the canonical file. |
+| v2 | An Excel Online (Business) **Run script** (Office Script) step. |
+| v3 | Compose/Select row processing, a Power BI dataset refresh, a delay, and a Teams chat post. |
+| v4 | Compose/Select row processing with a **Filter array** step; no Power BI or Teams actions. |
+| v5 | Power BI dataset queries, a goal read, two goal check-ins, a dataset refresh, a delay, and a Teams chat post. |
+| v6 | The v5 goal chain inside a `Scope`; a two-step rewrite of the primary CSV with fixed delays (5 seconds and 5 minutes); a read-back with row counting; refreshes of the `578-EHRM-Training-Details-Reports`, `EHRM-TMS-Scorecard`, and `newVersion` datasets; before/after file-metadata reads; and two Flow-bot chat posts. |
+
+Differences from the v1.0.0 known risks, limited to what the exports show:
+
+- **v1.3.0:** every action sits inside the `.csv` condition and the unused parsing branch no longer exists,
+  so risks 1, 4, and 5 do not apply; the new subject filter narrows risk 8. Archive file names still use
+  raw `utcNow()` (risk 3), and there is still no failure notification (risk 7).
+- **v1.3.6:** the trigger no longer has the v1.3.0 subject filter, so risk 8 applies as in v1.0.0. The v6
+  archive name uses an Eastern-time `yyyy.MM.dd_HH:mm:ss` stamp that still contains `:` characters
+  (risk 3). The Power BI and goal actions reference tenant-specific workspace, dataset, scorecard, and goal
+  identifiers that must be re-bound in any other environment.
+
+Before promoting either snapshot to a release, re-export it as a clean package, restore a subject or
+report-name check, re-run the validation checklist above, and update this README and the root
+[CHANGELOG](../../../CHANGELOG.md).
+
 ## Source artifacts
 
 - `.unpacked/manifest.json` - package metadata and resource dependencies.
@@ -175,6 +241,10 @@ folder, file, or CSV columns can break the flow or Power BI refresh.
 - `connectionsMap.json` - exported connection resource IDs.
 - `.zip/` - original legacy export package (git-ignored/local-only).
 - `.json/` - optional local export staging (currently empty).
+- `v1.3.0_578EHRMTrainingApp_onEmailFromTMSReport-SaveAttatchedCSV/.unpacked/` - unreleased v1.3.0 snapshot
+  (package manifest, flow asset index, `definition.json`, `apisMap.json`, `connectionsMap.json`).
+- `v1.3.6_578EHRMTrainingApp_onEmailFromTMSReport-SaveAttatchedCSV/.unpacked/` - unreleased v1.3.6 snapshot
+  (same layout).
 
 ## Security and privacy
 
@@ -182,4 +252,5 @@ The TMS report contains internal employee training records. Keep CSV/PBIX artifa
 control, use least-privilege connector identities, restrict the SharePoint library and archive folder,
 and follow the repository security policy before sharing logs or run outputs. The unpacked definition
 also contains internal email addresses, URLs, resource IDs, and embedded connection identifiers; it does
-not contain connector credentials or access tokens.
+not contain connector credentials or access tokens. The snapshot definitions follow the same rule and
+additionally embed Power BI workspace, dataset, scorecard, and goal identifiers.

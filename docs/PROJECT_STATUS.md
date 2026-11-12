@@ -2,13 +2,25 @@
 
 This document describes the current public state of the 578 EHRM Training App repository and what is included/excluded as of the latest release.
 
-## Status summary (v1.3.6)
+## Status summary (v1.3.7)
 
-- **Release type (v1.3.6)**: Patch / Documentation — adds the GitHub Pages project overview [`docs/index.html`](index.html) (executive summary, KPI tiles, charts, screenshots, architecture, data model, flows, import QuickStart, roadmap) plus a `docs/.nojekyll` marker. No Canvas app, flow, SharePoint, or analytics changes; all component versions below are unchanged from v1.3.5.
+- **Release type (v1.3.7)**: Feature — adds the **Student 1-Week Reminder** Power Automate flow (component v1.4.0): a daily 7:00 a.m. Central run that emails and Teams-messages every student whose class starts within the next 7 days (manager copied when a valid `@va.gov` address exists) and stamps the reservation so nobody is reminded twice. Also stages two unreleased development snapshots of the TMS ingestion flow, the browser-based Super User Registration dashboard (`src/scripts/exec-dashboard-v4.html`), and a documentation catch-up. No Canvas app, SharePoint schema, or solution-manifest changes.
+- **Project release**: v1.3.7 (2026-11-12)
+- **Post-import actions (Student 1-Week Reminder flow)**: import the legacy package (**Create as new**, so the v0.2.0 flow is not replaced) → map the SharePoint / Outlook / Teams connections → confirm the internal column names → run in **test mode** (`varTestMode = true`; test runs still stamp the reservations they touch) → **clear `reminderStudent1wPreClass_text` on the rows stamped during testing** → switch live (`varTestMode = false`) → turn the flow **Off after the Dec 9, 2026 classes**.
+- **Component versions (current baseline)**:
+  - Canvas app: **v1.3.5** (unchanged) — see [src/powerApps/README.md](../src/powerApps/README.md).
+  - Power Automate: **five flows** — `AppUserList` v0.1.1, `SendReminders` (class-confirmation flow v0.2.0 **and the new Student 1-Week Reminder flow v1.4.0**), `CreateBackups` v0.1.0, and `parseTMSReportsToSharePoint` v1.0.0 (v1.3.0 / v1.3.6 development snapshots included but unreleased). See [src/powerAutomate/README.md](../src/powerAutomate/README.md) and [src/powerAutomate/SendReminders/README.md](../src/powerAutomate/SendReminders/README.md).
+  - SharePoint: v1.0.12 (unchanged) — see [src/sharePoint/README.md](../src/sharePoint/README.md).
+  - Analytics & tooling: Power BI assets unchanged; new standalone dashboard under [src/scripts/](../src/scripts/) — see [src/scripts/README.md](../src/scripts/README.md) and [src/analytics/README.md](../src/analytics/README.md).
+  - `src/solution.xml`: v1.3.5 (unchanged; regenerated only by `pac solution export`).
+
+### Previous release (v1.3.6)
+
+- **Release type (v1.3.6)**: Patch / Documentation — added the GitHub Pages project overview [`docs/index.html`](index.html) (executive summary, KPI tiles, charts, screenshots, architecture, data model, flows, import QuickStart, roadmap) plus a `docs/.nojekyll` marker. No Canvas app, flow, SharePoint, or analytics changes.
 - **Project release**: v1.3.6 (2026-10-07)
 - **Post-merge action**: enable GitHub Pages on the public mirror (*Settings → Pages → `main` / `/docs`*).
 
-### Previous release (v1.3.5)
+### Earlier release (v1.3.5)
 
 - **Release type (v1.3.5)**: Feature / Minor — Canvas app data-source-modernization and reliability release (v1.1.20 → v1.3.5). Aligns the project-wide `VERSION` to the Canvas component version.
 - **Highlights**: supervisor scheduling (`POCSUPERVISOR`) re-based from the national `Learning Lab Sessions` list onto the app-owned `MasterScheduleList` (new `scenarioDescription_multitext` column + in-app back-fill); the `Success` screen was corrected (`BindingErrorCount` 24 → 3, closing v1.1.20 KI-02); `ManageUsers` captures richer Entra/Graph profile + manager-chain data; live Graph people-pickers; the unused Microsoft Teams connector was removed (closing KI-03); the `Screen1` Power BI dashboard was re-pointed and re-enabled; and an app-wide classic → modern control migration completed (raising an accessibility backlog tracked in the v1.3.5 known-issues doc).
@@ -23,6 +35,7 @@ This document describes the current public state of the 578 EHRM Training App re
 
 | Version | Date | Type |
 |---------|------|------|
+| v1.3.7 | 2026-11-12 | Feature (Power Automate) — added the Student 1-Week Reminder flow (component v1.4.0: daily 7:00 a.m. Central email + Teams reminder for classes starting within 7 days, test mode, idempotent stamp); staged unreleased TMS-flow development snapshots (v1.3.0, v1.3.6) and the Super User Registration dashboard (`exec-dashboard-v4.html`); documentation catch-up; no Canvas / SharePoint / solution changes |
 | v1.3.6 | 2026-10-07 | Patch (documentation) — added the GitHub Pages project overview `docs/index.html` (leadership KPIs/charts + developer architecture/import guide) and `docs/.nojekyll`; no component changes |
 | v1.3.5 | 2026-09-29 | Minor (Canvas app) — v1.1.20 → v1.3.5: supervisor scheduling re-based from `Learning Lab Sessions` onto `MasterScheduleList` (new `scenarioDescription_multitext` column + in-app back-fill); `Success` binding errors 24 → 3 (KI-02 closed); richer Entra/Graph user + manager capture on `ManageUsers`; live Graph people-pickers; Microsoft Teams connector removed (KI-03 closed); `Screen1` Power BI re-pointed & re-enabled; app-wide classic → modern control migration (accessibility backlog noted). Project `VERSION` aligned 1.2.8 → 1.3.5 |
 | v1.2.7 | 2026-09-16 | Minor (Power Automate / analytics) — added recurring TMS report email ingestion, canonical SharePoint CSV replacement, archive copies, Power BI lineage documentation, and source-level flow analysis/hardening guidance |
@@ -53,10 +66,11 @@ See the root [CHANGELOG.md](../CHANGELOG.md) and [docs/release-notes/](release-n
 ## What is in this repository
 
 - **Unpacked sources** (for code review/diffing) for the Power Apps Canvas app and Power Automate flows; also includes `src/solution.xml` (Power Platform solution manifest, corrected in v0.3.4 to reflect 578 EHRM Training App identity and components).
+- **Power Automate flows (five)**: `AppUserList`, `SendReminders` (class-confirmation v0.2.0 + the Student 1-Week Reminder flow v1.4.0, added v1.3.7), `CreateBackups`, and `parseTMSReportsToSharePoint` (v1.0.0, with unreleased v1.3.0 / v1.3.6 development snapshots). Importable legacy-package source lives in each flow's `.unpacked/` folder (plus re-exports where a flow was re-exported after import); see [src/powerAutomate/README.md](../src/powerAutomate/README.md).
 - **Project overview page**: [`docs/index.html`](index.html) — self-contained GitHub Pages landing page for executives and implementing developers (added v1.3.6).
 - **Documentation & runbooks**: `config/architecture/ARCHITECTURE.md`, `config/runbooks/ALM-RUNBOOK.md` (local-only; git-ignored; folder relocated to `archive/src/config/` as of v0.3.8), component-level READMEs under `src/`, and release notes under `docs/release-notes/`.
 - **VS Code workspace configuration**: task definitions for common PAC CLI operations (canvas pack/unpack, solution export/unpack), recommended extensions, editor settings.
-- **Scripts & hooks**: PowerShell dev-profile bootstrap (`Ensure-DevProfile.ps1`), Power Apps web helper (`powerapps-web.ps1`), workspace backup (`backupProject.ps1`), pre-commit/pre-push hooks.
+- **Scripts, hooks & tools**: PowerShell dev-profile bootstrap (`Ensure-DevProfile.ps1`), tool-shim restore (`Restore-CustomToolShims.ps1`), Power Apps web helper (`powerapps-web.ps1`), workspace backup (`backupProject.ps1`), pre-commit/pre-push hooks, and the browser-based **Super User Registration dashboard** (`exec-dashboard-v4.html`, added v1.3.7). See [src/scripts/README.md](../src/scripts/README.md).
 - **SharePoint list data & search config**: raw list exports under `src/sharePoint/list/<listName>/local/` (local-only) and a tracked search configuration export at `src/sharePoint/searchConfig/SearchConfiguration.xml`. See [src/sharePoint/README.md](../src/sharePoint/README.md).
 - **Analytics**: Power BI reports/templates, SQL assets, and the TMS reporting area. Local TMS PBIX/data files are git-ignored; the flow source and data-lineage documentation are tracked. See [src/analytics/README.md](../src/analytics/README.md).
 - **GitHub community files**: PR template, issue templates (including `commit_message-TEMPLATE.md` added in v0.3.4), security policy, contributing guide, Copilot instructions.
@@ -68,6 +82,7 @@ See the root [CHANGELOG.md](../CHANGELOG.md) and [docs/release-notes/](release-n
   - **Exception:** Canvas `.msapp` packages are force-tracked via `.gitignore` `!*.msapp`, so the current release package (`src/powerApps/.msapp/v1.3.5_578EHRMTrainingApp.msapp`) *is* committed to the repo alongside its unpacked source.
   - For releases, attach exports to a GitHub Release if you need distributable artifacts.
 - **Compressed archive files** (`.zip`, `.7z`, `.gz`, `.rar`, `.tar`, etc.) — broadly git-ignored as of v0.3.6 to prevent large binary exports from entering the repo.
+  - This includes the legacy-export packages under each flow's `.zip/` folder (for example the Student 1-Week Reminder test-import iterations); only the unpacked source of the packages that were actually imported or re-exported is tracked.
 - **Spreadsheet and data list files** (`.csv`, `.xlsx`, `.xls`, `.ods`, `.tsv`, etc.) — broadly git-ignored as of v0.3.6 to prevent PII or sensitive VA data from being committed accidentally. Use `!path/to/file` negation entries in `.gitignore` to selectively expose sanitized public-facing files.
 - **Any folder literally named `local/`** — broadly git-ignored as of v0.3.8 (e.g., `assets/local/`, `src/analytics/*/local/`, `src/sharePoint/list/*/local/`), in addition to the extension-based rules above.
 - **Configuration, runbooks, and tooling** under `config/` — fully git-ignored as of v0.3.6. **Resolved as of v0.3.8**: the 3 files formerly tracked under `config/` (`ARCHITECTURE.md`, `ALM-RUNBOOK.md`, `alm.ps1`) have been untracked (`git rm --cached -r config/`) and the local folder relocated to `archive/src/config/`.
@@ -98,7 +113,7 @@ The RBAC logic (introduced in v0.8.14 and matured through v1.0.12) is resolved o
 
 ### Connectors & data sources
 
-- **Connectors**: Office 365 Outlook, Office 365 Users, and SharePoint. *(The unused Microsoft Teams connector was removed from the Canvas app in v1.3.5 — it was a never-wired placeholder.)* The v1.2.7 TMS flow uses Outlook and SharePoint embedded connections.
+- **Connectors**: Office 365 Outlook, Office 365 Users, and SharePoint in the Canvas app. *(The unused Microsoft Teams connector was removed from the Canvas app in v1.3.5 — it was a never-wired placeholder.)* Flows: the v1.2.7 TMS flow uses Outlook and SharePoint embedded connections; the class-confirmation reminder flow (v0.2.0) and the new Student 1-Week Reminder flow (v1.4.0, added v1.3.7) use SharePoint, Outlook, and Teams (adaptive-card posts); the unreleased TMS development snapshots additionally use Power BI (dataset refresh/query, goals) and Teams.
 - **Data sources**: SharePoint lists (`Desk Reservations`, `DeskAccessControl`, `Desks`, `MasterScheduleList` — with the new v1.3.5 `scenarioDescription_multitext` column, `SuperUserList`, `backupList_DeskReservations`, `Learning Lab Sessions` — active usage being deprecated in favor of `MasterScheduleList`), Outlook actions, O365 Users search/profile/photo actions.
 - **Reporting file source**: secured SharePoint `TMS_Reports/TMSProgramCompletion_DetailedReport.csv`, replaced from incoming TMS attachment bytes and consumed by the internal 578 EHRM Training Details Power BI report.
 
@@ -119,10 +134,11 @@ Before tagging/publishing a release:
 
 ## Next steps / roadmap (high level)
 
-- **Harden the new TMS ingestion flow** — validate the exact report filename/subject, move attachment-dependent parsing inside the CSV branch, format archive timestamps safely, add explicit failure notifications, and decide whether to complete or remove the currently unused parsing branch.
+- **Harden the new TMS ingestion flow** — validate the exact report filename/subject, move attachment-dependent parsing inside the CSV branch, format archive timestamps safely, add explicit failure notifications, and decide whether to complete or remove the currently unused parsing branch. Also decide which development-snapshot features (subject filter, archive `.xlsx`, Power BI dataset refresh / goal check-ins, admin Teams alert — see the unreleased v1.3.0 / v1.3.6 snapshots) graduate into the next released TMS flow version.
 - **Validate reporting operations** — run edge-case attachment tests, reconcile SharePoint row/header counts to TMS, confirm archive creation/retention, and verify the separately scheduled Power BI refresh.
 - Populate `DeskAccessControl` list with correct `AccessLevel_Text` values for all intended users, and decide the unknown-user default (currently `User`, ideally `AccessDenied`) to fully activate the RBAC system.
-- **Build/validate trainer-approval and reminder Power Automate flows** — the reminder flow (`SendReminders`) was **added in v0.12.3**; validate its end-to-end wiring to the reservation/schedule lifecycle. The trainer-approval flow is still pending.
+- **Operate the reminder flows and build trainer approval** — the Student 1-Week Reminder flow (v1.4.0, added v1.3.7) is built and import-tested in test mode: complete go-live (`varTestMode = false`), watch the first live runs, and turn it **Off after the Dec 9, 2026 classes**. The class-confirmation flow (`SendReminders` v0.2.0) is unchanged; the trainer-approval flow is still pending.
+- **Harden the Super User Registration dashboard** — vendor PapaParse locally (it is currently loaded from `cdnjs.cloudflare.com`) so `src/scripts/exec-dashboard-v4.html` also works on restricted or offline networks.
 - **Burn down remaining App Checker findings** — `BindingErrorCount` improved to `120` in v0.12.2 but should be reduced further before broad production load.
 - ~~Finish reconciling version strings~~ — **done in v0.12.2** (`varRepoVersion`, package label, and manifest description are now aligned at `0.12.2`).
 - ~~Persist the Class/Session Picker selections~~ — **done in v0.9.26** (retained in v0.12.2).

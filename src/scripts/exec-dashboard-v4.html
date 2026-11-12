@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<!--
+Copyright 2025-2026 Coder, Kyle J. (github.com/KCoderVA)
+
+Licensed under the Apache License, Version 2.0 (the "License");
+you may not use this file except in compliance with the License.
+You may obtain a copy of the License at
+
+    http://www.apache.org/licenses/LICENSE-2.0
+
+Unless required by applicable law or agreed to in writing, software
+distributed under the License is distributed on an "AS IS" BASIS,
+WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+See the License for the specific language governing permissions and
+limitations under the License.
+-->
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Super User Registration — Reusable Dashboard (v4)</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif; background:linear-gradient(135deg,#0f2027,#203a43 55%,#2c5364); color:#e8eef2; min-height:100vh; padding:26px 18px 60px; }
+  .wrap { max-width:1240px; margin:0 auto; }
+  header.page { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px; border-bottom:3px solid #e03e2d; padding-bottom:16px; margin-bottom:22px; }
+  header.page h1 { font-size:24px; font-weight:700; }
+  header.page p { font-size:13px; color:#9fb4c0; margin-top:4px; }
+  .badge { background:#1f4e79; padding:8px 15px; border-radius:22px; font-size:12px; font-weight:600; border:1px solid #3a6ea5; }
+
+  /* upload panel */
+  .upload-panel { background:rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.14); border-radius:16px; padding:20px 22px; margin-bottom:24px; }
+  .upload-panel h2 { font-size:16px; margin-bottom:6px; }
+  .upload-panel .hint { font-size:12.5px; color:#9fb4c0; margin-bottom:16px; line-height:1.5; }
+  .drop-grid { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+  @media(max-width:720px){ .drop-grid{grid-template-columns:1fr;} }
+  .drop { border:2px dashed rgba(255,255,255,.25); border-radius:12px; padding:20px; text-align:center; cursor:pointer; transition:all .2s; background:rgba(255,255,255,.03); }
+  .drop:hover, .drop.drag { border-color:#3a6ea5; background:rgba(58,110,165,.12); }
+  .drop .dt { font-weight:700; font-size:14px; margin-bottom:4px; }
+  .drop .ds { font-size:12px; color:#9fb4c0; }
+  .drop .status { margin-top:10px; font-size:12.5px; font-weight:600; }
+  .status.ok { color:#5fd77f; } .status.err { color:#ff7d6e; } .status.wait { color:#f0a500; }
+  .drop input[type=file]{ display:none; }
+  .run-row { margin-top:16px; display:flex; gap:12px; align-items:center; flex-wrap:wrap; }
+  .btn-primary { background:linear-gradient(90deg,#1e7e34,#28a745); color:#fff; border:none; padding:11px 22px; border-radius:10px; font-size:14px; font-weight:700; cursor:pointer; transition:transform .15s, box-shadow .15s, opacity .2s; }
+  .btn-primary:hover:not(:disabled){ transform:translateY(-1px); box-shadow:0 6px 16px rgba(40,167,69,.5); }
+  .btn-primary:disabled{ opacity:.4; cursor:not-allowed; }
+  .col-note { font-size:12px; color:#9fb4c0; }
+  .col-map { margin-top:14px; display:none; gap:12px; flex-wrap:wrap; }
+  .col-map.show{ display:flex; }
+  .col-map label { font-size:12px; color:#c2d2dc; display:flex; flex-direction:column; gap:4px; }
+  .col-map select { background:rgba(255,255,255,.08); color:#fff; border:1px solid rgba(255,255,255,.2); border-radius:7px; padding:6px 9px; font-size:12px; min-width:180px; }
+
+  #dashboard { display:none; }
+  .kpi-strip { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:14px; margin-bottom:26px; }
+  .kpi { background:rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.12); border-radius:14px; padding:16px 18px; position:relative; overflow:hidden; }
+  .kpi::before { content:""; position:absolute; top:0; left:0; height:4px; width:100%; }
+  .kpi.a::before{background:#3a6ea5;} .kpi.b::before{background:#28a745;} .kpi.c::before{background:#e03e2d;} .kpi.d::before{background:#f0a500;}
+  .kpi .l { font-size:11px; letter-spacing:.7px; text-transform:uppercase; color:#9fb4c0; font-weight:600; }
+  .kpi .v { font-size:32px; font-weight:800; margin-top:6px; }
+  .kpi .s { font-size:12px; color:#c2d2dc; margin-top:3px; }
+
+  .container { border-radius:16px; margin-bottom:20px; overflow:hidden; border:1px solid rgba(255,255,255,.14); }
+  .c-head { display:flex; align-items:center; gap:14px; cursor:pointer; padding:20px 22px; font-size:19px; font-weight:700; user-select:none; }
+  .c-head:hover { filter:brightness(1.08); }
+  .c-head .chev { margin-left:auto; transition:transform .3s; font-size:15px; }
+  .c-head.open .chev { transform:rotate(180deg); }
+  .c-head .count-pill { font-size:13px; font-weight:700; padding:4px 13px; border-radius:20px; background:rgba(0,0,0,.28); }
+  .head-reg { background:linear-gradient(90deg,rgba(30,126,52,.55),rgba(40,167,69,.32)); }
+  .head-not { background:linear-gradient(90deg,rgba(176,42,42,.55),rgba(224,62,45,.32)); }
+  .c-body { padding:0 22px; max-height:0; overflow:hidden; transition:max-height .45s ease, padding .3s; background:rgba(255,255,255,.04); }
+  .c-body.open { max-height:100000px; padding:22px; }
+
+  .bulk-bar { display:flex; gap:12px; flex-wrap:wrap; align-items:center; margin-bottom:20px; padding:16px; background:rgba(224,62,45,.14); border:1px solid rgba(224,62,45,.4); border-radius:12px; }
+  .btn-bulk { background:linear-gradient(90deg,#b02a2a,#e03e2d); color:#fff; text-decoration:none; border:none; padding:12px 20px; border-radius:10px; font-size:14px; font-weight:700; cursor:pointer; transition:transform .15s, box-shadow .15s; display:inline-block; }
+  .btn-bulk:hover { transform:translateY(-1px); box-shadow:0 6px 16px rgba(224,62,45,.5); }
+  .btn-copy { background:linear-gradient(90deg,#1f4e79,#3a6ea5); color:#fff; border:none; padding:12px 20px; border-radius:10px; font-size:14px; font-weight:700; cursor:pointer; }
+  .btn-copy:hover{ filter:brightness(1.1); }
+  .bulk-note { font-size:12px; color:#e0c0bc; flex:1; min-width:200px; line-height:1.4; }
+
+  .charts-grid { display:grid; grid-template-columns:1fr 1fr; gap:20px; }
+  @media(max-width:860px){ .charts-grid{grid-template-columns:1fr;} }
+  .chart-card { background:rgba(255,255,255,.05); border:1px solid rgba(255,255,255,.1); border-radius:12px; padding:18px; }
+  .chart-card h3 { font-size:14px; margin-bottom:14px; font-weight:600; color:#d8e4ec; }
+  .bar-row { margin-bottom:11px; }
+  .bar-row .bl { display:flex; justify-content:space-between; font-size:12.5px; margin-bottom:4px; color:#d3e0e8; gap:10px; }
+  .bar-row .bl span:first-child { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .bar-track { background:rgba(255,255,255,.08); border-radius:5px; height:17px; overflow:hidden; }
+  .bar-fill { height:100%; border-radius:5px; width:0; transition:width .8s ease; }
+  .fill-green{background:linear-gradient(90deg,#1e7e34,#3ddc74);} .fill-red{background:linear-gradient(90deg,#c0392b,#ff6f61);}
+  .fill-blue{background:linear-gradient(90deg,#2c5282,#4a90d9);} .fill-amber{background:linear-gradient(90deg,#e0662d,#f0a500);}
+  .note { margin-top:6px; font-size:12.5px; line-height:1.5; color:#c2d2dc; background:rgba(240,165,0,.1); border-left:3px solid #f0a500; padding:11px 13px; border-radius:6px; }
+
+  .nested { margin-top:22px; border-radius:12px; border:1px solid rgba(255,255,255,.12); overflow:hidden; }
+  .nested-head { background:rgba(224,62,45,.22); padding:15px 18px; cursor:pointer; font-weight:700; font-size:15px; display:flex; align-items:center; gap:12px; user-select:none; }
+  .nested-head .chev { margin-left:auto; transition:transform .3s; }
+  .nested-head.open .chev { transform:rotate(180deg); }
+  .nested-body { max-height:0; overflow:hidden; transition:max-height .45s ease; }
+  .nested-body.open { max-height:100000px; }
+  .toolbar { display:flex; gap:10px; flex-wrap:wrap; align-items:center; padding:14px 16px; background:rgba(0,0,0,.18); }
+  .toolbar input { flex:1; min-width:180px; padding:9px 12px; border-radius:8px; border:1px solid rgba(255,255,255,.2); background:rgba(255,255,255,.08); color:#fff; font-size:13px; }
+  .toolbar input::placeholder{color:#9fb4c0;}
+  .toolbar .cnt { font-size:12px; color:#9fb4c0; }
+  .svc-group { border-top:1px solid rgba(255,255,255,.08); }
+  .svc-head { padding:11px 16px; background:rgba(255,255,255,.05); font-size:13px; font-weight:700; cursor:pointer; display:flex; gap:10px; align-items:center; user-select:none; }
+  .svc-head .chev { margin-left:auto; font-size:11px; transition:transform .3s; }
+  .svc-head.collapsed .chev { transform:rotate(-90deg); }
+  .svc-head .badge-sm { font-size:11px; background:rgba(224,62,45,.3); padding:2px 9px; border-radius:12px; }
+  .svc-head .btn-grp-copy { font-size:10.5px; background:rgba(31,78,121,.7); border:none; color:#fff; padding:3px 9px; border-radius:10px; cursor:pointer; }
+  .person { display:flex; align-items:center; gap:12px; padding:10px 16px 10px 30px; border-top:1px solid rgba(255,255,255,.05); font-size:13px; flex-wrap:wrap; }
+  .person:hover { background:rgba(255,255,255,.04); }
+  .person .pname { font-weight:600; min-width:170px; }
+  .person .prole { color:#9fb4c0; font-size:12px; flex:1; min-width:120px; }
+  .person .sb { font-size:10.5px; padding:2px 8px; border-radius:10px; font-weight:600; }
+  .sb-yes{background:rgba(40,167,69,.25); color:#5fd77f; border:1px solid #28a745;}
+  .sb-no{background:rgba(224,62,45,.25); color:#ff7d6e; border:1px solid #e03e2d;}
+  .btn-mail { text-decoration:none; background:linear-gradient(90deg,#1f4e79,#3a6ea5); color:#fff; padding:6px 13px; border-radius:8px; font-size:12px; font-weight:600; white-space:nowrap; }
+  .btn-mail:hover { filter:brightness(1.1); }
+  .hidden { display:none !important; }
+  .toast { position:fixed; bottom:24px; left:50%; transform:translateX(-50%) translateY(80px); background:#1e7e34; color:#fff; padding:12px 22px; border-radius:10px; font-weight:600; font-size:14px; box-shadow:0 6px 20px rgba(0,0,0,.4); transition:transform .3s; z-index:999; }
+  .toast.show{ transform:translateX(-50%) translateY(0); }
+  footer { margin-top:26px; text-align:center; font-size:11px; color:#7d94a1; line-height:1.6; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="page">
+    <div>
+      <h1>EHRM Super User Registration — Reusable Dashboard</h1>
+      <p>Upload fresh CSV exports each week to recalculate everything automatically</p>
+    </div>
+    <div class="badge" id="asof">No data loaded</div>
+  </header>
+
+  <!-- UPLOAD PANEL -->
+  <div class="upload-panel">
+    <h2>Step 1 — Upload your two CSV exports</h2>
+    <p class="hint">Download the latest <strong>Desk Reservations</strong> and <strong>SuperUserList</strong> SharePoint lists as CSV, then drop each into its box below. The dashboard auto-detects the standard columns; if your export uses different headers, a mapping menu appears so you can point to the right ones. Nothing is uploaded anywhere — all processing happens in your browser.</p>
+    <div class="drop-grid">
+      <label class="drop" id="drop-res">
+        <div class="dt">📄 Desk Reservations CSV</div>
+        <div class="ds">Registrations — click or drag &amp; drop</div>
+        <div class="status wait" id="st-res">Waiting for file…</div>
+        <input type="file" id="file-res" accept=".csv,text/csv">
+      </label>
+      <label class="drop" id="drop-su">
+        <div class="dt">📄 SuperUserList CSV</div>
+        <div class="ds">Master roster — click or drag &amp; drop</div>
+        <div class="status wait" id="st-su">Waiting for file…</div>
+        <input type="file" id="file-su" accept=".csv,text/csv">
+      </label>
+    </div>
+
+    <div class="col-map" id="colmap">
+      <label>Registration email column (Reservations)
+        <select id="map-res-email"></select></label>
+      <label>Super User email column (SuperUserList)
+        <select id="map-su-email"></select></label>
+      <label>First Name (SuperUserList)
+        <select id="map-su-first"></select></label>
+      <label>Last Name (SuperUserList)
+        <select id="map-su-last"></select></label>
+      <label>Service (SuperUserList)
+        <select id="map-su-service"></select></label>
+      <label>Role (SuperUserList)
+        <select id="map-su-role"></select></label>
+      <label>Team (SuperUserList)
+        <select id="map-su-team"></select></label>
+      <label>Sandbox Access (SuperUserList)
+        <select id="map-su-sandbox"></select></label>
+    </div>
+
+    <div class="run-row">
+      <button class="btn-primary" id="btn-run" disabled>Calculate Dashboard ▶</button>
+      <span class="col-note" id="run-note">Load both files to enable.</span>
+    </div>
+  </div>
+
+  <!-- DASHBOARD -->
+  <div id="dashboard">
+    <div class="kpi-strip">
+      <div class="kpi a"><div class="l">Total Unique Super Users</div><div class="v" id="k-total">—</div><div class="s">Facility roster (deduped)</div></div>
+      <div class="kpi b"><div class="l">Registered</div><div class="v" id="k-reg">—</div><div class="s" id="k-reg-s">—</div></div>
+      <div class="kpi c"><div class="l">Not Yet Registered</div><div class="v" id="k-not">—</div><div class="s" id="k-not-s">—</div></div>
+      <div class="kpi d"><div class="l">Total Class Seats Booked</div><div class="v" id="k-seats">—</div><div class="s" id="k-seats-s">—</div></div>
+    </div>
+
+    <!-- REGISTERED -->
+    <div class="container">
+      <div class="c-head head-reg" data-target="body-reg">
+        <span>✅ Super Users WHO HAVE Registered</span>
+        <span class="count-pill" id="pill-reg">—</span><span class="chev">▼</span>
+      </div>
+      <div class="c-body" id="body-reg">
+        <div class="charts-grid">
+          <div class="chart-card"><h3>Registered by Service (Top 12)</h3><div id="reg-service"></div></div>
+          <div class="chart-card"><h3>Registered by Super User Role (Top 12)</h3><div id="reg-role"></div></div>
+          <div class="chart-card"><h3>Registered by Team</h3><div id="reg-team"></div></div>
+          <div class="chart-card"><h3>Engagement Snapshot</h3><div class="note" id="reg-note"></div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- NOT REGISTERED -->
+    <div class="container">
+      <div class="c-head head-not" data-target="body-not">
+        <span>⚠️ Super Users WHO HAVE NOT Registered</span>
+        <span class="count-pill" id="pill-not">—</span><span class="chev">▼</span>
+      </div>
+      <div class="c-body" id="body-not">
+        <div class="bulk-bar">
+          <a class="btn-bulk" id="btn-bulk-all" href="#">📧 Email ALL Non-Registrants (one BCC blast)</a>
+          <button class="btn-copy" id="btn-copy-all">📋 Copy All Emails</button>
+          <span class="bulk-note" id="bulk-note"></span>
+        </div>
+        <div class="charts-grid">
+          <div class="chart-card"><h3>Not Registered by Service (Top 12)</h3><div id="not-service"></div></div>
+          <div class="chart-card"><h3>Not Registered by Super User Role (Top 12)</h3><div id="not-role"></div></div>
+          <div class="chart-card"><h3>Not Registered by Team</h3><div id="not-team"></div></div>
+          <div class="chart-card"><h3>Sandbox Readiness of Non-Registrants</h3><div id="not-sandbox"></div><div class="note" id="not-note"></div></div>
+        </div>
+        <div class="nested">
+          <div class="nested-head open" data-target="nest-body">
+            <span>📧 Full Contact List — Individual Reminders</span><span class="chev">▼</span>
+          </div>
+          <div class="nested-body open" id="nest-body">
+            <div class="toolbar">
+              <input type="text" id="search" placeholder="Search name, service, role, or email…">
+              <span class="cnt" id="list-count"></span>
+            </div>
+            <div id="people-list"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <footer id="foot">Matched on VA email (case-insensitive) · users deduped · multi-class registrants counted once · all processing is local to your browser.</footer>
+</div>
+<div class="toast" id="toast">Copied!</div>
+
+<script>
+const APP_URL = "https://apps.gov.powerapps.us/play/e/default-e95f1b23-abaf-45ee-821d-b7ab251ab3bf/a/d0958d55-fe85-425c-83f6-03c659bf4079";
+const norm = v => (v==null?"":String(v).trim().toLowerCase());
+const clean = (v,fb="(Unspecified)") => { const s=(v==null?"":String(v).trim()); return s===""?fb:s; };
+const isTrue = v => v===true || ["true","yes","y","1"].includes(norm(v));
+
+let resData=null, resCols=[], suData=null, suCols=[], DATA=null;
+
+// Default header guesses (from your standard SharePoint exports)
+const GUESS = {
+  resEmail:["studentEmail_text","studentemail","student email","email","attendee email"],
+  suEmail:["Enter Super User VA email address","enter super user va email address","email","va email","super user email"],
+  first:["First Name","firstname","first"],
+  last:["Last Name","lastname","last"],
+  service:["Service","service"],
+  role:["EHRM Super User Role","role","super user role"],
+  team:["Team","team"],
+  sandbox:["SandBox Access","sandbox access","sandbox"]
+};
+function guessCol(cols, cands){
+  for(const c of cands){ const hit=cols.find(x=>norm(x)===norm(c)); if(hit) return hit; }
+  for(const c of cands){ const hit=cols.find(x=>norm(x).includes(norm(c))); if(hit) return hit; }
+  return cols[0]||"";
+}
+function fillSelect(sel, cols, chosen){
+  sel.innerHTML=""; cols.forEach(c=>{ const o=document.createElement("option"); o.value=c; o.textContent=c; if(c===chosen)o.selected=true; sel.appendChild(o); });
+}
+
+function parseFile(file, cb){
+  Papa.parse(file, { header:true, dynamicTyping:false, skipEmptyLines:true, transformHeader:h=>h.trim(),
+    complete:res=>cb(null,res), error:err=>cb(err) });
+}
+function handleFile(which, file){
+  const stEl=document.getElementById(which==="res"?"st-res":"st-su");
+  stEl.className="status wait"; stEl.textContent="Reading "+file.name+"…";
+  parseFile(file,(err,res)=>{
+    if(err){ stEl.className="status err"; stEl.textContent="Error reading file."; return; }
+    const rows=res.data, cols=(res.meta.fields||[]).filter(Boolean);
+    if(!rows.length||!cols.length){ stEl.className="status err"; stEl.textContent="No rows/columns found."; return; }
+    if(which==="res"){ resData=rows; resCols=cols; } else { suData=rows; suCols=cols; }
+    stEl.className="status ok"; stEl.textContent="✓ "+file.name+" ("+rows.length+" rows)";
+    refreshMapping();
+  });
+}
+function refreshMapping(){
+  const cm=document.getElementById("colmap");
+  if(resCols.length){ fillSelect(document.getElementById("map-res-email"),resCols,guessCol(resCols,GUESS.resEmail)); }
+  if(suCols.length){
+    fillSelect(document.getElementById("map-su-email"),suCols,guessCol(suCols,GUESS.suEmail));
+    fillSelect(document.getElementById("map-su-first"),suCols,guessCol(suCols,GUESS.first));
+    fillSelect(document.getElementById("map-su-last"),suCols,guessCol(suCols,GUESS.last));
+    fillSelect(document.getElementById("map-su-service"),suCols,guessCol(suCols,GUESS.service));
+    fillSelect(document.getElementById("map-su-role"),suCols,guessCol(suCols,GUESS.role));
+    fillSelect(document.getElementById("map-su-team"),suCols,guessCol(suCols,GUESS.team));
+    fillSelect(document.getElementById("map-su-sandbox"),suCols,guessCol(suCols,GUESS.sandbox));
+  }
+  const ready=resData&&suData;
+  cm.classList.toggle("show",!!ready);
+  document.getElementById("btn-run").disabled=!ready;
+  document.getElementById("run-note").textContent = ready ? "Columns auto-detected — adjust above if needed, then calculate." : "Load both files to enable.";
+}
+
+// wire up drop zones
+function wireDrop(zoneId, inputId, which){
+  const zone=document.getElementById(zoneId), input=document.getElementById(inputId);
+  input.addEventListener("change",e=>{ if(e.target.files[0]) handleFile(which,e.target.files[0]); });
+  ["dragenter","dragover"].forEach(ev=>zone.addEventListener(ev,e=>{e.preventDefault();zone.classList.add("drag");}));
+  ["dragleave","drop"].forEach(ev=>zone.addEventListener(ev,e=>{e.preventDefault();zone.classList.remove("drag");}));
+  zone.addEventListener("drop",e=>{ const f=e.dataTransfer.files[0]; if(f) handleFile(which,f); });
+}
+wireDrop("drop-res","file-res","res");
+wireDrop("drop-su","file-su","su");
+
+// ---------- CALCULATION ----------
+function calculate(){
+  const cRE=document.getElementById("map-res-email").value;
+  const cE=document.getElementById("map-su-email").value, cF=document.getElementById("map-su-first").value,
+        cL=document.getElementById("map-su-last").value, cS=document.getElementById("map-su-service").value,
+        cR=document.getElementById("map-su-role").value, cT=document.getElementById("map-su-team").value,
+        cSB=document.getElementById("map-su-sandbox").value;
+
+  const registeredEmails=new Set(), regCount={};
+  resData.forEach(r=>{ const e=norm(r[cRE]); if(e){ registeredEmails.add(e); regCount[e]=(regCount[e]||0)+1; } });
+
+  const suMap=new Map();
+  suData.forEach(r=>{ const k=norm(r[cE]); if(k&&!suMap.has(k)) suMap.set(k,r); });
+
+  const rows=[...suMap.entries()].map(([k,r])=>({
+    key:k, first:clean(r[cF],""), last:clean(r[cL],""), email:clean(r[cE],""),
+    service:clean(r[cS]), role:clean(r[cR]), team:clean(r[cT]),
+    sandbox:isTrue(r[cSB]), registered:registeredEmails.has(k), classes:regCount[k]||0
+  }));
+  const reg=rows.filter(r=>r.registered), notReg=rows.filter(r=>!r.registered);
+  const tally=(arr,f)=>{const m={};arr.forEach(r=>m[r[f]]=(m[r[f]]||0)+1);return Object.entries(m).sort((a,b)=>b[1]-a[1]);};
+
+  DATA={
+    asOf:new Date().toLocaleDateString('en-US',{year:'numeric',month:'long',day:'numeric'}),
+    total:rows.length, regCount:reg.length, notRegCount:notReg.length, seats:reg.reduce((s,r)=>s+r.classes,0),
+    reg:{ byService:tally(reg,"service").slice(0,12), byRole:tally(reg,"role").slice(0,12), byTeam:tally(reg,"team") },
+    notReg:{
+      byService:tally(notReg,"service").slice(0,12), byRole:tally(notReg,"role").slice(0,12), byTeam:tally(notReg,"team"),
+      sandboxReady:notReg.filter(r=>r.sandbox).length, sandboxMissing:notReg.filter(r=>!r.sandbox).length,
+      people:notReg.map(r=>({ name:(r.last&&r.first)?`${r.last}, ${r.first}`:(r.last||r.first||"(name unknown)"), email:r.email, service:r.service, role:r.role, team:r.team, sandbox:r.sandbox }))
+        .sort((a,b)=>a.service.localeCompare(b.service)||a.name.localeCompare(b.name))
+    }
+  };
+  render();
+  document.getElementById("dashboard").style.display="block";
+  document.getElementById("dashboard").scrollIntoView({behavior:"smooth"});
+}
+document.getElementById("btn-run").addEventListener("click",calculate);
+
+// ---------- RENDER ----------
+const pct=(n,d)=>d?(n/d*100):0;
+function countUp(el,target,suffix=""){ const s=performance.now(); (function step(t){const p=Math.min((t-s)/800,1);const e=1-Math.pow(1-p,3); el.textContent=Math.round(target*e).toLocaleString()+suffix; if(p<1)requestAnimationFrame(step);})(performance.now()); }
+function renderBars(id,pairs,fill){ const el=document.getElementById(id); el.innerHTML=""; const max=Math.max(...pairs.map(p=>p[1]),1);
+  pairs.forEach(([label,val],i)=>{ const row=document.createElement("div"); row.className="bar-row";
+    row.innerHTML='<div class="bl"><span title="'+label+'">'+label+'</span><span>'+val+'</span></div><div class="bar-track"><div class="bar-fill '+fill+'"></div></div>';
+    el.appendChild(row); setTimeout(()=>{row.querySelector(".bar-fill").style.width=(val/max*100)+"%";},100+i*45); });
+}
+
+// Individual reminder email
+function buildEmail(p){
+  const subject="ACTION NEEDED: EHRM Super User Training Deadline Approaching — Please Register Now";
+  const first=(p.name.split(",")[1]||"").trim()||"Super User";
+  const body=
+"Hello "+first+",\n\nOur records show that you are a designated EHRM Super User for "+p.service+", but you have NOT yet registered for any of the upcoming Super User Learning Lab training sessions.\n\n"+
+"** The Super User Training Deadline window is closing quickly — sessions run through October and November, and seats are filling fast. **\n\n"+
+"As a Super User, completing this hands-on Learning Lab is a REQUIRED part of your go-live readiness. Please take the following steps as soon as possible:\n\n"+
+"  1. OPEN THE 578 EHRM TRAINING APP:\n     "+APP_URL+"\n\n"+
+"  2. REGISTER for a Learning Lab class (multiple dates available, Building #20, Room #204).\n\n"+
+"  3. COMPLETE YOUR PREREQUISITES — confirm your TRAINING SANDBOX access.\n"+
+(p.sandbox?"     Our records indicate you ALREADY have Sandbox access, so you are cleared to register right away.\n"
+          :"     Our records indicate you do NOT yet have Sandbox access. Complete TMS course ID 4686318 immediately — provisioning can take up to four weeks.\n")+
+"\nIf you have questions, contact the Hines EHRM Training Coordinators at VHAHINInformaticsTrainingAndSupport@va.gov or call (708) 202-2777.\n\nThank you for serving as a Super User.\n\nClinical Informatics Team\nEdward Hines Jr. VA Hospital";
+  return "mailto:"+encodeURIComponent(p.email)+"?subject="+encodeURIComponent(subject)+"&body="+encodeURIComponent(body);
+}
+
+// STERN bulk reminder (BCC blast)
+function buildBulkEmail(){
+  const emails=DATA.notReg.people.map(p=>p.email).join(",");
+  const subject="URGENT & TIME-SENSITIVE: EHRM Super User Training — Immediate Registration REQUIRED";
+  const body=
+"TO ALL EHRM SUPER USERS RECEIVING THIS MESSAGE:\n\n"+
+"This is a formal, time-sensitive notice. Our records indicate that you are a designated EHRM Super User at the Edward Hines Jr. VA Hospital who has NOT yet registered for ANY of the required Super User Learning Lab training sessions.\n\n"+
+"**************************************************************\n"+
+"  THE TRAINING DEADLINE WINDOW IS CLOSING.\n"+
+"  ALL SESSIONS TAKE PLACE IN OCTOBER AND NOVEMBER.\n"+
+"  YOU MUST REGISTER NOW.\n"+
+"**************************************************************\n\n"+
+"Being selected as a Super User is a serious responsibility. During and after go-live, your colleagues and the Veterans we serve will depend on you as their on-the-floor expert. Failing to complete this training leaves your entire service area without critical front-line support at the most important moment of the EHRM transition.\n\n"+
+"THIS TRAINING IS MANDATORY. IT IS NOT OPTIONAL.\n\n"+
+"WHAT YOU MUST DO IMMEDIATELY:\n\n"+
+"  STEP 1 — OPEN THE 578 EHRM TRAINING APP RIGHT NOW:\n     "+APP_URL+"\n\n"+
+"  STEP 2 — REGISTER for a Learning Lab class before the seats in your service line are gone. Classes are held in Building #20, Room #204.\n\n"+
+"  STEP 3 — COMPLETE YOUR PREREQUISITES WITHOUT DELAY. You MUST have TRAINING SANDBOX access to participate. If you have not yet completed TMS course ID 4686318, do so TODAY — provisioning can take UP TO FOUR WEEKS, and there is no longer time to spare. Do not wait.\n\n"+
+"PLEASE UNDERSTAND THE FOLLOWING CLEARLY:\n"+
+"Continued non-registration will be treated as a compliance issue. Employees who fail to register and complete their prerequisites before the deadline should expect that their IMMEDIATE SUPERVISOR and their SERVICE CHIEF may be notified of their non-compliance so that it can be addressed directly through the appropriate chain of command.\n\n"+
+"We strongly prefer NOT to escalate. The remedy is simple and entirely within your control: register today and complete your prerequisites. Do this now and no further action will be necessary.\n\n"+
+"If you believe you have received this message in error, or if you have already registered, or if you are encountering a genuine technical barrier, contact us IMMEDIATELY so we can correct our records:\n"+
+"   Email: VHAHINInformaticsTrainingAndSupport@va.gov\n"+
+"   Clinical Informatics Help Line: (708) 202-2777\n\n"+
+"Do not ignore this notice. Register now.\n\n"+
+"EHRM Training Coordinators / Clinical Informatics Team\n"+
+"Edward Hines Jr. VA Hospital\n"+
+"U.S. Department of Veterans Affairs";
+  return "mailto:?bcc="+encodeURIComponent(emails)+"&subject="+encodeURIComponent(subject)+"&body="+encodeURIComponent(body);
+}
+
+let groups={}, sortedServices=[];
+function render(){
+  document.getElementById("asof").textContent="Calculated "+DATA.asOf;
+  const regPct=pct(DATA.regCount,DATA.total), notPct=pct(DATA.notRegCount,DATA.total);
+  countUp(document.getElementById("k-total"),DATA.total);
+  countUp(document.getElementById("k-reg"),DATA.regCount);
+  countUp(document.getElementById("k-not"),DATA.notRegCount);
+  countUp(document.getElementById("k-seats"),DATA.seats);
+  document.getElementById("k-reg-s").textContent=regPct.toFixed(1)+"% of facility";
+  document.getElementById("k-not-s").textContent=notPct.toFixed(1)+"% of facility";
+  document.getElementById("k-seats-s").textContent=(DATA.seats/Math.max(DATA.regCount,1)).toFixed(2)+" avg per registered user";
+  document.getElementById("pill-reg").textContent=DATA.regCount+" users · "+regPct.toFixed(1)+"%";
+  document.getElementById("pill-not").textContent=DATA.notRegCount+" users · "+notPct.toFixed(1)+"%";
+
+  renderBars("reg-service",DATA.reg.byService,"fill-green");
+  renderBars("reg-role",DATA.reg.byRole,"fill-green");
+  renderBars("reg-team",DATA.reg.byTeam,"fill-blue");
+  document.getElementById("reg-note").innerHTML="<strong>"+DATA.regCount+"</strong> Super Users have booked <strong>"+DATA.seats+"</strong> class seats — an average of <strong>"+(DATA.seats/Math.max(DATA.regCount,1)).toFixed(2)+"</strong> each. Multiple sign-ups are expected for the multi-day Learning Lab format.";
+
+  renderBars("not-service",DATA.notReg.byService,"fill-red");
+  renderBars("not-role",DATA.notReg.byRole,"fill-red");
+  renderBars("not-team",DATA.notReg.byTeam,"fill-amber");
+  renderBars("not-sandbox",[["Sandbox Ready (can register now)",DATA.notReg.sandboxReady],["Sandbox Missing (blocked)",DATA.notReg.sandboxMissing]],"fill-amber");
+  document.getElementById("not-note").innerHTML="<strong>"+DATA.notReg.sandboxReady+"</strong> of the "+DATA.notRegCount+" non-registrants already have Sandbox access and can register immediately. Only <strong>"+DATA.notReg.sandboxMissing+"</strong> still need provisioning.";
+
+  // bulk
+  document.getElementById("btn-bulk-all").href=buildBulkEmail();
+  document.getElementById("bulk-note").innerHTML="Opens ONE email in your mail client with all <strong>"+DATA.notRegCount+"</strong> non-registrants on the BCC line and a strongly-worded reminder. Review before sending. (Very large recipient counts may need to be split — see notes.)";
+
+  // grouped list
+  groups={}; DATA.notReg.people.forEach(p=>{(groups[p.service]=groups[p.service]||[]).push(p);});
+  sortedServices=Object.keys(groups).sort((a,b)=>groups[b].length-groups[a].length||a.localeCompare(b));
+  renderList();
+}
+
+function renderList(filter=""){
+  const listEl=document.getElementById("people-list"); listEl.innerHTML="";
+  const f=filter.trim().toLowerCase(); let shown=0;
+  sortedServices.forEach((svc,gi)=>{
+    const members=groups[svc].filter(p=>!f||(p.name+" "+p.service+" "+p.role+" "+p.email).toLowerCase().includes(f));
+    if(!members.length) return; shown+=members.length;
+    const g=document.createElement("div"); g.className="svc-group"; const gid="g"+gi; const startCollapsed=!f;
+    g.innerHTML='<div class="svc-head '+(startCollapsed?"collapsed":"")+'" data-g="'+gid+'">'+
+      '<span>'+svc+'</span><span class="badge-sm">'+members.length+' not registered</span>'+
+      '<button class="btn-grp-copy" data-copy="'+gid+'">Copy emails</button><span class="chev">▼</span></div>'+
+      '<div id="'+gid+'" class="'+(startCollapsed?"hidden":"")+'"></div>';
+    listEl.appendChild(g);
+    const inner=g.querySelector("#"+gid);
+    inner.dataset.emails=members.map(m=>m.email).join(", ");
+    members.forEach(p=>{ const row=document.createElement("div"); row.className="person";
+      row.innerHTML='<span class="pname">'+p.name+'</span><span class="prole">'+p.role+' · '+p.team+'</span>'+
+        '<span class="sb '+(p.sandbox?"sb-yes":"sb-no")+'">'+(p.sandbox?"Sandbox ✓":"No Sandbox")+'</span>'+
+        '<a class="btn-mail" href="'+buildEmail(p)+'">✉ Reminder Email</a>';
+      inner.appendChild(row); });
+  });
+  document.getElementById("list-count").textContent=shown+" of "+DATA.notReg.people.length+" shown";
+}
+
+// toast + copy helpers
+function toast(msg){ const t=document.getElementById("toast"); t.textContent=msg; t.classList.add("show"); setTimeout(()=>t.classList.remove("show"),1800); }
+function copyText(txt,msg){ navigator.clipboard.writeText(txt).then(()=>toast(msg)).catch(()=>{ const ta=document.createElement("textarea"); ta.value=txt; document.body.appendChild(ta); ta.select(); document.execCommand("copy"); ta.remove(); toast(msg); }); }
+
+document.getElementById("people-list").addEventListener("click",e=>{
+  const cp=e.target.closest("[data-copy]");
+  if(cp){ e.stopPropagation(); const emails=document.getElementById(cp.dataset.copy).dataset.emails; copyText(emails,"Service emails copied!"); return; }
+  const h=e.target.closest(".svc-head"); if(!h) return;
+  document.getElementById(h.dataset.g).classList.toggle("hidden"); h.classList.toggle("collapsed");
+});
+document.getElementById("search").addEventListener("input",e=>renderList(e.target.value));
+document.getElementById("btn-copy-all").addEventListener("click",()=>copyText(DATA.notReg.people.map(p=>p.email).join(", "),"All "+DATA.notRegCount+" emails copied!"));
+
+// container toggles
+document.querySelectorAll(".c-head").forEach(h=>h.addEventListener("click",()=>{ h.classList.toggle("open"); document.getElementById(h.dataset.target).classList.toggle("open"); }));
+document.querySelectorAll(".nested-head").forEach(h=>h.addEventListener("click",()=>{ h.classList.toggle("open"); document.getElementById(h.dataset.target).classList.toggle("open"); }));
+</script>
+</body>
+</html>
