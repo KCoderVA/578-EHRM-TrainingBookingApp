@@ -19,6 +19,54 @@ Component versions (Canvas app, each flow, SharePoint assets, etc.) are tracked 
 
 ---
 
+## [1.3.7] - 2026-11-12
+
+> Release type: Feature (new Student 1-Week Reminder flow + documentation catch-up)
+>
+> **Power Automate reminder release.** Adds the **Student 1-Week Reminder** flow (component v1.4.0): every day at 7:00 a.m. Central it reads the `Desk Reservations` list, finds active registrations whose class starts within the next 7 days and that have not been reminded yet, and sends each student a branded email plus a Microsoft Teams adaptive card (copying the manager when a valid `@va.gov` address is on file), then stamps the reservation so the student is never reminded twice. The flow ships in **test mode** (everything routes to the developer, no CC) and must be switched live deliberately. This release also stages two unreleased development snapshots of the TMS e-mail ingestion flow, a reusable browser-based **Super User Registration dashboard**, and a repository-wide documentation catch-up. No Canvas app, SharePoint schema, or solution-manifest changes.
+
+### Added
+
+- **`src/powerAutomate/SendReminders/v1.4.0_testImportable-SendEmailReminders/`** — the **Student 1-Week Reminder** flow, component **v1.4.0** (a *separate, additional* flow alongside the v0.2.0 class-confirmation flow):
+  - **`.unpacked/`** — importable legacy-package source (package label `v1.0.0_…Student1WeekReminder`, created 2026-10-20).
+  - **`.unpackedExported/`** — re-export taken after the package was imported into the environment (runtime flow ID `f1be2231-a62d-4547-a6f0-60205134e7a3`, package asset folder `6699ddbf-…`, label `v1.4.0_578EHRMTrainingApp_Student1WeekReminder`, trigger renamed `trigger_Recurrence(Daily)` in the designer).
+  - **`(test)v1.4.0_578EHRMTrainingApp_SendEmailReminders.json`** — blank skeleton flow definition (a single `Compose` action) from the legacy-package import-path testing.
+  - **Behavior:** `Recurrence` daily 07:00 `Central Standard Time` → `Get_items` (`Desk Reservations`, up to 5,000 rows) → `Filter_array` (`Active_choice` = true, `DeskText` present, `reminderStudent1wPreClass_text` blank, class start within the next 168 h) → `Apply_to_each` (concurrency 1): Central class date/time, manager-CC guard (`@va.gov` only), To/CC routing, HTML body, **Outlook** email, **Teams** adaptive card (posted as *Flow bot*), then a **SharePoint** `Update_item` that writes the `reminderStudent1wPreClass_text` stamp **only after the email succeeds**.
+  - **Test mode:** `varTestMode` (exported as `true`) routes every message to `varTestRecipient` with no CC; set it to `false` at go-live. The `Update_item` stamp is **not** gated by test mode, so test runs still stamp the reservations they touch — clear `reminderStudent1wPreClass_text` on those rows before going live or those students will be skipped. A daily recurrence (instead of per-item delays) avoids Power Automate's 30-day single-run cap for classes booked weeks in advance. Intended to be turned **Off after the Dec 9, 2026 classes**.
+- **`SendReminders/v1_tempDraft(…).md` and `v2_tempDraft(…).md`** — step-by-step build guide (v1) and final consolidated build sheet (v2: filter expressions, Teams card JSON, connection maps, post-import checklist) that the flow was built from.
+- **`SendReminders/v1.0.12_composeHTMLReminderEmail.html`** — source of the HTML reminder-email design (event details, final prerequisite check, help/contact block).
+- **`src/powerAutomate/parseTMSReportsToSharePoint/v1.3.0_…` and `v1.3.6_…SaveAttatchedCSV/.unpacked/`** — two **unreleased development snapshots** of the TMS e-mail ingestion flow (display name `578EHRMTrainingApp_onEmailFromTMSReport-SaveAttatchedCSV`): v1.3.0 (subject-filtered trigger, CSV update, archive CSV + archive `.xlsx`) and v1.3.6 (a `TESTING_CONTAINER` condition that runs the newest iteration, v6, for normal e-mails and keeps iterations v1–v5 in its else branch; the iterations add an Office Script step, row processing with a Filter array step, Power BI dataset refreshes / queries / goal check-ins, and Teams chat posts; the trigger has no subject filter). The released flow remains v1.0.0.
+- **`src/scripts/exec-dashboard-v4.html`** — reusable **Super User Registration dashboard**: load the *Desk Reservations* and *SuperUserList* SharePoint CSV exports (drag-and-drop, auto-detected column mapping), see registered vs. not-registered Super Users with KPI tiles and bars, and generate per-person or bulk `mailto:` reminder emails. Runs entirely in the browser (no data is uploaded) but loads PapaParse from a CDN, so it needs internet access.
+- **`src/scripts/README.md`** — new README documenting the scripts folder (git hooks, PowerShell helpers, dashboard).
+
+### Changed
+
+- **`VERSION`** — advanced `1.3.6 → 1.3.7`.
+- **`README.md`** — release badge and current versions → v1.3.7; the Power Automate bullet now lists five flows including the Student 1-Week Reminder flow; new *Scripts & tools* bullet and documentation links.
+- **`docs/PROJECT_STATUS.md`** — v1.3.7 status summary and release-history row; v1.3.6 moved to *Previous release*; repository-contents, *not in repository*, connectors, and roadmap sections refreshed (stale reminder-flow and TMS bullets replaced).
+- **`docs/index.html`** — project overview page refreshed for v1.3.7 (version strings, five-flow count, release count, repository statistics, new *What's New in v1.3.7* section, flow ecosystem table, component inventory, data-flow diagram, timeline, roadmap, footer).
+- **`src/powerAutomate/README.md`** — now covers five flows: new reminder-flow row, data-flow diagram line, and component-versions table.
+- **`src/powerAutomate/SendReminders/README.md`** — restructured as a two-flow README (Flow A: class-confirmation v0.2.0; Flow B: Student 1-Week Reminder v1.4.0 with trigger, filter logic, per-item actions, test mode, go-live steps, and artifacts).
+- **`src/powerAutomate/parseTMSReportsToSharePoint/README.md`** — documents the unreleased v1.3.0 / v1.3.6 development snapshots and the extra Power BI / Teams connectors they use.
+- **`src/analytics/README.md`** — status banner updated to v1.3.7 and pointer to the new dashboard.
+- **Release drafts** — rotated `v1.3.6_* → v1.3.7_*` (`docs/release-notes/v1.3.7_{commitMessage,pullRequest,releaseNotes}.md`).
+
+### Fixed
+
+- **`SendReminders/README.md`** — removed the reference to a non-existent `adaptiveCards/` folder (the Teams card is embedded inline in each flow definition).
+- **Stale text and statistics** — `docs/index.html` and `docs/PROJECT_STATUS.md` no longer say "4 flows", "validate reminder wiring", or quote the old repository file counts.
+
+### Notes
+
+- **Component versions:** Canvas app **v1.3.5** (unchanged); flows `AppUserList` v0.1.1, `SendReminders` class-confirmation flow v0.2.0, `CreateBackups` v0.1.0, `parseTMSReportsToSharePoint` v1.0.0 (all unchanged); **new:** Student 1-Week Reminder flow **v1.4.0**; SharePoint v1.0.12 (unchanged); `src/solution.xml` stays v1.3.5 (regenerated only by `pac solution export`; the new flow is a legacy-package export, not yet solution-aware).
+- **Version labels:** the `v1.4.0_*` names on the reminder-flow files are *component / test-package* labels, not the project release version (v1.3.7).
+- **Post-import actions for the Student 1-Week Reminder flow:** (1) import the legacy package (choose **Create as new** for the flow so the v0.2.0 class-confirmation flow is not replaced) and map the SharePoint, Office 365 Outlook, and Teams connections; (2) confirm the internal column names `Check_x0020_Out_x0020_To` / `Check_x0020_Out_x0020_From` and the `reminderStudent1wPreClass_text` stamp column in your list; (3) keep `varTestMode = true` and run **Test → Manually** (test runs still write the stamp on every qualifying reservation); (4) **clear `reminderStudent1wPreClass_text` on the reservations stamped during testing**, then set `varTestMode = false`, save, and leave the flow On; (5) turn it Off after Dec 9, 2026.
+- The dashboard loads PapaParse 5.4.1 from `cdnjs.cloudflare.com`, so it is **not** offline-safe on restricted networks.
+- The TMS v1.3.0 / v1.3.6 snapshots are development iterations only — they are not part of any release. The v1.3.6 export has no trigger subject filter and references tenant-specific Power BI workspace, dataset, scorecard and goal identifiers, so it needs re-binding and review before it could ship.
+- **Long file paths (Windows):** the TMS v1.3.0 / v1.3.6 snapshot folders hold the longest paths in the repository (about 200 characters from the repository root). If a clone or checkout fails with "Filename too long", run `git config --global core.longpaths true` or clone into a shorter folder.
+
+---
+
 ## [1.3.6] - 2026-10-07
 
 > **Documentation release — GitHub Pages project overview.** Adds a self-contained, graphical `docs/index.html` landing page that presents the solution to two audiences: VA executives evaluating adoption at their facility (executive summary, KPI tiles, charts, value cards, screenshots) and the developers/analysts who would perform the import (architecture, component inventory, data model, flows, connectors, step-by-step import QuickStart, ALM/CI, known issues, roadmap). No Canvas app, flow, SharePoint, or analytics source changes.

@@ -14,16 +14,16 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="description"
-        content="578 EHRM Training App v1.3.6 – a VA Power Platform solution (Canvas app, SharePoint, Power Automate, Power BI) for registering staff into EHRM Learning Lab training sessions, with 8-tier role-based access, proxy registration, Outlook invites, automated reminders/backups, and TMS completion reporting.">
+        content="578 EHRM Training App v1.3.7 – a VA Power Platform solution (Canvas app, SharePoint, Power Automate, Power BI) for registering staff into EHRM Learning Lab training sessions, with 8-tier role-based access, proxy registration, Outlook invites, automated reminders/backups, and TMS completion reporting.">
     <meta name="keywords"
         content="VA Healthcare, EHRM, Electronic Health Record Modernization, Federal EHR, Learning Lab, Training Scheduling, Power Apps, Power Automate, SharePoint, Power BI, TMS, Hines VA, VISN 12">
     <meta name="author" content="Kyle J. Coder - Edward Hines Jr. VA Hospital (VISN 12)">
-    <meta property="og:title" content="578 EHRM Training App v1.3.6 – Enterprise Deployment Overview">
+    <meta property="og:title" content="578 EHRM Training App v1.3.7 – Enterprise Deployment Overview">
     <meta property="og:description"
         content="Executive summary, KPIs, architecture, data model, and step-by-step import guide for the 578 EHRM Training App Power Platform solution.">
     <meta property="og:type" content="website">
     <meta property="og:url" content="https://kcoderva.github.io/578-EHRM-TrainingBookingApp/">
-    <title>578 EHRM Training App v1.3.6 | Enterprise Deployment Overview</title>
+    <title>578 EHRM Training App v1.3.7 | Enterprise Deployment Overview</title>
     <link rel="canonical" href="https://kcoderva.github.io/578-EHRM-TrainingBookingApp/">
     <link rel="icon"
         href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' fill='%23112e51'/><text x='50%' y='55%' font-size='32' text-anchor='middle' fill='white' font-family='Arial'>VA</text></svg>">
@@ -1087,7 +1087,7 @@
             <img src="https://raw.githubusercontent.com/KCoderVA/578-EHRM-TrainingBookingApp/main/assets/images/logos/23715-Hines-Site-Theme-DASH-cheetah_14x9-SCREEN.png"
                 alt="Hines VA 578 EHRM Training App banner">
         </div>
-        <div class="release-bar">Repository release <strong>v1.3.6</strong> (October 7, 2026) adds this project overview
+        <div class="release-bar">Repository release <strong>v1.3.7</strong> (November 12, 2026) adds the Student 1-Week Reminder flow, a Super User registration dashboard, and a documentation catch-up; v1.3.6 (October 7, 2026) added this project overview
             page. Current Canvas app <strong>v1.3.5</strong> (September 29, 2026): supervisor scheduling re-based onto
             the
             app-owned <code>MasterScheduleList</code>, App Checker binding errors reduced <strong>24 → 3</strong>,
@@ -1138,7 +1138,7 @@
                             <div class="metrics" role="list" aria-label="Key project indicators">
                                 <div class="metric m1" role="listitem">
                                     <h4>Current Release</h4>
-                                    <p>v1.3.6<small>Canvas app v1.3.5 · live since v1.0.12 (Aug 2026)</small></p>
+                                    <p>v1.3.7<small>Canvas app v1.3.5 · live since v1.0.12 (Aug 2026)</small></p>
                                 </div>
                                 <div class="metric m2" role="listitem">
                                     <h4>App Screens</h4>
@@ -1146,7 +1146,7 @@
                                 </div>
                                 <div class="metric m3" role="listitem">
                                     <h4>Automated Flows</h4>
-                                    <p>4<small>Onboarding, reminders, backups, TMS</small></p>
+                                    <p>5<small>Onboarding, 2 reminders, backups, TMS</small></p>
                                 </div>
                                 <div class="metric m4" role="listitem">
                                     <h4>Access Tiers</h4>
@@ -1154,7 +1154,7 @@
                                 </div>
                                 <div class="metric m5" role="listitem">
                                     <h4>Releases Shipped</h4>
-                                    <p>24<small>Dec 2025 → Oct 2026</small></p>
+                                    <p>25<small>Dec 2025 → Nov 2026</small></p>
                                 </div>
                                 <div class="metric m6" role="listitem">
                                     <h4>App Checker Errors</h4>
@@ -1166,7 +1166,7 @@
                                 </div>
                                 <div class="metric m2" role="listitem">
                                     <h4>Tracked Files</h4>
-                                    <p>561<small>Source, docs, assets (76 commits)</small></p>
+                                    <p>594<small>Source, docs, assets (80+ commits)</small></p>
                                 </div>
                             </div>
                         </section>
@@ -1224,7 +1224,7 @@
                                 </div>
                                 <div class="card teal">
                                     <h4>🔁 Proven &amp; portable</h4>
-                                    <p>24 documented releases, full source control, and a step-by-step import guide make
+                                    <p>25 documented releases, full source control, and a step-by-step import guide make
                                         it straightforward to duplicate at another VA facility.</p>
                                 </div>
                             </div>
@@ -1271,7 +1271,7 @@
                                     </p>
                                 </div>
                                 <div class="chart" role="img"
-                                    aria-label="Releases per month: Dec 2025 1, Jan 1, May 2, Jul 11, Aug 4, Sep 4, Oct 1">
+                                    aria-label="Releases per month: Dec 2025 1, Jan 1, May 2, Jul 11, Aug 4, Sep 4, Oct 1, Nov 1">
                                     <h3>🚀 Releases shipped per month</h3>
                                     <div class="vbars">
                                         <div class="col">
@@ -1298,26 +1298,29 @@
                                         <div class="col">
                                             <div class="bar" style="height:9%"><span>1</span></div>
                                         </div>
+                                        <div class="col">
+                                            <div class="bar" style="height:9%"><span>1</span></div>
+                                        </div>
                                     </div>
                                     <div class="vlabels"><span>Dec '25</span><span>Jan
-                                            '26</span><span>May</span><span>Jul</span><span>Aug</span><span>Sep</span><span>Oct</span>
+                                            '26</span><span>May</span><span>Jul</span><span>Aug</span><span>Sep</span><span>Oct</span><span>Nov</span>
                                     </div>
-                                    <p class="caption">24 releases total. July 2026 = ALM/CI-CD build-out and RBAC;
-                                        Aug–Sep = production go-live and hardening.</p>
+                                    <p class="caption">25 releases total. July 2026 = ALM/CI-CD build-out and RBAC;
+                                        Aug–Sep = production go-live and hardening; Oct–Nov = overview page and reminder flow.</p>
                                 </div>
                                 <div class="chart" role="img" aria-label="Repository composition by file type">
-                                    <h3>🗂️ Repository composition (561 tracked files)</h3>
+                                    <h3>🗂️ Repository composition (594 tracked files)</h3>
                                     <div class="donut-wrap">
-                                        <div class="donut" data-center="561&#10;files"
-                                            style="background:conic-gradient(#1a4480 0 41%,#0e7c86 41% 59.4%,#2e8540 59.4% 75.3%,#6b3fa0 75.3% 88%,#e67e22 88% 93.5%,#a0aec0 93.5% 100%)">
+                                        <div class="donut" data-center="594&#10;files"
+                                            style="background:conic-gradient(#1a4480 0 38.9%,#0e7c86 38.9% 60.6%,#2e8540 60.6% 75.6%,#6b3fa0 75.6% 88%,#e67e22 88% 93.3%,#a0aec0 93.3% 100%)">
                                         </div>
                                         <ul class="legend">
-                                            <li><i style="background:#1a4480"></i>Images &amp; guides — 230 (41%)</li>
-                                            <li><i style="background:#0e7c86"></i>JSON (flows, data sources) — 103</li>
+                                            <li><i style="background:#1a4480"></i>Images &amp; guides — 231 (39%)</li>
+                                            <li><i style="background:#0e7c86"></i>JSON (flows, data sources) — 129</li>
                                             <li><i style="background:#2e8540"></i>YAML (Power Fx screens, CI) — 89</li>
-                                            <li><i style="background:#6b3fa0"></i>Markdown docs — 71</li>
+                                            <li><i style="background:#6b3fa0"></i>Markdown docs — 74</li>
                                             <li><i style="background:#e67e22"></i>XML (connectors, solution) — 31</li>
-                                            <li><i style="background:#a0aec0"></i>Scripts &amp; other — 37</li>
+                                            <li><i style="background:#a0aec0"></i>Scripts &amp; other — 40</li>
                                         </ul>
                                     </div>
                                 </div>
@@ -1350,8 +1353,8 @@
                                     </div>
                                     <div class="hbar"><span>Flows</span>
                                         <div class="track">
-                                            <div class="fill" style="width:20%;background:#a61e4d"></div>
-                                        </div><span class="val">4</span>
+                                            <div class="fill" style="width:25%;background:#a61e4d"></div>
+                                        </div><span class="val">5</span>
                                     </div>
                                     <div class="hbar"><span>Connectors</span>
                                         <div class="track">
@@ -1360,6 +1363,50 @@
                                     </div>
                                     <p class="caption">Data sources = live SharePoint lists/library + Outlook + Office
                                         365 Users bound in the Canvas app.</p>
+                                </div>
+                            </div>
+                        </section>
+
+                        <section class="section" id="section-whats-new-v137">
+                            <h2>✨ What's New in v1.3.7 (November 12, 2026)</h2>
+                            <p>Adds a second reminder flow and a registration dashboard. The Canvas app (v1.3.5),
+                                SharePoint schema, and solution manifest are unchanged.</p>
+                            <div class="cards">
+                                <div class="card">
+                                    <h4>⏰ Student 1-Week Reminder flow</h4>
+                                    <p>A new Power Automate flow (component <strong>v1.4.0</strong>) runs every day at
+                                        7:00 a.m. Central, finds active registrations whose class starts within the next
+                                        7 days, and sends each student a branded email plus a Teams adaptive card. It
+                                        then stamps the reservation so nobody is reminded twice. It ships in
+                                        <strong>test mode</strong> (all messages go to the developer) until it is
+                                        switched live on purpose.
+                                    </p>
+                                </div>
+                                <div class="card green">
+                                    <h4>📊 Super User registration dashboard</h4>
+                                    <p>A reusable, browser-based dashboard
+                                        (<code>src/scripts/exec-dashboard-v4.html</code>) compares the
+                                        <em>Desk Reservations</em> and <em>SuperUserList</em> exports to show who has
+                                        registered and who has not, with one-click, pre-filled reminder emails that open
+                                        in your own email client. Data stays in the browser; one CDN library is loaded,
+                                        so internet access is required.
+                                    </p>
+                                </div>
+                                <div class="card teal">
+                                    <h4>🔬 TMS ingestion snapshots</h4>
+                                    <p>Two <strong>unreleased</strong> development snapshots of the TMS email-ingestion
+                                        flow (v1.3.0 and v1.3.6) are now in source control for review. The released
+                                        flow is still v1.0.0.</p>
+                                </div>
+                                <div class="card gold">
+                                    <h4>🛠️ Scripts &amp; hooks documented</h4>
+                                    <p>A new <code>src/scripts/README.md</code> explains the Git hooks (with install
+                                        steps), the PowerShell helpers, and the dashboard.</p>
+                                </div>
+                                <div class="card">
+                                    <h4>📚 Documentation catch-up</h4>
+                                    <p>The README, changelog, project status, and the flow and analytics READMEs now
+                                        describe five flows and everything added since v1.3.6.</p>
                                 </div>
                             </div>
                         </section>
@@ -1504,7 +1551,7 @@
                                 <div class="node" style="background:#6b3fa0"><strong>M365
                                         Connectors</strong><span>Office 365 Users · Office 365 Outlook</span></div>
                                 <div class="node" style="background:#c05621"><strong>Power
-                                        Automate</strong><span>AppUserList · SendReminders · CreateBackups ·
+                                        Automate</strong><span>AppUserList · SendReminders (2 flows) · CreateBackups ·
                                         parseTMSReports</span></div>
                                 <div class="node" style="background:#a61e4d"><strong>Power BI (Gov)</strong><span>Signup
                                         Tool · SuperUser Dashboard · TMS Training Details</span></div>
@@ -1515,6 +1562,9 @@
    │  SendEmailV2 "[REGISTERED] EHRM Learning Lab Training - …"
    ▼
 CreateBackups flow (Outlook trigger) ──► backupList_DeskReservations
+
+Daily 07:00 Central ──► Student 1-Week Reminder flow (reads Desk Reservations; class starts within 7 days)
+   ──► student email + Teams card ──► stamps reminderStudent1wPreClass_text (never reminded twice)
 
 Admin edits DeskAccessControl ──► AppUserList flow ──► M365 profile enrichment + admin adaptive cards/email
 
@@ -1552,11 +1602,17 @@ TMS report email (~every 6 h) ──► parseTMSReportsToSharePoint flow
                                             <td>New-user enrichment + RBAC provisioning notifications.</td>
                                         </tr>
                                         <tr>
-                                            <td>Flow — <code>SendReminders</code></td>
+                                            <td>Flow — <code>SendReminders</code> (class confirmation)</td>
                                             <td><code>src/powerAutomate/SendReminders/</code></td>
                                             <td><span class="pill ok">v0.2.0</span></td>
                                             <td>"You are scheduled for EHRM Learning Lab training!" email + Teams card.
                                             </td>
+                                        </tr>
+                                        <tr>
+                                            <td>Flow — <code>SendReminders</code> (Student 1-Week Reminder)</td>
+                                            <td><code>src/powerAutomate/SendReminders/v1.4.0_testImportable-SendEmailReminders/</code></td>
+                                            <td><span class="pill wip">v1.4.0</span></td>
+                                            <td>Daily 07:00 Central: emails and Teams-cards students whose class starts within 7 days; ships in test mode.</td>
                                         </tr>
                                         <tr>
                                             <td>Flow — <code>CreateBackups</code></td>
@@ -1568,7 +1624,7 @@ TMS report email (~every 6 h) ──► parseTMSReportsToSharePoint flow
                                             <td>Flow — <code>parseTMSReportsToSharePoint</code></td>
                                             <td><code>src/powerAutomate/parseTMSReportsToSharePoint/</code></td>
                                             <td><span class="pill ok">v1.0.0</span></td>
-                                            <td>TMS completion CSV → canonical SharePoint file for Power BI.</td>
+                                            <td>TMS completion CSV → canonical SharePoint file for Power BI. Two unreleased development snapshots (v1.3.0, v1.3.6) are also in source control.</td>
                                         </tr>
                                         <tr>
                                             <td>SharePoint lists &amp; reference data</td>
@@ -1601,7 +1657,7 @@ TMS report email (~every 6 h) ──► parseTMSReportsToSharePoint flow
                                             <td>Dev / ALM scripts</td>
                                             <td><code>src/scripts/</code></td>
                                             <td>—</td>
-                                            <td>Dev-profile bootstrap, Power Apps web helper, backups, Git hooks.</td>
+                                            <td>Dev-profile bootstrap, Power Apps web helper, backups, Git hooks, and the Super User registration dashboard (see the <a href="https://github.com/KCoderVA/578-EHRM-TrainingBookingApp/blob/main/src/scripts/README.md">scripts README</a>).</td>
                                         </tr>
                                     </tbody>
                                 </table>
@@ -1626,11 +1682,12 @@ TMS report email (~every 6 h) ──► parseTMSReportsToSharePoint flow
     │   ├── .unpacked/       layoutDefault/ (Src/*.fx.yaml, DataSources/, pkgs/, CanvasManifest.json)
     │   │                    layoutSourceCode/ (source-code layout + .msapr)
     │   └── v1.3.5_{diffAnalysis,changeSummary,knownIssues,recommendations}.md
-    ├── powerAutomate/       AppUserList/ · SendReminders/ · CreateBackups/ · parseTMSReportsToSharePoint/
+    ├── powerAutomate/       AppUserList/ · SendReminders/ (2 flows) · CreateBackups/ · parseTMSReportsToSharePoint/
     │                        (each: README.md + .unpacked/ flow definition; .zip legacy export is local-only)
     ├── sharePoint/          list/ (6 app lists + nationalEHRM/sandbox/*.url) · library/ · searchConfig/
     ├── analytics/           powerBI/.pbit · sql/queries · tms/ (local-only)
     └── scripts/             pwsh/ (Ensure-DevProfile, powerapps-web, backupProject) · hooks/ (pre-commit, pre-push)
+                             exec-dashboard-v4.html (Super User registration dashboard) · README.md
 
 Local-only / git-ignored: archive/ · config/ · dist/ · tmp/ · any */local/ · data files (.csv/.xlsx) · .zip</code></pre>
                         </section>
@@ -1905,9 +1962,15 @@ Local-only / git-ignored: archive/ · config/ · dist/ · tmp/ · any */local/ �
                                             <td>SharePoint, Office 365 Users, Outlook, Teams</td>
                                         </tr>
                                         <tr>
-                                            <td><code>SendReminders</code></td>
+                                            <td><code>SendReminders</code> (class confirmation)</td>
                                             <td>SharePoint: new reservation item (5-min poll)</td>
                                             <td>Sends training reminder as email and Teams adaptive card.</td>
+                                            <td>SharePoint, Outlook, Teams</td>
+                                        </tr>
+                                        <tr>
+                                            <td><code>SendReminders</code> — Student 1-Week Reminder</td>
+                                            <td>Recurrence: daily at 07:00 Central</td>
+                                            <td>Reads <code>Desk Reservations</code>; for each active, not-yet-reminded registration whose class starts within 7 days, emails the student and posts a Teams adaptive card (manager copied when a valid <code>@va.gov</code> address is on file), then stamps the item so it is never reminded twice. Ships in test mode.</td>
                                             <td>SharePoint, Outlook, Teams</td>
                                         </tr>
                                         <tr>
@@ -1932,7 +1995,8 @@ Local-only / git-ignored: archive/ · config/ · dist/ · tmp/ · any */local/ �
                                 definitions under each <code>.unpacked/</code> folder. Import via <em>Power Automate →
                                     My flows → Import → Import
                                     Package (Legacy)</em>, then map connections and re-point SharePoint
-                                <code>dataset</code>/<code>table</code> values.
+                                <code>dataset</code>/<code>table</code> values. Import the Student 1-Week Reminder package as a <em>new</em> flow
+                                (not an update) so the class-confirmation flow is not replaced.
                             </div>
                         </section>
 
@@ -2032,7 +2096,9 @@ Local-only / git-ignored: archive/ · config/ · dist/ · tmp/ · any */local/ �
                                 </li>
                                 <li><strong>Import the flows</strong> — import each legacy package, map connections,
                                     update site/list references,
-                                    sender filters, and notification recipients; turn on.</li>
+                                    sender filters, and notification recipients; turn on. Import the Student 1-Week Reminder package as a
+                                    <em>new</em> flow (so the class-confirmation flow is not replaced) and keep its test
+                                    mode on until you have verified it.</li>
                                 <li><strong>Optional analytics</strong> — open
                                     <code>src/analytics/powerBI/.pbit/Signup Tool.pbit</code>, point to your
                                     lists, publish to your Gov workspace, and share with app users.
@@ -2173,6 +2239,9 @@ pac solution unpack --zipfile dist/release/EHRMTrainingBooking_Solution.zip --fo
                                         modern controls.</small></div>
                                 <div class="t"><b>Oct 7, 2026 — v1.3.6</b><small>Documentation release: this GitHub
                                         Pages project overview for leadership and implementing developers.</small></div>
+                                <div class="t"><b>Nov 12, 2026 — v1.3.7</b><small>Student 1-Week Reminder flow
+                                        (component v1.4.0, ships in test mode), Super User registration dashboard,
+                                        unreleased TMS ingestion snapshots, and a documentation catch-up.</small></div>
                             </div>
                         </section>
 
@@ -2250,7 +2319,9 @@ pac solution unpack --zipfile dist/release/EHRMTrainingBooking_Solution.zip --fo
                                         <li>Trainer-approval flow.</li>
                                         <li>Harden TMS ingestion (failure alerts, edge-case tests, archive retention).
                                         </li>
-                                        <li>Validate reminder wiring end-to-end.</li>
+                                        <li>Take the Student 1-Week Reminder flow live (clear test stamps, switch off test mode) and
+                                            turn it off after the Dec 9, 2026 classes.</li>
+                                        <li>Review the unreleased TMS ingestion snapshots (v1.3.0, v1.3.6) before promoting either.</li>
                                     </ul>
                                 </div>
                                 <div class="card green">
@@ -2298,7 +2369,7 @@ pac solution unpack --zipfile dist/release/EHRMTrainingBooking_Solution.zip --fo
                                         </tr>
                                         <tr>
                                             <td>Do we want automated reminders/backups?</td>
-                                            <td>Import the 4 flows and map connections.</td>
+                                            <td>Import the 5 flows and map connections.</td>
                                         </tr>
                                         <tr>
                                             <td>Do we want TMS completion reporting?</td>
@@ -2441,6 +2512,12 @@ pac solution unpack --zipfile dist/release/EHRMTrainingBooking_Solution.zip --fo
                                             </td>
                                         </tr>
                                         <tr>
+                                            <td>Scripts, Git hooks &amp; dashboard</td>
+                                            <td><a
+                                                    href="https://github.com/KCoderVA/578-EHRM-TrainingBookingApp/blob/main/src/scripts/README.md">src/scripts/README.md</a>
+                                            </td>
+                                        </tr>
+                                        <tr>
                                             <td>Binding error counts</td>
                                             <td><code>src/powerApps/.unpacked/layoutDefault/CanvasManifest.json</code>
                                                 (current = 3)</td>
@@ -2470,7 +2547,7 @@ pac solution unpack --zipfile dist/release/EHRMTrainingBooking_Solution.zip --fo
             <a href="https://github.com/KCoderVA/578-EHRM-TrainingBookingApp">Public repository</a> ·
             <a href="https://github.com/KCoderVA/578-EHRM-TrainingBookingApp/blob/main/LICENSE">Apache 2.0 License</a>
         </p>
-        <p style="font-size:.8em;opacity:.8">Page reflects release v1.3.6 (Canvas app v1.3.5) · Last updated October 7,
+        <p style="font-size:.8em;opacity:.8">Page reflects release v1.3.7 (Canvas app v1.3.5) · Last updated November 12,
             2026</p>
     </footer>
 
