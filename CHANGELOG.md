@@ -55,6 +55,7 @@ Component versions (Canvas app, each flow, SharePoint assets, etc.) are tracked 
 
 - **`SendReminders/README.md`** — removed the reference to a non-existent `adaptiveCards/` folder (the Teams card is embedded inline in each flow definition).
 - **Stale text and statistics** — `docs/index.html` and `docs/PROJECT_STATUS.md` no longer say "4 flows", "validate reminder wiring", or quote the old repository file counts.
+- **Power Platform CI checkout** — `.github/workflows/powerplatform-ci.yml` now runs `git config --system core.longpaths true` before `actions/checkout`, so the Windows runner no longer fails with "Filename too long" on the TMS snapshot `.unpacked` paths.
 
 ### Notes
 

@@ -49,6 +49,8 @@
 #     there. The step gracefully skips.
 #   - Pack Solution fails → The unpacked solution structure may be incomplete
 #     or corrupted. Try re-exporting and unpacking from Power Platform.
+#   - Checkout fails with "Filename too long" → The "Enable Git long paths"
+#     step must run before Checkout; keep it first in the job.
 #   - "actions-install@v1 failed" → GitHub's Power Platform action may be
 #     temporarily unavailable. Re-run the workflow after a few minutes.
 #
@@ -90,6 +92,14 @@ jobs:
   validate-and-pack:
     runs-on: windows-latest
     steps:
+      # ---- STEP 0: Allow long file paths ----
+      # Windows Git defaults to the 260-character MAX_PATH limit, and some flow
+      # snapshot paths under src/powerAutomate/ exceed it once the runner's
+      # workspace prefix is added. Without this, checkout fails with
+      # "Filename too long".
+      - name: Enable Git long paths
+        run: git config --system core.longpaths true
+
       # ---- STEP 1: Get the code ----
       - name: Checkout
         uses: actions/checkout@v7
