@@ -19,6 +19,55 @@ Component versions (Canvas app, each flow, SharePoint assets, etc.) are tracked 
 
 ---
 
+## [1.3.8] - 2026-11-13
+
+> Release type: Maintenance (developer-tooling reorganization and repairs + documentation)
+>
+> **Scripts and developer-tooling release.** Reorganizes `src/scripts/` into a language-first / purpose-second layout and repairs several developer scripts — most importantly, the tool-shim restore that the VS Code worktree task ran automatically no longer overwrites the whole PowerShell profile, project backups no longer re-zip every earlier backup, and the `pre-commit` hook no longer blocks commits of its own source. It also imports the canvas-app filter helper `CLI-FilterCanvasApps.ps1`, consolidates private tooling under git-ignored `local/` folders, and aligns the release documentation. No Canvas app, Power Automate flow, SharePoint schema, or solution-manifest changes.
+
+### Added
+
+- **`src/scripts/pwsh/powerPlatform/CLI-FilterCanvasApps.ps1`** — imported from the maintainer's sibling workspace (functional code unchanged; help paths and license header adapted): lists every canvas app the signed-in user can see with ~140 Power Platform API columns (App ID, owner, latest commit message, permissions, connectors, …), filterable on any column — for example, it returns the App ID that `pac canvas download --name` needs.
+
+### Changed
+
+- **`src/scripts/` reorganized** language-first / purpose-second: `html/superUserRegistrationDashboard.html` (was `exec-dashboard-v4.html`; content unchanged), `pwsh/devEnvironment/` (`Ensure-DevProfile.ps1`, `Restore-CustomToolShims.ps1`), `pwsh/gitHooks/` (was `src/scripts/hooks/`), `pwsh/powerPlatform/` (`powerapps-web.ps1`, `CLI-FilterCanvasApps.ps1`), `pwsh/repoMaintenance/` (`backupProject.ps1`), and git-ignored `pwsh/local/`, `python/local/` (was `.py/`), and `node/local/` (was `local/.js/`). All scripts now find the repository root by walking up to `VERSION` + `.git`, carry the Apache 2.0 header and comment-based help, and follow the CRLF/LF and encoding conventions documented in the README.
+- **`src/scripts/pwsh/devEnvironment/Ensure-DevProfile.ps1`** — now a non-blocking tool check (pwsh, git, gh, pac, python, node, 7z, code, copilot) that never prompts and always exits 0 (it runs automatically from the VS Code worktree task, including agent sessions); it loads the profile only when dot-sourced into a `-NoProfile` session, and the shim restore is opt-in (`-RestoreShims`).
+- **`src/scripts/pwsh/devEnvironment/Restore-CustomToolShims.ps1`** — now maintains a delimited, script-managed block of **alias** shims (`Set-Alias -Name <tool> -Value "<path>"`) for installed-but-unresolvable tools (legacy user-scope and WinGet locations), converting function-style lines left in the block by earlier versions on the next run; it never touches the rest of the profile, skips tools the profile already defines, backs up before writing, supports `-WhatIf` / `-Remove`, and pauses only when double-clicked.
+- **`src/scripts/pwsh/powerPlatform/powerapps-web.ps1`** — repository-root anchored (no longer depends on the current directory), reports both unpacked layouts and every `.msapp`, detects the `pac` version reliably, and mentions `pac canvas download` in the workflow help.
+- **`src/scripts/pwsh/gitHooks/pre-commit.ps1`, `pre-push.ps1`** — license headers, the install wrapper for the new path, and `--no-verify` notes added; `pre-push` documents why the CHANGELOG/VERSION warning is expected between releases.
+- **`src/scripts/README.md`** — rewritten for the new layout: conventions, every tracked and local-only tool, verified behaviors, related scripts that live elsewhere by design, the archive of the reorganization, and component history.
+- **`.gitignore`** — ignores developer planning documents named `/src/scripts/*_enhancementActionPlan.md` (local working notes for future agent sessions) and notes that local Python tooling now lives under `src/scripts/python/local/` (the legacy `/src/scripts/.py/` rule is kept as a safety net).
+- **References updated for the new paths** — `.vscode/tasks.json` (*Setup: Ensure dev profile & tool shims* and *Power Apps: Status overview*), `.github/copilot-instructions.md` (dot-source guidance for `Ensure-DevProfile.ps1`), and `src/analytics/README.md` (status → v1.3.8 and the dashboard's new path).
+- **`VERSION`** — advanced `1.3.7 → 1.3.8`.
+- **`README.md`** — release badge and current versions → v1.3.8 (unchanged components marked *unchanged in v1.3.8*); new **License: Apache 2.0** and **GitHub Pages** (VA GitHub Enterprise Pages live demo) badges; *Scripts & tools* bullet rewritten for the new layout; the local-only list now names `local/` folders and planning documents.
+- **`docs/PROJECT_STATUS.md`** — v1.3.8 status summary (with post-release actions for maintainers) and release-history row; v1.3.7 moved to *Previous release*; scripts description and the developer-tooling roadmap item refreshed; the roadmap's link to the local-only `docs/local/futureEnhancementIdeas.md` backlog (dead on the public mirror) is now plain text.
+- **`docs/index.html`** — project overview page refreshed for v1.3.8: version strings and footer, release bar, release count (26) and releases-per-month chart, tracked-file statistics (595) and composition chart, new *What's New in v1.3.8* section, scripts row and repository tree, timeline, and a developer-tooling roadmap item.
+- **Release drafts** — rotated `v1.3.7_* → v1.3.8_*` (`docs/release-notes/v1.3.8_{commitMessage,pullRequest,releaseNotes}.md`).
+
+### Fixed
+
+- **`src/scripts/pwsh/devEnvironment/Restore-CustomToolShims.ps1`** — no longer **overwrites the entire PowerShell profile** with a fixed block whose hard-coded tool paths no longer exist (it previously ran automatically through `Ensure-DevProfile.ps1` on every worktree creation and ended in a blocking `Read-Host`). Its shims were also wrapper functions (`function 7z { & "…\7za.exe" $Args }`); a wrapper passes a comma list such as `--json number,state,isDraft` on as separate arguments, so the tool rejects them ("unknown arguments"). Shims are now aliases, which pass arguments through unchanged.
+- **`src/scripts/pwsh/repoMaintenance/backupProject.ps1`** — `archive/backup/` is now excluded (every backup used to re-zip all earlier backups); `archive/backup/` is created before the move (a missing folder used to turn the zip into a file named `backup`); the unreachable "move a zip that was never created" branch is gone; hidden files are included explicitly; unreadable files are skipped and listed; new `-DryRun` and `-DelaySeconds`; exit code 0/1.
+- **`src/scripts/pwsh/gitHooks/pre-commit.ps1`** — no longer blocks commits of its own source (a comment ended in the very pattern the hook scans for).
+- **Enterprise skills' front matter** — the `description:` values of `.github/skills/{enterprisecanvasappdiffanalysis,enterpriseprepareall,enterprisepreparecommit,enterprisepreparepr,enterprisepreparerelease}/SKILL.md` are now quoted; each contains `: ` sequences (for example "Use when: …") that strict YAML parsers reject in an unquoted value.
+- **`.github/skills/enterprisepreparepr/SKILL.md`** — a checklist example pointed at the pre-v0.3.7 path `src/scripts/pwsh/enterpriseCommitGuide.ps1`; it now names `docs/release-notes/releaseTemplates/enterpriseCommitGuide.ps1`.
+
+### Removed
+
+- **`src/scripts/hooks/`, the root-level `src/scripts/pwsh/*.ps1` files, and `src/scripts/exec-dashboard-v4.html`** — moved to the new layout (see *Changed*); no tracked tool was dropped.
+
+### Notes
+
+- **Component versions:** all unchanged — Canvas app v1.3.5; flows `AppUserList` v0.1.1, `SendReminders` class-confirmation v0.2.0 and Student 1-Week Reminder v1.4.0 (still in test mode), `CreateBackups` v0.1.0, `parseTMSReportsToSharePoint` v1.0.0; SharePoint v1.0.12; `src/solution.xml` v1.3.5. Tracked `src/scripts/` tools keep stable, unprefixed file names; their history lives in `src/scripts/README.md`.
+- **Moved paths (maintainers):** `src/scripts/hooks/*.ps1` → `src/scripts/pwsh/gitHooks/`; `src/scripts/pwsh/{Ensure-DevProfile,Restore-CustomToolShims}.ps1` → `pwsh/devEnvironment/`; `powerapps-web.ps1` → `pwsh/powerPlatform/`; `backupProject.ps1` → `pwsh/repoMaintenance/`; `exec-dashboard-v4.html` → `html/superUserRegistrationDashboard.html`. Re-point any installed `.git/hooks` wrappers and desktop shortcuts.
+- **Local-only work (maintainer workspace, git-ignored, not part of this release):** the canvas-diff pipeline `src/scripts/pwsh/local/canvasDiff/` (migrated from hard-coded scratch scripts in `tmp/canvasDiff_v1.3.5/`, parameterized, and regression-tested against the original v1.3.5 outputs); `src/scripts/python/local/tmsAnalytics/tmsEhrmDailySummary.py` (TMS daily completion summary, promoted from `v0_automatedPythonScript.py`); fixes to `createArchivalApp.ps1` (wrong repository root), `exportSuperUserListData.ps1` (*Desk Reservations* read from the parent site instead of the `578_EHRM_TrainingApp` subsite), and `Backup-VSCodeToOneDrive.ps1` (generated restore script now UTF-8 with BOM for Windows PowerShell 5.1); duplicate and superseded local script versions retired to `archive/src/scripts/v1.3.x/v1.3.7/` (byte-identical `v1_`/`v2_` copies, the `v1`–`v4` TMS-summary predecessors, three copies of the CSV-dashboard script, an unfinished canvas-download draft, an older dashboard copy, and two duplicate 44 MB TMS CSV exports — none of them were ever tracked); and a 17-item scripts enhancement plan (`src/scripts/v1.3.8_enhancementActionPlan.md`) kept for future agent sessions.
+- **Known issue (not fixed in this release):** the VS Code task *Canvas: Unpack .msapp to src* passes `--source` and `--force`, which `pac` 2.12 rejects (valid flags: `--sources`, `--overwrite`), and it targets the pre-dual-layout `src/powerApps/.unpacked` root. Until it is fixed, unpack manually: `pac canvas unpack --msapp <file> --sources src/powerApps/.unpacked/layoutDefault`, then the same command with `--sources src/powerApps/.unpacked/layoutSourceCode --layout SourceCode`.
+- **Release notes path:** as for v1.3.5–v1.3.7, the drafts are flat (`docs/release-notes/v1.3.8_releaseNotes.md`), so `.github/workflows/release.yml` falls back to auto-generated notes; `enterpriseCommitGuide.ps1` then applies the written notes with `gh release edit`.
+- **Release script (local-only):** the first v1.3.8 run of `docs/release-notes/releaseTemplates/enterpriseCommitGuide.ps1` stopped in Phase 1 because a `gh` wrapper function in the maintainer's PowerShell profile (`function gh { & "…\gh.exe" @Args }`) split `--json number,state,isDraft` into separate arguments. The script now calls the `gh` executable directly and quotes its `--json` field lists. If your profile wraps tools in functions, see *Dev environment* in `src/scripts/README.md`.
+
+---
+
 ## [1.3.7] - 2026-11-12
 
 > Release type: Feature (new Student 1-Week Reminder flow + documentation catch-up)

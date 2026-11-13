@@ -16,42 +16,112 @@ limitations under the License.
 
 # Scripts & Developer Tools
 
-Repository tooling for the 578 EHRM Training App: **git hooks**, **PowerShell developer helpers**, and a
-standalone **browser dashboard** for Super User registration follow-up. None of this is part of the deployed
-Power Platform solution — it supports the maintainers and analysts working in this repository.
+Repository tooling for the 578 EHRM Training App: **developer-environment checks**, **Power Platform
+helpers**, **git hook sources**, a **workspace backup**, and a standalone **browser dashboard** for Super
+User registration follow-up — plus a set of **local-only** (git-ignored) analysis and export tools that live
+only in the maintainer's workspace. None of this is part of the deployed Power Platform solution; it supports
+the maintainers and analysts who work in this repository.
 
-**Status @ v1.3.7:** the dashboard (`exec-dashboard-v4.html`) and this README are new in v1.3.7. The git hooks
-were re-enabled in v1.1.20; the PowerShell helpers are unchanged.
+**Status @ v1.3.8 (2026-11-13):** the folder was reorganized into language-first / purpose-second
+subfolders, every script was reviewed and updated for the current repository layout (paths, headers, help,
+bugs), and duplicate and superseded versions were retired to the archive. A local-only enhancement action plan
+guides the next round of tooling work (see [Enhancement action plan](#enhancement-action-plan-local-only)).
+See [Component history](#component-history) for the full list of changes.
 
-## Contents
+## Folder layout
+
+```text
+src/scripts/
+├── README.md                                  this file
+├── v1.3.8_enhancementActionPlan.md            ── git-ignored: local-only developer planning document ──
+├── html/
+│   └── superUserRegistrationDashboard.html    Super User registration dashboard (was exec-dashboard-v4.html)
+├── pwsh/
+│   ├── devEnvironment/
+│   │   ├── Ensure-DevProfile.ps1              session tool check (+ opt-in shim refresh); VS Code worktree task
+│   │   └── Restore-CustomToolShims.ps1        non-destructive "managed block" tool shims in your profile
+│   ├── gitHooks/
+│   │   ├── pre-commit.ps1                     blocks dist/ artifacts and secrets (hook SOURCE, not installed)
+│   │   └── pre-push.ps1                       warns on VERSION / CHANGELOG / dist inconsistencies
+│   ├── powerPlatform/
+│   │   ├── CLI-FilterCanvasApps.ps1           every column of every canvas app you can see, filterable
+│   │   └── powerapps-web.ps1                  status / pack / open helpers for the web-based Canvas workflow
+│   ├── repoMaintenance/
+│   │   └── backupProject.ps1                  integrity-tested zip of the whole workspace -> archive/backup/
+│   └── local/                                 ── git-ignored: maintainer workspace only ──
+│       ├── canvasDiff/                        5-stage Canvas source diff pipeline + shared helper
+│       ├── devEnvironment/                    Backup-VSCodeToOneDrive.ps1 (machine-level VS Code backup/restore)
+│       ├── powerPlatform/                     createArchivalApp.ps1 (Desktop scaffold + versioned app archive)
+│       └── sharePoint/                        exportSuperUserListData.ps1, sharePointListWebRequest.ps1
+├── python/
+│   └── local/                                 ── git-ignored ──
+│       ├── canvasDiff/                        v1.1.20_* inventory / churn / screen-diff / App Checker tools
+│       ├── csvToDashboard/                    csv_to_dashboard.py (any CSV -> interactive HTML dashboard)
+│       └── tmsAnalytics/                      tmsEhrmDailySummary.py (TMS export -> Power BI daily trend CSV)
+└── node/
+    └── local/                                 ── git-ignored ──
+        └── installPowerPlatformSkills.js      vendored Microsoft power-platform-skills installer
+```
+
+## Conventions
+
+- **Language first, purpose second.** PowerShell lives under `pwsh/`, Python under `python/`, Node under
+  `node/`, browser tools under `html/`; inside each, folders are named for what the tools do
+  (`devEnvironment`, `gitHooks`, `powerPlatform`, `repoMaintenance`, `sharePoint`, `canvasDiff`, …).
+- **`local/` means private.** Any folder named `local` is git-ignored by the repository-wide rule in
+  [`.gitignore`](../../.gitignore) (section 3), so everything under `pwsh/local/`, `python/local/` and
+  `node/local/` stays in the maintainer's workspace and never reaches the public mirror. Put new scripts that
+  contain internal URLs, IDs, personal paths, or data handling in a `local/` subfolder. (The pre-v1.3.8
+  `src/scripts/.py/` path also stays ignored as a safety net, and developer planning documents named
+  `src/scripts/*_enhancementActionPlan.md` are ignored by their own rule.)
+- **Stable names for tracked tools.** Tracked scripts keep stable, unprefixed file names because VS Code
+  tasks, documentation, and skills reference them by path. Their component version lives in this README
+  ([Component history](#component-history)) and in each script's `.NOTES`. Local files that already carry a
+  version prefix (for example `v1.1.20_*.py`) keep it while their content is unchanged.
+- **Location independent.** Every script finds the repository root by walking up from its own folder to the
+  first folder that contains both `VERSION` and `.git`, so scripts run from any current directory and keep
+  working if they are moved again.
+- **Headers and help.** Every script starts with the Apache 2.0 license header; PowerShell scripts carry
+  comment-based help, so `Get-Help <script> -Full` documents parameters and examples.
+- **Encoding.** `.ps1` files use CRLF, `.md`/`.py` use LF (per [`.gitattributes`](../../.gitattributes)),
+  all UTF-8. Scripts that also run on Windows PowerShell 5.1 are kept ASCII-only, and local scripts that
+  contain non-ASCII characters are saved with a UTF-8 BOM — Windows PowerShell 5.1 reads BOM-less files as
+  ANSI, where an em-dash decodes to a "smart quote" that breaks parsing.
+- **PowerShell 7** unless a script says otherwise (`#Requires` at the top of each file).
+- **Archive before change.** Pre-change copies go to `archive/src/scripts/` (git-ignored; see
+  [Archive of the v1.3.8 reorganization](#archive-of-the-v138-reorganization)).
+
+## Tracked tools (published)
 
 | Path | Kind | What it does |
 |---|---|---|
-| [`exec-dashboard-v4.html`](exec-dashboard-v4.html) | Browser dashboard | Compares the *Desk Reservations* and *SuperUserList* CSV exports to show which Super Users have registered, and builds reminder e-mails. |
-| [`hooks/pre-commit.ps1`](hooks/pre-commit.ps1) | Git hook source | Blocks commits that stage `dist/` build artifacts or true secrets; warns about environment values. |
-| [`hooks/pre-push.ps1`](hooks/pre-push.ps1) | Git hook source | Warns when `VERSION`, the newest `CHANGELOG.md` entry, or tracked `dist/` files look inconsistent. |
-| [`pwsh/Ensure-DevProfile.ps1`](pwsh/Ensure-DevProfile.ps1) | PowerShell helper | Loads your PowerShell profile, then runs the tool-shim restore script. |
-| [`pwsh/Restore-CustomToolShims.ps1`](pwsh/Restore-CustomToolShims.ps1) | PowerShell helper | Rewrites the PowerShell profile with shims for user-scope tool installs. |
-| [`pwsh/backupProject.ps1`](pwsh/backupProject.ps1) | PowerShell helper | Zips the whole project folder into `archive/backup/` and integrity-tests the zip. |
-| [`pwsh/powerapps-web.ps1`](pwsh/powerapps-web.ps1) | PowerShell helper | Packages, opens, and checks the unpacked Canvas app source for the web-based workflow. |
-| `local/`, `pwsh/local/`, `.py/` | Local-only | Git-ignored scratch folders; not published and not documented here. |
+| [`html/superUserRegistrationDashboard.html`](html/superUserRegistrationDashboard.html) | Browser dashboard | Compares the *Desk Reservations* and *SuperUserList* CSV exports to show which Super Users have registered, and builds reminder e-mails. |
+| [`pwsh/devEnvironment/Ensure-DevProfile.ps1`](pwsh/devEnvironment/Ensure-DevProfile.ps1) | Session check | Reports whether the tools the scripts need resolve; loads your profile when dot-sourced into a `-NoProfile` session; `-RestoreShims` is opt-in. Never prompts or pauses. |
+| [`pwsh/devEnvironment/Restore-CustomToolShims.ps1`](pwsh/devEnvironment/Restore-CustomToolShims.ps1) | Profile helper | Adds alias shims for user-scope tools that are installed but not resolvable, inside a delimited managed block; never touches the rest of the profile. |
+| [`pwsh/gitHooks/pre-commit.ps1`](pwsh/gitHooks/pre-commit.ps1) | Git hook source | Blocks commits that stage `dist/` build artifacts or true secrets; warns about environment values. |
+| [`pwsh/gitHooks/pre-push.ps1`](pwsh/gitHooks/pre-push.ps1) | Git hook source | Warns when `VERSION`, the newest `CHANGELOG.md` release entry, or tracked `dist/` files look inconsistent. |
+| [`pwsh/powerPlatform/CLI-FilterCanvasApps.ps1`](pwsh/powerPlatform/CLI-FilterCanvasApps.ps1) | Power Platform query | Lists canvas apps with ~140 columns from the Power Platform API (owner, App ID, commit message, permissions, connectors, …), filtered on any column. |
+| [`pwsh/powerPlatform/powerapps-web.ps1`](pwsh/powerPlatform/powerapps-web.ps1) | Power Platform helper | Status, `pac canvas pack`, and open-portal / open-source shortcuts for the web-based Canvas workflow. |
+| [`pwsh/repoMaintenance/backupProject.ps1`](pwsh/repoMaintenance/backupProject.ps1) | Backup | Zips the whole workspace (except earlier backups) into `archive/backup/` and integrity-tests the zip. |
 
-## Super User Registration dashboard
+### Super User Registration dashboard
 
-[`exec-dashboard-v4.html`](exec-dashboard-v4.html) is a single self-contained web page (no server, install, or
-Power BI needed) that answers *"which Super Users have not registered for a class yet?"* from two SharePoint
-exports.
+[`html/superUserRegistrationDashboard.html`](html/superUserRegistrationDashboard.html) (first shipped in v1.3.7
+as `exec-dashboard-v4.html`) is a single self-contained web page (no server, install, or Power BI needed) that
+answers *"which Super Users have not registered for a class yet?"* from two SharePoint exports.
 
-### Use
+**Use**
 
-1. Export the **Desk Reservations** and **SuperUserList** SharePoint lists to CSV.
-2. Open `exec-dashboard-v4.html` in a browser.
+1. Export the **Desk Reservations** and **SuperUserList** SharePoint lists to CSV — from SharePoint
+   (*Export → CSV*) or with the local `pwsh/local/sharePoint/exportSuperUserListData.ps1`, which writes both
+   files to `src/analytics/tms/lists/`.
+2. Open `superUserRegistrationDashboard.html` in a browser.
 3. Drop each CSV into its box. The standard columns are detected automatically; if your export uses different
    headers, a mapping menu appears (registration e-mail; Super User e-mail, first name, last name, service,
    role, team, and sandbox access).
 4. Select **Calculate Dashboard**. Load fresh exports and recalculate whenever the data changes.
 
-### What it shows
+**What it shows**
 
 - KPI tiles: total unique Super Users, registered, not yet registered, and total class seats booked.
 - Registered and not-registered breakdowns by service (top 12), Super User role (top 12), and team, plus the
@@ -63,118 +133,257 @@ exports.
 Registrations are matched to the roster on e-mail address (case-insensitive). People are de-duplicated, and
 anyone registered for several classes is counted once.
 
-### Privacy and requirements
+**Privacy and requirements**
 
 - The CSVs are parsed locally in the browser; the page does not upload or store anything. The exports contain
-  staff names and e-mail addresses, so keep them out of the repository.
+  staff names and e-mail addresses, so keep them out of the repository (`src/analytics/tms/` is fully
+  git-ignored).
 - The only external request is the PapaParse 5.4.1 script from `cdnjs.cloudflare.com` (the `<script src>` near
   the top of the file), so the page needs internet access to that CDN. To run it offline, save
   `papaparse.min.js` locally and point that `<script src>` at the local copy.
 - A `mailto:` link with a long BCC list can exceed what some mail clients accept. If the message does not
   open, use **Copy All Emails** and paste the addresses instead.
 
-## Git hooks
+### Git hooks
 
-[`hooks/pre-commit.ps1`](hooks/pre-commit.ps1) and [`hooks/pre-push.ps1`](hooks/pre-push.ps1) are the
-repository's validation hooks. They are **tracked source only**: Git does not install hooks from the working
-tree and runs only extension-less hook files, so a fresh clone has **no hooks active** until you install them
-(see below).
-
-### Behavior
+[`pwsh/gitHooks/pre-commit.ps1`](pwsh/gitHooks/pre-commit.ps1) and
+[`pwsh/gitHooks/pre-push.ps1`](pwsh/gitHooks/pre-push.ps1) are the repository's validation hooks. They are
+**tracked source only**: Git does not install hooks from the working tree and runs only extension-less hook
+files, so a fresh clone has **no hooks active** until you install them (see below).
 
 | Hook | Blocks (exit 1) | Warns only |
 |---|---|---|
-| `pre-commit` | Staged files under `dist/`; private keys, password and connection-string `pwd` assignments, GitHub tokens (`ghp_…`, `github_pat_…`), AWS access key IDs, bearer tokens | GUIDs, `*.sharepoint.com` URLs, and `@va.gov` e-mail addresses (expected in unpacked Power Apps source) |
+| `pre-commit` | Staged files under `dist/`; private keys, password and connection-string password assignments, GitHub tokens (`ghp_…`, `github_pat_…`), AWS access key IDs, bearer tokens | GUIDs, `*.sharepoint.com` URLs, and `@va.gov` e-mail addresses (expected in unpacked Power Apps source) |
 | `pre-push` | Nothing by default | `VERSION` is not `MAJOR.MINOR.PATCH`; the newest `## [x.y.z]` entry in `CHANGELOG.md` differs from `VERSION`; files under `dist/` are tracked |
 
 Set `$StrictMode = $true` at the top of either script to make its warnings blocking. `pre-commit` does not scan
-binary-type files (`.msapp`, `.msapr`, `.zip`, `.pbix`, `.pbit`, images, `.pdf`, `.xlsx`, `.xls`).
+binary-type files (`.msapp`, `.msapr`, `.zip`, `.pbix`, `.pbit`, images, `.pdf`, `.xlsx`, `.xls`). Between
+releases `VERSION` is already bumped while the newest CHANGELOG release entry still names the previous
+version, so the `pre-push` CHANGELOG warning is expected until the next release entry is written.
 
-### Install (optional, per clone)
-
-Create two extension-less wrapper files in `.git/hooks/`. Git for Windows runs them with its bundled `sh`;
-PowerShell 7 (`pwsh`) must be on `PATH`.
+**Install (optional, per clone).** Create two extension-less wrapper files in `.git/hooks/`. Git for Windows
+runs them with its bundled `sh`; PowerShell 7 (`pwsh`) must be on `PATH`.
 
 `.git/hooks/pre-commit`
 
 ```sh
 #!/bin/sh
-exec pwsh -NoProfile -File "$(git rev-parse --show-toplevel)/src/scripts/hooks/pre-commit.ps1"
+exec pwsh -NoProfile -File "$(git rev-parse --show-toplevel)/src/scripts/pwsh/gitHooks/pre-commit.ps1"
 ```
 
 `.git/hooks/pre-push`
 
 ```sh
 #!/bin/sh
-exec pwsh -NoProfile -File "$(git rev-parse --show-toplevel)/src/scripts/hooks/pre-push.ps1"
+exec pwsh -NoProfile -File "$(git rev-parse --show-toplevel)/src/scripts/pwsh/gitHooks/pre-push.ps1"
 ```
 
-Tested with Git for Windows and PowerShell 7: a staged `dist/` file or private-key marker blocks the commit, a
-clean commit passes, and a `VERSION` / `CHANGELOG.md` mismatch only prints a warning on push. If your
-PowerShell execution policy blocks the scripts, add `-ExecutionPolicy Bypass` to the `pwsh` command. Skip a hook
-for a single command with `git commit --no-verify` or `git push --no-verify`.
+If your PowerShell execution policy blocks the scripts, add `-ExecutionPolicy Bypass` to the `pwsh` command.
+Skip a hook for a single command with `git commit --no-verify` or `git push --no-verify`. (Wrappers installed
+before v1.3.8 point at the old `src/scripts/hooks/` path and must be updated.)
 
-### Known quirks
+**Verified behavior (v1.3.8, throwaway repository):** a staged `dist/` file and a private-key marker each block
+the commit (exit 1); a clean file passes; a GUID only prints the NOTE; `pre-push` in this repository prints the
+expected CHANGELOG/VERSION warning and exits 0.
 
-- **`pre-commit` trips on its own source.** A comment in `pre-commit.ps1` ends a line with `pwd=`, and the scan
-  matches across line breaks, so the script matches its own connection-string rule. With the hook installed,
-  commit changes to that file with `git commit --no-verify` (or reword the comment).
-- The hard-block patterns are intentionally broad. Documentation that spells out a password or `pwd`
-  assignment will be blocked too; describe such examples in words instead.
+**Known quirk.** The hard-block patterns are intentionally broad: documentation that spells out a password or
+connection-string password assignment will be blocked too, so describe such examples in words instead. (The
+older quirk where `pre-commit.ps1` blocked commits of *its own source* — a comment ending in the very pattern it
+scans for — was fixed in v1.3.8.)
 
-## PowerShell helpers
+### Dev environment
 
-Run these from the repository root in PowerShell 7. The backup and profile scripts locate the repository from
-their own path; `powerapps-web.ps1` uses `./src/...` paths relative to the current directory.
+For machines where tools must be installed in user scope (VA IT policy) and are therefore not always on the
+default `PATH`.
 
-### `pwsh/powerapps-web.ps1 -Action <name>`
+**`pwsh/devEnvironment/Ensure-DevProfile.ps1`** — safe to run any time; it is the command behind the VS Code
+task **Setup: Ensure dev profile & tool shims**, which runs automatically when a worktree is created (including
+agent sessions), so it never prompts, never pauses, and always exits 0.
 
-Helper for the web-based Power Apps workflow (no Power Apps Studio desktop client):
+```powershell
+. .\src\scripts\pwsh\devEnvironment\Ensure-DevProfile.ps1          # dot-source: loads your profile into a -NoProfile session
+.\src\scripts\pwsh\devEnvironment\Ensure-DevProfile.ps1            # report only
+.\src\scripts\pwsh\devEnvironment\Ensure-DevProfile.ps1 -PassThru  # also emit objects (Name, Found, CommandType, Source, UsedBy)
+.\src\scripts\pwsh\devEnvironment\Ensure-DevProfile.ps1 -RestoreShims
+```
+
+It checks `pwsh`, `git`, `gh`, `pac`, `python`, `node`, `7z`, `code`, and `copilot`, and prints what each
+resolves to (an application path, or a function or alias shim from your profile) with an install hint for anything
+missing.
+
+**`pwsh/devEnvironment/Restore-CustomToolShims.ps1`** — for each tool in its catalog (`dotnet`, `7z`, `node`,
+`npm`, `npx`, `gh`, `docker`, `pac`) it **skips** tools your profile already defines (your definitions win) and
+tools already on `PATH`, otherwise looks in the known install locations (legacy `%USERPROFILE%` folders, WinGet
+package folders, the Power Platform VS Code extension) and writes a one-line alias into this block at the end of
+your profile:
+
+```powershell
+# >>> 578-EHRM managed tool shims (Restore-CustomToolShims.ps1) >>>
+Set-Alias -Name node -Value "$env:USERPROFILE\...\node.exe"
+# <<< 578-EHRM managed tool shims <<<
+```
+
+Everything outside the block is preserved byte-for-byte (including the file's BOM); a timestamped backup
+(`<profile>.backup_yyyyMMdd_HHmmss`) is written before any change; the profile is written only when the shim
+lines actually change; `-WhatIf` previews; `-Remove` deletes the block; the script pauses only when launched by
+double-click from File Explorer (`-NoPause` suppresses that). WinGet paths contain version numbers, so re-run it
+after upgrading a shimmed tool.
+
+**Aliases, not wrapper functions.** An alias makes PowerShell run the executable itself, so arguments reach the
+tool exactly as typed. A wrapper function such as `function gh { & "…\gh.exe" @Args }` receives a comma list like
+`--json number,state,isDraft` as an array and passes it on as separate arguments, so the tool fails with
+*unknown arguments* — a `gh` wrapper in a maintainer profile stopped the first v1.3.8 release run this way.
+Function-style lines left in the managed block by earlier versions are converted on the next run. If your own
+profile (outside the block) still wraps tools in functions, delete the wrappers for tools that are already on
+`PATH` (for example `gh`) and replace the rest with `Set-Alias -Name <tool> -Value "<path to the executable>"`.
+
+> **Why this changed in v1.3.8:** earlier versions *replaced the entire profile* with a fixed block whose
+> hard-coded tool paths no longer exist on current machines, and the VS Code worktree task ran that
+> automatically (most of the `Microsoft.PowerShell_profile.ps1.backup_yyyyMMdd_HHmmss` files next to your
+> profile match its backup naming). The new behavior was verified against copies of a real profile: no change
+> is made when the profile already provides every tool, and an add → re-run → `-Remove` cycle restores the
+> original text exactly.
+
+### Power Platform helpers
+
+**`pwsh/powerPlatform/powerapps-web.ps1 -Action <name>`** — helper for the web-based Power Apps workflow (no
+Power Apps Studio desktop client). All paths are resolved from the repository root, so it works from any folder.
 
 | Action | What it does |
 |---|---|
-| `status` | Reports whether `./src/powerApps/.unpacked/layoutDefault/` (with a count of its `*.fx.yaml` files), the `./src/powerApps/.msapp` folder, and the `pac` CLI are available. |
-| `package` | Runs `pac canvas pack` on `./src/powerApps/.unpacked/layoutDefault`, writes `./dist/release/578EHRMTrainingApp.msapp` (`dist/` is git-ignored), and prints the import steps. |
-| `open-portal` | Opens `https://make.powerapps.com` (hard-coded in the script) with a short web-workflow reminder. |
-| `open-source` | Opens `./src/powerApps/.unpacked/layoutDefault` in VS Code (`code`). |
+| `status` | Reports `src/powerApps/.unpacked/layoutDefault/` (with its `*.fx.yaml` count), `layoutSourceCode/` (with its `*.pa.yaml` count), the `.msapp` files in `src/powerApps/.msapp/`, and the `pac` CLI version. |
+| `package` | Runs `pac canvas pack` on `src/powerApps/.unpacked/layoutDefault`, writes `dist/release/578EHRMTrainingApp.msapp` (`dist/` is git-ignored), and prints the import steps. |
+| `open-portal` | Opens `https://make.powerapps.com` with a short web-workflow reminder. |
+| `open-source` | Opens `src/powerApps/.unpacked/layoutDefault` in VS Code (`code`). |
 | `help` (default) | Lists the actions. |
 
+The action is positional, so `powerapps-web.ps1 status` and `powerapps-web.ps1 -Action status` are equivalent.
 See [`../powerApps/README.md`](../powerApps/README.md) for the Canvas app itself.
 
-### `pwsh/backupProject.ps1`
+**`pwsh/powerPlatform/CLI-FilterCanvasApps.ps1`** — `pac canvas list` only prints three columns, but the API
+behind it returns ~140 fields per app. This script reads the environment from your active `pac auth` profile,
+gets a token with `pac auth token` (no sign-in prompt), calls the same API, flattens every field into a column,
+and filters on any of them (`-SearchString`, `-SearchColumn`, `-ElevatedOnly`); it falls back to the three
+`pac canvas list` columns if the API call fails. Running it prints the matches and leaves them in
+`$FilteredCanvasApps`; dot-sourcing it only loads `Get-FilteredCanvasApps`.
 
-Zips the **entire project folder** (the repository root, found from the script's own location) with
-`Compress-Archive` to a temporary file, tests it with `7z t`, moves it to `archive/backup/` as
-`yyyy.MM.dd-HH.mm.ss_GHEC-US-Repo.zip`, tests it again, and prints a SUCCESS or FAILED summary. It pauses for 15
-seconds after printing the paths so you can cancel, and it needs `7z` (7-Zip) available in the session (on
-`PATH` or through the profile shim below). Because it zips everything, including git-ignored local content such
-as `archive/`, treat the backups as local-only: never share or commit them.
+```powershell
+.\src\scripts\pwsh\powerPlatform\CLI-FilterCanvasApps.ps1                      # apps created by the default author
+.\src\scripts\pwsh\powerPlatform\CLI-FilterCanvasApps.ps1 -ElevatedOnly        # apps you own, co-own, or can edit
+Get-FilteredCanvasApps -SearchString '578 EHRM Training App' -SearchColumn Name | Select-Object Name, AppId, ModifiedOn
+```
 
-### `pwsh/Ensure-DevProfile.ps1` and `pwsh/Restore-CustomToolShims.ps1`
+It was imported unchanged (v1.3.8) from the maintainer's sibling *Employee Recognition App* workspace; only its
+help text and license header were adapted. It is the building block for the proposed one-click canvas-app sync
+script (item **E-01** of the local-only [enhancement action plan](#enhancement-action-plan-local-only)).
 
-For machines where tools must be installed in user scope (VA IT policy) and are therefore not on the default
-`PATH`.
+### Repository maintenance
 
-- `Ensure-DevProfile.ps1` dot-sources your PowerShell profile (with a warning if it does not exist), then runs
-  `Restore-CustomToolShims.ps1`.
-- `Restore-CustomToolShims.ps1` checks for `dotnet`, 7-Zip, Node.js, and Docker under `%USERPROFILE%`, saves a
-  timestamped copy of the current-user/current-host profile (`<profile>.backup_<yyyyMMdd_HHmmss>`), and then
-  **overwrites** that profile with a fixed block: the WinGet *CommandNotFound* module import plus shim functions
-  for `dotnet`, `7z`, `node`, `npm`, `npx`, and `docker`. (The GitHub CLI check and shim are commented out in
-  the script.) It ends with an Enter prompt; open a new terminal afterwards. Anything else in your profile is
-  replaced, so merge it back from the backup if you need it.
+**`pwsh/repoMaintenance/backupProject.ps1`** — zips the **entire project folder** (including `.git`, hidden
+files, and git-ignored local content such as `archive/`) with the built-in .NET ZipArchive engine (the engine
+behind `Compress-Archive`) into `%TEMP%`, tests it (`7z t` when 7-Zip is available, otherwise a full .NET read of
+every entry), moves it to `archive/backup/yyyy.MM.dd-HH.mm.ss_GHEC-US-Repo.zip`, tests it again, and prints a
+SUCCESS or FAILED summary (exit 0 / 1).
+
+```powershell
+.\src\scripts\pwsh\repoMaintenance\backupProject.ps1                        # waits 15 s first (Ctrl+C to cancel)
+.\src\scripts\pwsh\repoMaintenance\backupProject.ps1 -DryRun -DelaySeconds 0
+```
+
+`archive/backup/` itself is excluded, so a backup never contains the earlier backups (before v1.3.8 each run
+re-zipped every previous one). Unreadable files (for example locked by another process) are skipped and listed.
+A v1.3.8 dry run counted about **6,600 files / 11.7 GB** uncompressed, so a full run takes a while on the
+network drive and needs several GB free in `%TEMP%`. Treat the backups as local-only: never share or commit them.
+
+## Local-only tools (git-ignored)
+
+These files exist only in the maintainer's workspace (any `local/` folder is git-ignored). They are listed here
+so the folder structure is fully documented; sensitive details stay in the scripts themselves.
+
+| Path | Language | What it does |
+|---|---|---|
+| `pwsh/local/canvasDiff/` | PowerShell | Five-stage Canvas source diff (below). |
+| `pwsh/local/devEnvironment/Backup-VSCodeToOneDrive.ps1` | PowerShell | Machine-level backup of all VS Code settings, extensions, state, and (optionally) the app into a dated OneDrive folder, with a generated double-click restore tool. `-DryRun` previews. |
+| `pwsh/local/powerPlatform/createArchivalApp.ps1` | PowerShell | Creates a dated Desktop scaffold (`.zip`, `.msapp`, `.local`, `.unpacked\layoutDefault`, `.unpacked\layoutSourceCode`) and mirrors `src/powerApps/` into `archive/src/powerApps/vX.Y.x/vX.Y.Z/` (version from the `.zip`, else the `.msapp` name). |
+| `pwsh/local/sharePoint/exportSuperUserListData.ps1` | PowerShell | PnP.PowerShell export (interactive MFA sign-in) of *SuperUserList* and *Desk Reservations* to timestamped CSVs in `src/analytics/tms/lists/` — the dashboard's inputs. |
+| `pwsh/local/sharePoint/sharePointListWebRequest.ps1` | PowerShell | Educational proof of concept of the same export through the raw SharePoint REST API; authentication is intentionally left to build. |
+| `python/local/canvasDiff/v1.1.20_*.py` | Python | Standard-library equivalents of the canvas-diff stages (inventory, real-change-vs-churn, screen diffs) plus a SARIF App Checker report parser. |
+| `python/local/csvToDashboard/csv_to_dashboard.py` | Python | Turns any CSV into a self-contained interactive `dashboard.html` (standard library only). |
+| `python/local/tmsAnalytics/tmsEhrmDailySummary.py` | Python | Appends a daily *Total Users / Completed / Incomplete* row for EHRM programs from the newest TMS export to a Power BI-ready trend CSV (`--dry-run`, `--date`, `--raw`, `--summary`). |
+| `node/local/installPowerPlatformSkills.js` | Node.js | Vendored, unmodified copy of `scripts/install.js` from [microsoft/power-platform-skills](https://github.com/microsoft/power-platform-skills) (third-party; registers that plugin marketplace for Claude Code / GitHub Copilot). |
+
+**Canvas diff pipeline** (`pwsh/local/canvasDiff/`, migrated in v1.3.8 from hard-coded scratch scripts in
+`tmp/canvasDiff_v1.3.5/`). With no arguments, every stage compares the newest archived unpacked tree below the
+current `.msapp` version (both the dual-layout `…\.unpacked\layoutDefault` and the classic `…\.unpacked` archive
+layouts are recognized) against `src/powerApps/.unpacked/layoutDefault`, writing to `tmp/canvasDiff_v<new>/`;
+`-OldUnpacked`, `-NewUnpacked`, and `-OutDir` override that. Run the stages in order with the same `-OutDir`:
+
+| Stage | Script | Output |
+|---|---|---|
+| 1 | `Invoke-CanvasDiffInventory.ps1` | `classified.json` — every file Added / Removed / Modified / Unchanged (SHA-256) |
+| 2 | `Invoke-CanvasDiffUnified.ps1` | `diffs\*.diff` + `diffstat.json` — `git diff --no-index` for significant modified files |
+| 3 | `Invoke-CanvasDiffSignal.ps1` | `signal.txt` — screen diffs with platform-noise property lines removed |
+| 4 | `Invoke-CanvasDiffTrueDelta.ps1` | `trueDelta.txt` — set-based semantic delta per screen |
+| 5 | `Invoke-CanvasDiffTrueDeltaSplit.ps1` | `delta\*.txt` — the stage-4 delta, one sorted file per screen |
+
+`canvasDiffCommon.ps1` holds the shared defaults and the noise-property list. Regression-tested in v1.3.8
+against the original v1.3.5 run: identical classification counts, diffstat entries, `trueDelta.txt`, and per-screen
+delta files; the only differences are the original run's mis-decoded characters (code page 437 mojibake), which
+the new stage 2 avoids by decoding `git` output as UTF-8.
+
+**Python environment.** Run the Python tools with the project's local venv
+(`%USERPROFILE%\.venvs\578-ehrm-tms\Scripts\python.exe`, pandas installed) — never a venv on the `S:` share
+(see [`.github/copilot-instructions.md`](../../.github/copilot-instructions.md)).
+
+## Related scripts that live elsewhere (by design)
+
+| Location | Why it is not in `src/scripts/` |
+|---|---|
+| `docs/release-notes/releaseTemplates/enterpriseCommitGuide.ps1`, `postEnterpriseCommitArchival.ps1`, `repoPushMirror_toKCoderVA.ps1` (git-ignored) | The release-cycle orchestration (branch → commit → PR → checks → merge → tag → release → draft rotation → public mirror) operates on the release templates in the same folder and self-locates from there; it was deliberately moved out of `src/scripts/pwsh/` in v0.3.x and is referenced by that path in the `.github/skills/enterprise*` skills. |
+| [`.github/hooks/`](../../.github/hooks/) (`session-auto-commit/`, `session-logger/`) | GitHub Copilot agent hooks (`hooks.json` + `.sh`); Copilot only loads them from `.github/hooks/`. |
+| `src/analytics/tms/csv_crossJoiner.html` (git-ignored) | Browser tool that produces the cross-joined TMS training CSV; part of the work-in-progress TMS area, which is fully excluded from the public mirror until it is organized for release. |
+| [`src/powerAutomate/SendReminders/v1.0.12_composeHTMLReminderEmail.html`](../powerAutomate/SendReminders/v1.0.12_composeHTMLReminderEmail.html) | HTML e-mail design used by a flow — content, not a script. |
 
 ## VS Code tasks
 
-[`.vscode/tasks.json`](../../.vscode/tasks.json) wires these helpers into the workspace: **Setup: Ensure dev
-profile & tool shims** (`Ensure-DevProfile.ps1`, configured with `runOn: worktreeCreated`) and **Power Apps:
-Status overview** (`powerapps-web.ps1 -Action status`), alongside the `pac` canvas pack/unpack and solution
+[`.vscode/tasks.json`](../../.vscode/tasks.json) wires two of these helpers into the workspace: **Setup: Ensure
+dev profile & tool shims** (`pwsh/devEnvironment/Ensure-DevProfile.ps1`, configured with
+`runOn: worktreeCreated` and `inAgents: true`) and **Power Apps: Status overview**
+(`pwsh/powerPlatform/powerapps-web.ps1 -Action status`), alongside the `pac` canvas pack/unpack and solution
 export/unpack tasks.
+
+## Archive of the v1.3.8 reorganization
+
+Before anything was changed, the complete folder (plus the script files migrated in from other folders) was
+copied to `archive/src/scripts/v1.3.x/v1.3.7/` (git-ignored, local-only):
+
+- `snapshot/` — a verbatim, restorable image using repository-relative paths (`snapshot/src/scripts/…`,
+  `snapshot/tmp/canvasDiff_v1.3.5/…`, `snapshot/src/analytics/local/…`).
+- `deprecated/` — every retired duplicate or superseded version, renamed `v1.3.7_deprecated_<original name>`
+  under its original repository-relative folder.
+- `_ARCHIVE_NOTES.md` — date, reasons, the full old → new path map, and restore instructions.
+
+Retired: the byte-identical `v1_` copies of the SharePoint scripts, the `v1`–`v4` predecessors of the TMS daily
+summary script (`v0` was promoted), three byte-identical copies of the CSV dashboard script, the unfinished
+`download-canvas-app.ps1` draft (superseded by the E-01 specification in the local-only action plan), and the
+older license-less copy of the dashboard from `src/analytics/local/`. Two duplicate 44 MB TMS CSV exports were
+moved out of the scripts tree into the snapshot; the canonical copies remain in `src/analytics/tms/lists/`.
+
+## Enhancement action plan (local-only)
+
+`src/scripts/v1.3.8_enhancementActionPlan.md` is a **local-only, git-ignored** developer document (rule
+`/src/scripts/*_enhancementActionPlan.md` in [`.gitignore`](../../.gitignore)); it exists only in the maintainer's
+workspace and is intentionally not published. It analyzes what these tools do for the project and proposes 17
+enhancements — led by a one-click canvas-app **archive → rescaffold → download → unpack → Copilot difference
+analysis** script, a git-hook installer, a release-readiness preflight, and automated script tests — each with
+scope, risks, and decisions to make before a future coding agent is approved to implement it. Tools that come
+out of that plan will be documented here when they ship.
 
 ## Component history
 
 | Version | Change |
 |---|---|
+| v1.3.8 (2026-11-13) | Reorganized into `html/`, `pwsh/{devEnvironment,gitHooks,powerPlatform,repoMaintenance,local}/`, `python/local/`, `node/local/` (dashboard renamed `superUserRegistrationDashboard.html`; hooks moved under `pwsh/`). Pre-change snapshot and retired duplicates archived under `archive/src/scripts/v1.3.x/v1.3.7/`. `Ensure-DevProfile.ps1` became a non-blocking tool check; `Restore-CustomToolShims.ps1` now maintains a delimited block of alias shims instead of overwriting the profile (wrapper-function shims split comma-separated arguments); `backupProject.ps1` no longer re-zips earlier backups and creates `archive/backup/` before moving; `powerapps-web.ps1` is repository-root anchored and reports both unpacked layouts; `pre-commit.ps1` no longer blocks its own source; `CLI-FilterCanvasApps.ps1` imported. Local tools fixed (wrong repository root in `createArchivalApp.ps1`, wrong *Desk Reservations* site in the SharePoint export) and the canvas-diff scripts migrated from `tmp/` and parameterized. A local-only enhancement action plan was prepared (git-ignored). |
 | v1.3.7 | Added the Super User Registration dashboard (`exec-dashboard-v4.html`) and this README. |
 | v1.1.20 | Re-enabled the `pre-commit` and `pre-push` hook scripts (previously disabled stubs). |
 
@@ -182,4 +391,5 @@ export/unpack tasks.
 
 - [Repository README](../../README.md) and [CHANGELOG](../../CHANGELOG.md)
 - [Analytics README](../analytics/README.md) — Power BI, SQL, and the dashboard's place beside them
+- [Canvas app README](../powerApps/README.md) — the app these Power Platform helpers serve
 - [Security policy](../../.github/SECURITY.md) — vulnerability reporting and best practices

@@ -1,9 +1,34 @@
 # =============================================================================
-#  pre-push.ps1 — repository pre-push validation hook (re-enabled v1.1.20)
+#  pre-push.ps1 - repository pre-push validation hook (re-enabled v1.1.20)
 # -----------------------------------------------------------------------------
+#  Copyright 2025-2026 Coder, Kyle J. (github.com/KCoderVA)
+#
+#  Licensed under the Apache License, Version 2.0 (the "License");
+#  you may not use this file except in compliance with the License.
+#  You may obtain a copy of the License at
+#
+#      http://www.apache.org/licenses/LICENSE-2.0
+#
+#  Unless required by applicable law or agreed to in writing, software
+#  distributed under the License is distributed on an "AS IS" BASIS,
+#  WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+#  See the License for the specific language governing permissions and
+#  limitations under the License.
+# -----------------------------------------------------------------------------
+#  Location: src/scripts/pwsh/gitHooks/pre-push.ps1 (tracked SOURCE only - Git
+#  never runs it until you install the extension-less wrapper below in
+#  .git/hooks/pre-push; see src/scripts/README.md -> "Git hooks"):
+#
+#      #!/bin/sh
+#      exec pwsh -NoProfile -File "$(git rev-parse --show-toplevel)/src/scripts/pwsh/gitHooks/pre-push.ps1"
+#
 #  Runs before each push. Lightweight, non-fatal consistency checks so a release
 #  push doesn't go out with mismatched version metadata. WARN-only by default;
 #  set $StrictMode = $true to make the version/CHANGELOG mismatch blocking.
+#  Note: between releases VERSION is already bumped while the newest CHANGELOG
+#  release entry still names the previous version, so the CHANGELOG warning is
+#  expected until the next release entry is written.
+#  Skip the hook for one push with: git push --no-verify
 # =============================================================================
 $ErrorActionPreference = 'Stop'
 $StrictMode = $false

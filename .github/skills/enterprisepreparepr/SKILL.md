@@ -1,6 +1,6 @@
 ---
 name: enterprisepreparepr
-description: Analyzes all pending workspace changes since the last commit, populates the current-version _pullRequest.md draft with real content (replacing all {{PLACEHOLDER}} brackets with accurate findings). Use when: preparing a PR, auto-filling a pull request draft, generating PR description from git changes, populating PR template placeholders, documenting changes for code review.
+description: "Analyzes all pending workspace changes since the last commit, populates the current-version _pullRequest.md draft with real content (replacing all {{PLACEHOLDER}} brackets with accurate findings). Use when: preparing a PR, auto-filling a pull request draft, generating PR description from git changes, populating PR template placeholders, documenting changes for code review."
 disable-model-invocation: true
 argument-hint: "Optional: extra context to include in the analysis (e.g. 'focus on Canvas app changes')"
 ---
@@ -149,7 +149,7 @@ Replace each `{{PLACEHOLDER}}` checklist item with a specific, verifiable check
 appropriate to this release. Good checklist items are things a reviewer can
 actually verify by inspecting the repo. Examples:
 - `[ ] \`VERSION\` file reads \`{CURRENT_VERSION}\``
-- `[ ] \`src/scripts/pwsh/enterpriseCommitGuide.ps1\` exists`
+- `[ ] \`docs/release-notes/releaseTemplates/enterpriseCommitGuide.ps1\` exists`
 - `[ ] \`CHANGELOG.md\` has a \`[{CURRENT_VERSION}]\` entry`
 
 Remove any placeholder checklist items that do not apply to this release.

@@ -14,16 +14,16 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="description"
-        content="578 EHRM Training App v1.3.7 – a VA Power Platform solution (Canvas app, SharePoint, Power Automate, Power BI) for registering staff into EHRM Learning Lab training sessions, with 8-tier role-based access, proxy registration, Outlook invites, automated reminders/backups, and TMS completion reporting.">
+        content="578 EHRM Training App v1.3.8 – a VA Power Platform solution (Canvas app, SharePoint, Power Automate, Power BI) for registering staff into EHRM Learning Lab training sessions, with 8-tier role-based access, proxy registration, Outlook invites, automated reminders/backups, and TMS completion reporting.">
     <meta name="keywords"
         content="VA Healthcare, EHRM, Electronic Health Record Modernization, Federal EHR, Learning Lab, Training Scheduling, Power Apps, Power Automate, SharePoint, Power BI, TMS, Hines VA, VISN 12">
     <meta name="author" content="Kyle J. Coder - Edward Hines Jr. VA Hospital (VISN 12)">
-    <meta property="og:title" content="578 EHRM Training App v1.3.7 – Enterprise Deployment Overview">
+    <meta property="og:title" content="578 EHRM Training App v1.3.8 – Enterprise Deployment Overview">
     <meta property="og:description"
         content="Executive summary, KPIs, architecture, data model, and step-by-step import guide for the 578 EHRM Training App Power Platform solution.">
     <meta property="og:type" content="website">
     <meta property="og:url" content="https://kcoderva.github.io/578-EHRM-TrainingBookingApp/">
-    <title>578 EHRM Training App v1.3.7 | Enterprise Deployment Overview</title>
+    <title>578 EHRM Training App v1.3.8 | Enterprise Deployment Overview</title>
     <link rel="canonical" href="https://kcoderva.github.io/578-EHRM-TrainingBookingApp/">
     <link rel="icon"
         href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' fill='%23112e51'/><text x='50%' y='55%' font-size='32' text-anchor='middle' fill='white' font-family='Arial'>VA</text></svg>">
@@ -1087,7 +1087,7 @@
             <img src="https://raw.githubusercontent.com/KCoderVA/578-EHRM-TrainingBookingApp/main/assets/images/logos/23715-Hines-Site-Theme-DASH-cheetah_14x9-SCREEN.png"
                 alt="Hines VA 578 EHRM Training App banner">
         </div>
-        <div class="release-bar">Repository release <strong>v1.3.7</strong> (November 12, 2026) adds the Student 1-Week Reminder flow, a Super User registration dashboard, and a documentation catch-up; v1.3.6 (October 7, 2026) added this project overview
+        <div class="release-bar">Repository release <strong>v1.3.8</strong> (November 13, 2026) reorganizes and repairs the developer scripts; v1.3.7 (November 12, 2026) added the Student 1-Week Reminder flow and a Super User registration dashboard; v1.3.6 (October 7, 2026) added this project overview
             page. Current Canvas app <strong>v1.3.5</strong> (September 29, 2026): supervisor scheduling re-based onto
             the
             app-owned <code>MasterScheduleList</code>, App Checker binding errors reduced <strong>24 → 3</strong>,
@@ -1138,7 +1138,7 @@
                             <div class="metrics" role="list" aria-label="Key project indicators">
                                 <div class="metric m1" role="listitem">
                                     <h4>Current Release</h4>
-                                    <p>v1.3.7<small>Canvas app v1.3.5 · live since v1.0.12 (Aug 2026)</small></p>
+                                    <p>v1.3.8<small>Canvas app v1.3.5 · live since v1.0.12 (Aug 2026)</small></p>
                                 </div>
                                 <div class="metric m2" role="listitem">
                                     <h4>App Screens</h4>
@@ -1154,7 +1154,7 @@
                                 </div>
                                 <div class="metric m5" role="listitem">
                                     <h4>Releases Shipped</h4>
-                                    <p>25<small>Dec 2025 → Nov 2026</small></p>
+                                    <p>26<small>Dec 2025 → Nov 2026</small></p>
                                 </div>
                                 <div class="metric m6" role="listitem">
                                     <h4>App Checker Errors</h4>
@@ -1166,7 +1166,7 @@
                                 </div>
                                 <div class="metric m2" role="listitem">
                                     <h4>Tracked Files</h4>
-                                    <p>594<small>Source, docs, assets (80+ commits)</small></p>
+                                    <p>595<small>Source, docs, assets (85+ commits)</small></p>
                                 </div>
                             </div>
                         </section>
@@ -1224,7 +1224,7 @@
                                 </div>
                                 <div class="card teal">
                                     <h4>🔁 Proven &amp; portable</h4>
-                                    <p>25 documented releases, full source control, and a step-by-step import guide make
+                                    <p>26 documented releases, full source control, and a step-by-step import guide make
                                         it straightforward to duplicate at another VA facility.</p>
                                 </div>
                             </div>
@@ -1271,7 +1271,7 @@
                                     </p>
                                 </div>
                                 <div class="chart" role="img"
-                                    aria-label="Releases per month: Dec 2025 1, Jan 1, May 2, Jul 11, Aug 4, Sep 4, Oct 1, Nov 1">
+                                    aria-label="Releases per month: Dec 2025 1, Jan 1, May 2, Jul 11, Aug 4, Sep 4, Oct 1, Nov 2">
                                     <h3>🚀 Releases shipped per month</h3>
                                     <div class="vbars">
                                         <div class="col">
@@ -1299,20 +1299,20 @@
                                             <div class="bar" style="height:9%"><span>1</span></div>
                                         </div>
                                         <div class="col">
-                                            <div class="bar" style="height:9%"><span>1</span></div>
+                                            <div class="bar" style="height:18%"><span>2</span></div>
                                         </div>
                                     </div>
                                     <div class="vlabels"><span>Dec '25</span><span>Jan
                                             '26</span><span>May</span><span>Jul</span><span>Aug</span><span>Sep</span><span>Oct</span><span>Nov</span>
                                     </div>
-                                    <p class="caption">25 releases total. July 2026 = ALM/CI-CD build-out and RBAC;
-                                        Aug–Sep = production go-live and hardening; Oct–Nov = overview page and reminder flow.</p>
+                                    <p class="caption">26 releases total. July 2026 = ALM/CI-CD build-out and RBAC;
+                                        Aug–Sep = production go-live and hardening; Oct–Nov = overview page, reminder flow, and developer-tooling cleanup.</p>
                                 </div>
                                 <div class="chart" role="img" aria-label="Repository composition by file type">
-                                    <h3>🗂️ Repository composition (594 tracked files)</h3>
+                                    <h3>🗂️ Repository composition (595 tracked files)</h3>
                                     <div class="donut-wrap">
-                                        <div class="donut" data-center="594&#10;files"
-                                            style="background:conic-gradient(#1a4480 0 38.9%,#0e7c86 38.9% 60.6%,#2e8540 60.6% 75.6%,#6b3fa0 75.6% 88%,#e67e22 88% 93.3%,#a0aec0 93.3% 100%)">
+                                        <div class="donut" data-center="595&#10;files"
+                                            style="background:conic-gradient(#1a4480 0 38.8%,#0e7c86 38.8% 60.5%,#2e8540 60.5% 75.5%,#6b3fa0 75.5% 87.9%,#e67e22 87.9% 93.1%,#a0aec0 93.1% 100%)">
                                         </div>
                                         <ul class="legend">
                                             <li><i style="background:#1a4480"></i>Images &amp; guides — 231 (39%)</li>
@@ -1320,7 +1320,7 @@
                                             <li><i style="background:#2e8540"></i>YAML (Power Fx screens, CI) — 89</li>
                                             <li><i style="background:#6b3fa0"></i>Markdown docs — 74</li>
                                             <li><i style="background:#e67e22"></i>XML (connectors, solution) — 31</li>
-                                            <li><i style="background:#a0aec0"></i>Scripts &amp; other — 40</li>
+                                            <li><i style="background:#a0aec0"></i>Scripts &amp; other — 41</li>
                                         </ul>
                                     </div>
                                 </div>
@@ -1367,6 +1367,48 @@
                             </div>
                         </section>
 
+                        <section class="section" id="section-whats-new-v138">
+                            <h2>✨ What's New in v1.3.8 (November 13, 2026)</h2>
+                            <p>A maintenance release for the developer tooling in <code>src/scripts/</code>. Nothing
+                                users see changed: the Canvas app (v1.3.5), all five flows, the SharePoint schema, and
+                                the solution manifest are unchanged.</p>
+                            <div class="cards">
+                                <div class="card">
+                                    <h4>🗂️ Scripts reorganized</h4>
+                                    <p>Tools are grouped by language and purpose:
+                                        <code>pwsh/devEnvironment</code>, <code>pwsh/gitHooks</code>,
+                                        <code>pwsh/powerPlatform</code>, <code>pwsh/repoMaintenance</code>, and the
+                                        dashboard at <code>html/superUserRegistrationDashboard.html</code>. Private,
+                                        machine-specific tooling lives in git-ignored <code>local/</code> folders, and
+                                        duplicate script versions were retired.</p>
+                                </div>
+                                <div class="card green">
+                                    <h4>🛡️ Safer developer setup</h4>
+                                    <p>The tool-shim restore no longer overwrites a developer's whole PowerShell
+                                        profile; it now maintains a small, clearly marked block. The automatic
+                                        dev-environment check reports which tools are available and never stops to
+                                        wait for input.</p>
+                                </div>
+                                <div class="card teal">
+                                    <h4>💾 Reliable backups and hooks</h4>
+                                    <p>Workspace backups no longer re-zip every earlier backup and gained a dry-run
+                                        mode. The <code>pre-commit</code> hook no longer blocks changes to its own
+                                        file, and every script now works from any folder.</p>
+                                </div>
+                                <div class="card gold">
+                                    <h4>🔎 Canvas app finder</h4>
+                                    <p><code>CLI-FilterCanvasApps.ps1</code> lists every canvas app the signed-in user
+                                        can see, with about 140 Power Platform API columns (App ID, owner, latest
+                                        version note, permissions, connectors), filtered on any column.</p>
+                                </div>
+                                <div class="card">
+                                    <h4>📚 Documentation aligned</h4>
+                                    <p>The scripts README was rewritten for the new layout, and the README, changelog,
+                                        project status, and this page now reflect v1.3.8.</p>
+                                </div>
+                            </div>
+                        </section>
+
                         <section class="section" id="section-whats-new-v137">
                             <h2>✨ What's New in v1.3.7 (November 12, 2026)</h2>
                             <p>Adds a second reminder flow and a registration dashboard. The Canvas app (v1.3.5),
@@ -1385,7 +1427,7 @@
                                 <div class="card green">
                                     <h4>📊 Super User registration dashboard</h4>
                                     <p>A reusable, browser-based dashboard
-                                        (<code>src/scripts/exec-dashboard-v4.html</code>) compares the
+                                        (<code>src/scripts/html/superUserRegistrationDashboard.html</code>, first shipped as <code>exec-dashboard-v4.html</code>) compares the
                                         <em>Desk Reservations</em> and <em>SuperUserList</em> exports to show who has
                                         registered and who has not, with one-click, pre-filled reminder emails that open
                                         in your own email client. Data stays in the browser; one CDN library is loaded,
@@ -1657,7 +1699,7 @@ TMS report email (~every 6 h) ──► parseTMSReportsToSharePoint flow
                                             <td>Dev / ALM scripts</td>
                                             <td><code>src/scripts/</code></td>
                                             <td>—</td>
-                                            <td>Dev-profile bootstrap, Power Apps web helper, backups, Git hooks, and the Super User registration dashboard (see the <a href="https://github.com/KCoderVA/578-EHRM-TrainingBookingApp/blob/main/src/scripts/README.md">scripts README</a>).</td>
+                                            <td>Dev-environment check &amp; tool shims, Power Platform helpers (Power Apps web helper, canvas-app filter), backups, Git hook sources, and the Super User registration dashboard (see the <a href="https://github.com/KCoderVA/578-EHRM-TrainingBookingApp/blob/main/src/scripts/README.md">scripts README</a>).</td>
                                         </tr>
                                     </tbody>
                                 </table>
@@ -1686,8 +1728,9 @@ TMS report email (~every 6 h) ──► parseTMSReportsToSharePoint flow
     │                        (each: README.md + .unpacked/ flow definition; .zip legacy export is local-only)
     ├── sharePoint/          list/ (6 app lists + nationalEHRM/sandbox/*.url) · library/ · searchConfig/
     ├── analytics/           powerBI/.pbit · sql/queries · tms/ (local-only)
-    └── scripts/             pwsh/ (Ensure-DevProfile, powerapps-web, backupProject) · hooks/ (pre-commit, pre-push)
-                             exec-dashboard-v4.html (Super User registration dashboard) · README.md
+    └── scripts/             pwsh/devEnvironment (Ensure-DevProfile, Restore-CustomToolShims) · pwsh/gitHooks (pre-commit, pre-push)
+                             pwsh/powerPlatform (powerapps-web, CLI-FilterCanvasApps) · pwsh/repoMaintenance (backupProject)
+                             html/superUserRegistrationDashboard.html · README.md · */local/ (private tooling, local-only)
 
 Local-only / git-ignored: archive/ · config/ · dist/ · tmp/ · any */local/ · data files (.csv/.xlsx) · .zip</code></pre>
                         </section>
@@ -2242,6 +2285,9 @@ pac solution unpack --zipfile dist/release/EHRMTrainingBooking_Solution.zip --fo
                                 <div class="t"><b>Nov 12, 2026 — v1.3.7</b><small>Student 1-Week Reminder flow
                                         (component v1.4.0, ships in test mode), Super User registration dashboard,
                                         unreleased TMS ingestion snapshots, and a documentation catch-up.</small></div>
+                                <div class="t"><b>Nov 13, 2026 — v1.3.8</b><small>Developer-tooling maintenance:
+                                        scripts reorganized by language and purpose, safer profile shims, reliable
+                                        backups and hooks, canvas app finder; no app changes.</small></div>
                             </div>
                         </section>
 
@@ -2322,6 +2368,9 @@ pac solution unpack --zipfile dist/release/EHRMTrainingBooking_Solution.zip --fo
                                         <li>Take the Student 1-Week Reminder flow live (clear test stamps, switch off test mode) and
                                             turn it off after the Dec 9, 2026 classes.</li>
                                         <li>Review the unreleased TMS ingestion snapshots (v1.3.0, v1.3.6) before promoting either.</li>
+                                        <li>Developer tooling (proposed): one-click Canvas app source sync (archive →
+                                            download → unpack → AI difference analysis), a git-hook installer, and a
+                                            release-readiness preflight.</li>
                                     </ul>
                                 </div>
                                 <div class="card green">
@@ -2547,7 +2596,7 @@ pac solution unpack --zipfile dist/release/EHRMTrainingBooking_Solution.zip --fo
             <a href="https://github.com/KCoderVA/578-EHRM-TrainingBookingApp">Public repository</a> ·
             <a href="https://github.com/KCoderVA/578-EHRM-TrainingBookingApp/blob/main/LICENSE">Apache 2.0 License</a>
         </p>
-        <p style="font-size:.8em;opacity:.8">Page reflects release v1.3.7 (Canvas app v1.3.5) · Last updated November 12,
+        <p style="font-size:.8em;opacity:.8">Page reflects release v1.3.8 (Canvas app v1.3.5) · Last updated November 13,
             2026</p>
     </footer>
 
