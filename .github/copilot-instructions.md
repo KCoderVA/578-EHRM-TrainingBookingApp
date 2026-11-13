@@ -101,7 +101,7 @@
   - This VS Code workspace's integrated PowerShell terminal uses the already customized and configured `PowerShell 7 (Shimmed)` terminal profile (located locally at file path "C:\Users\VHAHINCoderK1\OneDrive - Department of Veterans Affairs\Documents\PowerShell\Microsoft.PowerShell_profile.ps1".
   - Important: VS Code’s `shellIntegration.ps1` (under the VS Code install folder) is **not** your PowerShell profile. Do not treat it as the source of your dev environment.
     - Put your customizations in your normal PowerShell profile (`$PROFILE`) and/or a dedicated dev bootstrap script you control.
-  - If a session ever starts without your expected profile behavior, run `src/scripts/pwsh/Ensure-DevProfile.ps1` once per terminal session before running `pac`.
+  - If a session ever starts without your expected profile behavior, dot-source `src/scripts/pwsh/devEnvironment/Ensure-DevProfile.ps1` (`. .\src\scripts\pwsh\devEnvironment\Ensure-DevProfile.ps1`) once per terminal session before running `pac`; it loads the profile into `-NoProfile` sessions and reports which required tools resolve (it never rewrites the profile unless `-RestoreShims` is passed).
   - Treat anything under `docs/local/`, `tmp/`, `dist/`, and `archive/` as local-only unless explicitly stated otherwise.
 
 ## Local Python / Jupyter / Data Wrangler Setup (Required for opening data files)

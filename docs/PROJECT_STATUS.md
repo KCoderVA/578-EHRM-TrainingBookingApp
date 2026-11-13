@@ -2,19 +2,26 @@
 
 This document describes the current public state of the 578 EHRM Training App repository and what is included/excluded as of the latest release.
 
-## Status summary (v1.3.7)
+## Status summary (v1.3.8)
 
-- **Release type (v1.3.7)**: Feature — adds the **Student 1-Week Reminder** Power Automate flow (component v1.4.0): a daily 7:00 a.m. Central run that emails and Teams-messages every student whose class starts within the next 7 days (manager copied when a valid `@va.gov` address exists) and stamps the reservation so nobody is reminded twice. Also stages two unreleased development snapshots of the TMS ingestion flow, the browser-based Super User Registration dashboard (`src/scripts/exec-dashboard-v4.html`), and a documentation catch-up. No Canvas app, SharePoint schema, or solution-manifest changes.
-- **Project release**: v1.3.7 (2026-11-12)
-- **Post-import actions (Student 1-Week Reminder flow)**: import the legacy package (**Create as new**, so the v0.2.0 flow is not replaced) → map the SharePoint / Outlook / Teams connections → confirm the internal column names → run in **test mode** (`varTestMode = true`; test runs still stamp the reservations they touch) → **clear `reminderStudent1wPreClass_text` on the rows stamped during testing** → switch live (`varTestMode = false`) → turn the flow **Off after the Dec 9, 2026 classes**.
+- **Release type (v1.3.8)**: Maintenance (developer tooling + documentation) — reorganizes `src/scripts/` into a language-first / purpose-second layout (`html/`, `pwsh/{devEnvironment,gitHooks,powerPlatform,repoMaintenance}/`, plus git-ignored `local/` tooling) and repairs several developer scripts: the tool-shim restore no longer overwrites the whole PowerShell profile, `backupProject.ps1` no longer re-zips earlier backups, the `pre-commit` hook no longer blocks its own source, and every script finds the repository root itself. Imports the canvas-app filter helper `CLI-FilterCanvasApps.ps1`. No Canvas app, Power Automate, SharePoint schema, or solution-manifest changes.
+- **Project release**: v1.3.8 (2026-11-13)
+- **Post-release actions (maintainers only)**: if you installed the git hook wrappers, re-point them at `src/scripts/pwsh/gitHooks/` (see [src/scripts/README.md → Git hooks](../src/scripts/README.md#git-hooks)); update any desktop shortcut or bookmark that called a script at its old `src/scripts/pwsh/` or `src/scripts/hooks/` path; and replace tool wrapper functions in your PowerShell profile (for example `function gh { & "…\gh.exe" @Args }`, which splits comma-separated arguments such as `--json number,title`) with aliases, or delete them for tools already on `PATH` (see [src/scripts/README.md → Dev environment](../src/scripts/README.md#dev-environment)). The Student 1-Week Reminder go-live steps from v1.3.7 (below) are still pending.
 - **Component versions (current baseline)**:
   - Canvas app: **v1.3.5** (unchanged) — see [src/powerApps/README.md](../src/powerApps/README.md).
-  - Power Automate: **five flows** — `AppUserList` v0.1.1, `SendReminders` (class-confirmation flow v0.2.0 **and the new Student 1-Week Reminder flow v1.4.0**), `CreateBackups` v0.1.0, and `parseTMSReportsToSharePoint` v1.0.0 (v1.3.0 / v1.3.6 development snapshots included but unreleased). See [src/powerAutomate/README.md](../src/powerAutomate/README.md) and [src/powerAutomate/SendReminders/README.md](../src/powerAutomate/SendReminders/README.md).
+  - Power Automate: **five flows** (unchanged) — `AppUserList` v0.1.1, `SendReminders` (class-confirmation flow v0.2.0 and the Student 1-Week Reminder flow v1.4.0, still in test mode), `CreateBackups` v0.1.0, and `parseTMSReportsToSharePoint` v1.0.0 (v1.3.0 / v1.3.6 development snapshots included but unreleased). See [src/powerAutomate/README.md](../src/powerAutomate/README.md) and [src/powerAutomate/SendReminders/README.md](../src/powerAutomate/SendReminders/README.md).
   - SharePoint: v1.0.12 (unchanged) — see [src/sharePoint/README.md](../src/sharePoint/README.md).
-  - Analytics & tooling: Power BI assets unchanged; new standalone dashboard under [src/scripts/](../src/scripts/) — see [src/scripts/README.md](../src/scripts/README.md) and [src/analytics/README.md](../src/analytics/README.md).
+  - Analytics: Power BI assets unchanged — see [src/analytics/README.md](../src/analytics/README.md).
+  - Scripts & tools: reorganized and repaired in v1.3.8 — see [src/scripts/README.md](../src/scripts/README.md); the Super User Registration dashboard now lives at `src/scripts/html/superUserRegistrationDashboard.html`.
   - `src/solution.xml`: v1.3.5 (unchanged; regenerated only by `pac solution export`).
 
-### Previous release (v1.3.6)
+### Previous release (v1.3.7)
+
+- **Release type (v1.3.7)**: Feature — adds the **Student 1-Week Reminder** Power Automate flow (component v1.4.0): a daily 7:00 a.m. Central run that emails and Teams-messages every student whose class starts within the next 7 days (manager copied when a valid `@va.gov` address exists) and stamps the reservation so nobody is reminded twice. Also stages two unreleased development snapshots of the TMS ingestion flow, the browser-based Super User Registration dashboard (shipped as `src/scripts/exec-dashboard-v4.html`; renamed in v1.3.8), and a documentation catch-up. No Canvas app, SharePoint schema, or solution-manifest changes.
+- **Project release**: v1.3.7 (2026-11-12)
+- **Post-import actions (Student 1-Week Reminder flow)**: import the legacy package (**Create as new**, so the v0.2.0 flow is not replaced) → map the SharePoint / Outlook / Teams connections → confirm the internal column names → run in **test mode** (`varTestMode = true`; test runs still stamp the reservations they touch) → **clear `reminderStudent1wPreClass_text` on the rows stamped during testing** → switch live (`varTestMode = false`) → turn the flow **Off after the Dec 9, 2026 classes**.
+
+### Earlier release (v1.3.6)
 
 - **Release type (v1.3.6)**: Patch / Documentation — added the GitHub Pages project overview [`docs/index.html`](index.html) (executive summary, KPI tiles, charts, screenshots, architecture, data model, flows, import QuickStart, roadmap) plus a `docs/.nojekyll` marker. No Canvas app, flow, SharePoint, or analytics changes.
 - **Project release**: v1.3.6 (2026-10-07)
@@ -35,6 +42,7 @@ This document describes the current public state of the 578 EHRM Training App re
 
 | Version | Date | Type |
 |---------|------|------|
+| v1.3.8 | 2026-11-13 | Maintenance (developer tooling) — reorganized `src/scripts/` into a language-first layout (dashboard renamed `html/superUserRegistrationDashboard.html`, hooks moved to `pwsh/gitHooks/`, private tooling under git-ignored `local/` folders); repaired the tool-shim restore (no more whole-profile overwrite), project backup (no nested backups, missing-folder fix), `pre-commit` self-match, and folder-independent paths; imported `CLI-FilterCanvasApps.ps1`; release documentation aligned; no Canvas / flow / SharePoint / solution changes |
 | v1.3.7 | 2026-11-12 | Feature (Power Automate) — added the Student 1-Week Reminder flow (component v1.4.0: daily 7:00 a.m. Central email + Teams reminder for classes starting within 7 days, test mode, idempotent stamp); staged unreleased TMS-flow development snapshots (v1.3.0, v1.3.6) and the Super User Registration dashboard (`exec-dashboard-v4.html`); documentation catch-up; no Canvas / SharePoint / solution changes |
 | v1.3.6 | 2026-10-07 | Patch (documentation) — added the GitHub Pages project overview `docs/index.html` (leadership KPIs/charts + developer architecture/import guide) and `docs/.nojekyll`; no component changes |
 | v1.3.5 | 2026-09-29 | Minor (Canvas app) — v1.1.20 → v1.3.5: supervisor scheduling re-based from `Learning Lab Sessions` onto `MasterScheduleList` (new `scenarioDescription_multitext` column + in-app back-fill); `Success` binding errors 24 → 3 (KI-02 closed); richer Entra/Graph user + manager capture on `ManageUsers`; live Graph people-pickers; Microsoft Teams connector removed (KI-03 closed); `Screen1` Power BI re-pointed & re-enabled; app-wide classic → modern control migration (accessibility backlog noted). Project `VERSION` aligned 1.2.8 → 1.3.5 |
@@ -70,7 +78,7 @@ See the root [CHANGELOG.md](../CHANGELOG.md) and [docs/release-notes/](release-n
 - **Project overview page**: [`docs/index.html`](index.html) — self-contained GitHub Pages landing page for executives and implementing developers (added v1.3.6).
 - **Documentation & runbooks**: `config/architecture/ARCHITECTURE.md`, `config/runbooks/ALM-RUNBOOK.md` (local-only; git-ignored; folder relocated to `archive/src/config/` as of v0.3.8), component-level READMEs under `src/`, and release notes under `docs/release-notes/`.
 - **VS Code workspace configuration**: task definitions for common PAC CLI operations (canvas pack/unpack, solution export/unpack), recommended extensions, editor settings.
-- **Scripts, hooks & tools**: PowerShell dev-profile bootstrap (`Ensure-DevProfile.ps1`), tool-shim restore (`Restore-CustomToolShims.ps1`), Power Apps web helper (`powerapps-web.ps1`), workspace backup (`backupProject.ps1`), pre-commit/pre-push hooks, and the browser-based **Super User Registration dashboard** (`exec-dashboard-v4.html`, added v1.3.7). See [src/scripts/README.md](../src/scripts/README.md).
+- **Scripts, hooks & tools**: PowerShell dev-environment check (`pwsh/devEnvironment/Ensure-DevProfile.ps1`) and non-destructive tool-shim restore (`Restore-CustomToolShims.ps1`), Power Platform helpers (`pwsh/powerPlatform/powerapps-web.ps1`, `CLI-FilterCanvasApps.ps1`), workspace backup (`pwsh/repoMaintenance/backupProject.ps1`), pre-commit/pre-push hook sources (`pwsh/gitHooks/`), and the browser-based **Super User Registration dashboard** (`html/superUserRegistrationDashboard.html`, added v1.3.7 as `exec-dashboard-v4.html`); folder reorganized and local-only tooling consolidated under git-ignored `local/` folders in v1.3.8. See [src/scripts/README.md](../src/scripts/README.md).
 - **SharePoint list data & search config**: raw list exports under `src/sharePoint/list/<listName>/local/` (local-only) and a tracked search configuration export at `src/sharePoint/searchConfig/SearchConfiguration.xml`. See [src/sharePoint/README.md](../src/sharePoint/README.md).
 - **Analytics**: Power BI reports/templates, SQL assets, and the TMS reporting area. Local TMS PBIX/data files are git-ignored; the flow source and data-lineage documentation are tracked. See [src/analytics/README.md](../src/analytics/README.md).
 - **GitHub community files**: PR template, issue templates (including `commit_message-TEMPLATE.md` added in v0.3.4), security policy, contributing guide, Copilot instructions.
@@ -138,7 +146,8 @@ Before tagging/publishing a release:
 - **Validate reporting operations** — run edge-case attachment tests, reconcile SharePoint row/header counts to TMS, confirm archive creation/retention, and verify the separately scheduled Power BI refresh.
 - Populate `DeskAccessControl` list with correct `AccessLevel_Text` values for all intended users, and decide the unknown-user default (currently `User`, ideally `AccessDenied`) to fully activate the RBAC system.
 - **Operate the reminder flows and build trainer approval** — the Student 1-Week Reminder flow (v1.4.0, added v1.3.7) is built and import-tested in test mode: complete go-live (`varTestMode = false`), watch the first live runs, and turn it **Off after the Dec 9, 2026 classes**. The class-confirmation flow (`SendReminders` v0.2.0) is unchanged; the trainer-approval flow is still pending.
-- **Harden the Super User Registration dashboard** — vendor PapaParse locally (it is currently loaded from `cdnjs.cloudflare.com`) so `src/scripts/exec-dashboard-v4.html` also works on restricted or offline networks.
+- **Harden the Super User Registration dashboard** — vendor PapaParse locally (it is currently loaded from `cdnjs.cloudflare.com`) so `src/scripts/html/superUserRegistrationDashboard.html` also works on restricted or offline networks.
+- **Developer-tooling backlog (scripts)** — a local-only planning document (`src/scripts/v1.3.8_enhancementActionPlan.md`, git-ignored) proposes a one-click Canvas app sync script (archive the live source → download the published app → unpack both layouts → Copilot difference analysis), a git-hook installer, a release-readiness preflight, automated script tests, and a fix for the *Canvas: Unpack .msapp to src* VS Code task; each item awaits an approve/decline decision before an agent implements it.
 - **Burn down remaining App Checker findings** — `BindingErrorCount` improved to `120` in v0.12.2 but should be reduced further before broad production load.
 - ~~Finish reconciling version strings~~ — **done in v0.12.2** (`varRepoVersion`, package label, and manifest description are now aligned at `0.12.2`).
 - ~~Persist the Class/Session Picker selections~~ — **done in v0.9.26** (retained in v0.12.2).
@@ -146,7 +155,7 @@ Before tagging/publishing a release:
 - Continue replacing baseline "desk reservation" terminology with training-booking-centric labels throughout all screens and SharePoint columns.
 - Evaluate adding SharePoint column `Active_choice` population on booking creation so the past/active filter works consistently from day one.
 - Consider adding a user-facing in-app notification or email confirmation on successful booking cancellation.
-- See [`docs/local/futureEnhancementIdeas.md`](local/futureEnhancementIdeas.md) for the full future improvement backlog.
+- See `docs/local/futureEnhancementIdeas.md` *(local-only; git-ignored)* for the full future improvement backlog.
 - Add/expand component-level documentation as flows/app screens evolve.
 - Develop user guides under `docs/userGuides/`.
 - Evaluate additional Power Automate flows for the training scheduling workflow.

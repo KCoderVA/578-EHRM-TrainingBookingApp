@@ -1,6 +1,6 @@
 ﻿# ============================================================
 # .gitignore — 578-EHRM-TrainingSchedulerApp
-# Last updated: 2026-09-11
+# Last updated: 2026-11-13
 #
 # This repository is PUBLIC-mirrored, so the default stance is to
 # ignore anything that is local-only, machine-generated, a binary
@@ -46,6 +46,11 @@ local/
 .local/
 /docs/logs/
 /docs/release-notes/releaseTemplates/
+# Developer-facing planning documents for the scripts folder (e.g.
+# src/scripts/v1.3.8_enhancementActionPlan.md): local working notes for
+# future agent sessions, kept beside the tools they describe but never
+# published.
+/src/scripts/*_enhancementActionPlan.md
 
 # ------------------------------------------------------------
 # 4. Secrets & environment-specific values
@@ -87,7 +92,9 @@ venv/
 # (To track them later, delete these two lines.)
 /package.json
 /package-lock.json
-# Local-only developer Python scripts (ad-hoc automation, not public).
+# Local-only developer Python scripts now live under src/scripts/python/local/
+# (covered by the `local/` rule in section 3). The pre-v1.3.8 location stays
+# ignored so a restored archive snapshot can never be committed by accident.
 /src/scripts/.py/
 
 # ------------------------------------------------------------

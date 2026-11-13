@@ -4,7 +4,7 @@
     {
       "label": "Setup: Ensure dev profile & tool shims",
       "type": "shell",
-      "command": "& \"${workspaceFolder}/src/scripts/pwsh/Ensure-DevProfile.ps1\"",
+      "command": "& \"${workspaceFolder}/src/scripts/pwsh/devEnvironment/Ensure-DevProfile.ps1\"",
       "inAgents": true,
       "runOptions": { "runOn": "worktreeCreated" },
       "problemMatcher": []
@@ -12,7 +12,7 @@
     {
       "label": "Power Apps: Status overview",
       "type": "shell",
-      "command": "& \"${workspaceFolder}/src/scripts/pwsh/powerapps-web.ps1\" -Action status",
+      "command": "& \"${workspaceFolder}/src/scripts/pwsh/powerPlatform/powerapps-web.ps1\" -Action status",
       "inAgents": true,
       "problemMatcher": []
     },

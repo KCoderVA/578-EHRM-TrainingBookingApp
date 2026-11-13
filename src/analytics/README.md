@@ -3,8 +3,9 @@
 This folder holds the reporting and data-analysis components for the 578 EHRM Training App: Power BI
 reports/dashboards, supporting SQL, and staged VA **TMS** (Talent Management System) completion data.
 
-**Status @ v1.3.7:** actively developed (Power BI and SQL components unchanged since v1.2.7; v1.3.7 adds a
-[browser-based dashboard](#browser-based-dashboard-no-power-bi-required) under [`src/scripts/`](../scripts/README.md)).
+**Status @ v1.3.8:** actively developed (Power BI and SQL components unchanged since v1.2.7; v1.3.7 added a
+[browser-based dashboard](#browser-based-dashboard-no-power-bi-required) under [`src/scripts/`](../scripts/README.md),
+which v1.3.8 moved to `src/scripts/html/superUserRegistrationDashboard.html`).
 The TMS reporting
 area (`tms/`) is **local-only and excluded from the public repo** for now, pending organization for a
 future release; locally it maintains the canonical CSV used by the internal 578 EHRM Training Details report.
@@ -38,7 +39,7 @@ See [`powerBI/README.md`](powerBI/README.md) for details. *(The `tms/` reporting
 
 ## Browser-based dashboard (no Power BI required)
 
-[`src/scripts/exec-dashboard-v4.html`](../scripts/exec-dashboard-v4.html) is a single-file **Super User
+[`src/scripts/html/superUserRegistrationDashboard.html`](../scripts/html/superUserRegistrationDashboard.html) (added in v1.3.7 as `exec-dashboard-v4.html`) is a single-file **Super User
 Registration dashboard** that works without Power BI. Export the *Desk Reservations* and *SuperUserList*
 SharePoint lists to CSV, open the file in a browser, and drop both CSVs onto the page: it shows which Super
 Users have registered and which have not (KPI tiles and bars) and builds per-person or bulk `mailto:`
