@@ -3,16 +3,22 @@
 # ============================================================================
 #
 # PURPOSE:
-#   Automatically creates a GitHub Release whenever you push a version tag.
-#   This replaces the manual "gh release create" step in your release process.
+#   Makes sure a GitHub Release exists for every version tag pushed to the
+#   enterprise repository (va.ghe.com).
 #
 # HOW IT FITS YOUR WORKFLOW:
-#   Your manual release process (v5_manualRepoManagement.md) ends with pushing
-#   a tag and creating a release. This workflow automates the last part:
+#   docs/release-notes/releaseTemplates/enterpriseCommitGuide.ps1 (local-only)
+#   pushes the tag and then publishes the release itself, with the hand-written
+#   notes, a few seconds later. This workflow starts on the same tag push; when
+#   it finds that release it leaves it unchanged (the run log shows a notice).
+#   It creates the release only for a tag pushed without the script:
 #
-#     git tag v0.3.0        ← you do this
-#     git push --tags       ← you do this
-#     (release created)     ← this workflow does this automatically
+#     git tag -a v0.3.0 -m "..."   ← you do this
+#     git push origin v0.3.0       ← you do this
+#     (release created)            ← this workflow does this automatically
+#
+#   The public github.com mirror receives the same tags, but the job is skipped
+#   there: its steps point the GitHub CLI at va.ghe.com (GH_HOST below).
 #
 # HOW IT WORKS:
 #   1. You push a tag starting with "v" (e.g., v0.3.0).
@@ -20,9 +26,12 @@
 #   3. It reads the VERSION file and warns if they don't match (safety check).
 #   4. It looks for your release notes at the expected path:
 #        docs/release-notes/v0.3.x/v0.3.0/v0.3.0_releaseNotes.md
-#   5. If found → creates a GitHub Release using those notes.
-#      If not found → creates a Release with auto-generated notes from commits.
-#   6. The release title includes the project name and release type,
+#   5. If a release for the tag already exists (enterpriseCommitGuide.ps1
+#      published it first), it stops there and changes nothing.
+#   6. Otherwise: notes found → creates a GitHub Release using those notes;
+#      not found → creates a Release with auto-generated notes from commits.
+#      If the script publishes the release while this runs, the step still passes.
+#   7. The release title includes the project name and release type,
 #      extracted from CHANGELOG.md (e.g., "EHRM Training App v0.3.0 — Feature").
 #
 # RELEASE NOTES FILE NAMING CONVENTION:
@@ -30,6 +39,9 @@
 #     v{MAJOR}.{MINOR}.x/         ← minor version family
 #       v{MAJOR}.{MINOR}.{PATCH}/ ← specific version folder
 #         v{M}.{m}.{p}_releaseNotes.md  ← the file this workflow reads
+#   (The current drafts are kept flat — docs/release-notes/vX.Y.Z_releaseNotes.md —
+#   so a release this workflow creates itself gets auto-generated notes;
+#   enterpriseCommitGuide.ps1 publishes the hand-written notes.)
 #
 # TRIGGER:
 #   - push tags matching "v*" (e.g., v0.2.1, v1.0.0, v0.3.0-beta)
@@ -47,6 +59,10 @@
 #     The workflow constructs: docs/release-notes/v{M}.{m}.x/v{tag}/{tag}_releaseNotes.md
 #   - Want to edit the release after creation? → Go to the repo's Releases
 #     page on GitHub and click "Edit" on the release.
+#   - Run log says "Release vX.Y.Z already exists"? → Expected: the release
+#     script published it first, with the hand-written notes. Nothing to do.
+#   - Run shows as skipped on the github.com mirror? → Expected: releases are
+#     published on va.ghe.com only.
 # ============================================================================
 
 name: Create GitHub Release
@@ -66,6 +82,10 @@ permissions:
 # --- JOB SECTION ---
 jobs:
   release:
+    # Releases are published on the enterprise repository only. The public github.com
+    # mirror receives the same tags, but the steps below point the GitHub CLI at
+    # va.ghe.com (GH_HOST), so every mirror run failed with HTTP 401 (v1.2.7–v1.3.8).
+    if: github.server_url != 'https://github.com'
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -123,26 +143,54 @@ jobs:
           fi
           echo "type=$TYPE" >> "$GITHUB_OUTPUT"
 
-      # ---- STEP 6a: Create release using your notes file ----
-      - name: Create GitHub Release (with notes file)
-        if: steps.notes.outputs.found == 'true'
+      # ---- STEP 6: Skip if the release already exists ----
+      # enterpriseCommitGuide.ps1 pushes the tag and then publishes the release itself
+      # (with the hand-written notes), normally before this job reaches this step.
+      # Creating it again fails with HTTP 422 "Release.tag_name already exists" (the
+      # v1.3.6, v1.3.7 and v1.3.8 runs failed that way), so an existing release is kept.
+      - name: Check whether the release already exists
+        id: existing
         run: |
-          gh release create "${{ steps.version.outputs.tag }}" \
-            --title "EHRM Training App ${{ steps.version.outputs.tag }} — ${{ steps.reltype.outputs.type }}" \
-            --notes-file "${{ steps.notes.outputs.file }}" \
-            --repo "${{ github.repository }}"
+          if gh release view "${{ steps.version.outputs.tag }}" --repo "${{ github.repository }}" > /dev/null 2>&1; then
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+            echo "::notice::Release ${{ steps.version.outputs.tag }} already exists (published by enterpriseCommitGuide.ps1); leaving it unchanged."
+          else
+            echo "exists=false" >> "$GITHUB_OUTPUT"
+          fi
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GH_HOST: ${{ github.server_url && 'va.ghe.com' }}
 
-      # ---- STEP 6b: Fallback — auto-generate from commit history ----
-      - name: Create GitHub Release (generate notes)
-        if: steps.notes.outputs.found == 'false'
+      # ---- STEP 7a: Create release using your notes file ----
+      # If the script publishes the release between STEP 6 and this step, creation
+      # fails but the step still passes, because the release now exists. Any other
+      # failure (no release afterwards) fails the step.
+      - name: Create GitHub Release (with notes file)
+        if: steps.existing.outputs.exists != 'true' && steps.notes.outputs.found == 'true'
         run: |
-          gh release create "${{ steps.version.outputs.tag }}" \
+          if ! gh release create "${{ steps.version.outputs.tag }}" \
+            --title "EHRM Training App ${{ steps.version.outputs.tag }} — ${{ steps.reltype.outputs.type }}" \
+            --notes-file "${{ steps.notes.outputs.file }}" \
+            --repo "${{ github.repository }}"; then
+            gh release view "${{ steps.version.outputs.tag }}" --repo "${{ github.repository }}" > /dev/null
+            echo "::notice::Release ${{ steps.version.outputs.tag }} was published by enterpriseCommitGuide.ps1 while this job ran; leaving it unchanged."
+          fi
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_HOST: ${{ github.server_url && 'va.ghe.com' }}
+
+      # ---- STEP 7b: Fallback — auto-generate from commit history ----
+      # Same race handling as STEP 7a.
+      - name: Create GitHub Release (generate notes)
+        if: steps.existing.outputs.exists != 'true' && steps.notes.outputs.found == 'false'
+        run: |
+          if ! gh release create "${{ steps.version.outputs.tag }}" \
             --title "EHRM Training App ${{ steps.version.outputs.tag }}" \
             --generate-notes \
-            --repo "${{ github.repository }}"
+            --repo "${{ github.repository }}"; then
+            gh release view "${{ steps.version.outputs.tag }}" --repo "${{ github.repository }}" > /dev/null
+            echo "::notice::Release ${{ steps.version.outputs.tag }} was published by enterpriseCommitGuide.ps1 while this job ran; leaving it unchanged."
+          fi
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GH_HOST: ${{ github.server_url && 'va.ghe.com' }}

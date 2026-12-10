@@ -140,7 +140,8 @@ From the fixed workspace:
 3. Set `VERSION` to `RELEASE_VERSION`.
 4. Preserve the existing `CHANGELOG.md` format, chronology, heading structure,
    style, and all historical entries.
-5. Keep `## [Unreleased]` first, then insert:
+5. Keep `## [Unreleased]` first (move any real bullets from it into the new entry
+   and restore its placeholder bullets), then insert:
 
    ```markdown
    ## [RELEASE_VERSION] - YYYY-MM-DD
