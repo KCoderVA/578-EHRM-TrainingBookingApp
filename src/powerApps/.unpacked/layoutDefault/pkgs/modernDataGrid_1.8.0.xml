@@ -1,0 +1,343 @@
+<widget xmlns="http://openajax.org/metadata" xmlns:appMagic="http://schemas.microsoft.com/appMagic" spec="1.0" id="http://microsoft.com/appmagic/modernDataGrid" name="modernDataGrid" jsClass="AppMagic.Controls.ModernDataGridControl" version="1.8.0" styleable="true" enabledForFeatureGate="Controls.ModernDataGridControl" runtimeCost="1">
+  <author name="Microsoft AppMagic" />
+  <license type="text/html"><![CDATA[<p>TODO:  Need license text here.</p>]]></license>
+  <description><![CDATA[Modern DataGrid control using Fluent UI v9.]]></description>
+  <requires>
+    <require type="javascript" src="/openSource/modified/pcfplatformlibs/fluent_9_4_0.js" />
+    <require type="javascript" src="/ctrllib/shared/js/PowerAppsControlsFluentIcons.js" />
+    <require type="javascript" src="/ctrllib/modernDataGrid/js/modernDataGrid.js" />
+  </requires>
+  <appMagic:capabilities contextualViewsEnabled="true" supportsNestedControls="true" supportsResettableProperties="true" managesNestedControlBounds="true" autoDisabledViewState="true" passThisItemThrough="true" isVersionFlexible="true" promptUserBeforeChangingProperty="true" promptUserBeforeChangingPropertyValue="Items" promptUserBeforeChangingPropertyTitle="##ModernDataGrid_ConfirmDialogMessage_DataSource_Items_Title##" promptUserBeforeChangingPropertyBody="##ModernDataGrid_ConfirmDialogMessage_DataSource_Items_Body##" promptUserBeforeChangingPropertyOkButtonText="##ModernDataGrid_ConfirmDialogMessage_DataSource_Items_OkButtonText##" />
+  <appMagic:accessibilityChecks controlIsInteractive="true" />
+  <content><![CDATA[]]></content>
+  <properties>
+    <!-- Items is declared TWICE, which is how a property's shape is put behind a feature gate:
+         ControlImporter skips any <property> whose enabledForFeatureGate is off or whose
+         disabledForFeatureGate is on, so exactly one of these two loads and there is never a
+         duplicate definition.
+
+         Two copies are needed rather than one attribute because supportsPaging changes what
+         codegen hands the control at runtime — a forward-only cursor instead of a materialized
+         array — for EVERY app using the grid, not just ones that opted into paging. That has to
+         be off in production until paging ships, and there is no per-attribute gate.
+
+         The two declarations are otherwise identical; keep them in step. -->
+    <property name="Items" localizedName="Items" datatype="Array" direction="in" isPrimaryInputProperty="true" supportsPaging="true" enabledForFeatureGate="Controls.ModernDataGridPagination">
+      <!-- errorCapability="recordErrors" -->
+      <title>Items</title>
+      <appMagic:category>data</appMagic:category>
+      <appMagic:thisItemInput></appMagic:thisItemInput>
+      <appMagic:displayName>##modernDataGrid_Items_DisplayName##</appMagic:displayName>
+      <appMagic:tooltip>##modernDataGrid_Items_Tooltip##</appMagic:tooltip>
+    </property>
+    <property name="DefaultSelectedItems" localizedName="DefaultSelectedItems" datatype="Array" direction="in" isTypeBoundToPrimaryInput="true">
+      <title>Default selected items</title>
+      <appMagic:category>data</appMagic:category>
+      <appMagic:displayName>##modernDataGrid_DefaultSelectedItems_DisplayName##</appMagic:displayName>
+      <appMagic:tooltip>##modernDataGrid_DefaultSelectedItems_Tooltip##</appMagic:tooltip>
+    </property>
+    <property name="SelectedItems" localizedName="SelectedItems" datatype="Array" direction="out" supportsAutomation="true">
+      <title>Selected items in the control</title>
+      <appMagic:category>data</appMagic:category>
+      <appMagic:passThroughReference filtered="true">Items</appMagic:passThroughReference>
+      <appMagic:excludeFromReachability />
+    </property>
+    <property name="Selected" localizedName="Selected" datatype="object" direction="out" supportsAutomation="true">
+      <title>Selected item that is going to be passed through</title>
+      <appMagic:category>data</appMagic:category>
+      <appMagic:passThroughReference>Items</appMagic:passThroughReference>
+      <appMagic:excludeFromReachability />
+    </property>
+    <property name="SelectMultiple" localizedName="SelectMultiple" datatype="Boolean" defaultValue="true" direction="in">
+      <title>Select multiple</title>
+      <appMagic:category>data</appMagic:category>
+      <appMagic:displayName>##modernDataGrid_SelectMultiple_DisplayName##</appMagic:displayName>
+      <appMagic:tooltip>##modernDataGrid_SelectMultiple_Tooltip##</appMagic:tooltip>
+    </property>
+    <property name="Sortable" localizedName="Sortable" datatype="Boolean" defaultValue="true" direction="in">
+      <title>Sortable</title>
+      <appMagic:category>data</appMagic:category>
+      <appMagic:displayName>##modernDataGrid_Sortable_DisplayName##</appMagic:displayName>
+      <appMagic:tooltip>##modernDataGrid_Sortable_Tooltip##</appMagic:tooltip>
+    </property>
+    <property name="ShowHeaders" localizedName="ShowHeaders" datatype="Boolean" defaultValue="true" direction="in">
+      <title>Show headers</title>
+      <appMagic:category>data</appMagic:category>
+      <appMagic:displayName>##modernDataGrid_ShowHeaders_DisplayName##</appMagic:displayName>
+      <appMagic:tooltip>##modernDataGrid_ShowHeaders_Tooltip##</appMagic:tooltip>
+    </property>
+    <property name="ShowSelector" localizedName="ShowSelector" datatype="Boolean" defaultValue="true" direction="in">
+      <title>Show selector</title>
+      <appMagic:category>data</appMagic:category>
+      <appMagic:displayName>##modernDataGrid_ShowSelector_DisplayName##</appMagic:displayName>
+      <appMagic:tooltip>##modernDataGrid_ShowSelector_Tooltip##</appMagic:tooltip>
+    </property>
+    <property name="Searchable" localizedName="Searchable" datatype="Boolean" defaultValue="false" direction="in">
+      <title>Searchable</title>
+      <appMagic:category>data</appMagic:category>
+      <appMagic:displayName>##modernDataGrid_Searchable_DisplayName##</appMagic:displayName>
+      <appMagic:tooltip>##modernDataGrid_Searchable_Tooltip##</appMagic:tooltip>
+    </property>
+    <property name="SearchText" localizedName="SearchText" datatype="String" direction="out" defaultValue="">
+      <title>Search text</title>
+      <appMagic:category>data</appMagic:category>
+      <appMagic:excludeFromReachability />
+    </property>
+    <!-- Pagination mode. Gated, and None by default, so a grid behaves exactly as it does
+         today unless the maker opts in.
+           None   - one fetch bounded by the app's Data row limit. Today's behaviour.
+           Auto   - fetch as the user scrolls.
+           Number - a pager bar, one PageSize window at a time.
+         An in-memory source in Auto is deliberately treated as None: every row is already
+         here, so simulating a scroll-fed load would be theatre. -->
+    <property name="Pagination" localizedName="Pagination" datatype="Pagination" defaultValue="%Pagination.RESERVED%.None" isExpr="true" direction="in" enabledForFeatureGate="Controls.ModernDataGridPagination">
+      <title>Pagination</title>
+      <appMagic:category>data</appMagic:category>
+      <appMagic:displayName>##modernDataGrid_Pagination_DisplayName##</appMagic:displayName>
+      <appMagic:tooltip>##modernDataGrid_Pagination_Tooltip##</appMagic:tooltip>
+    </property>
+    <!-- Rows per fetch, and the chunk size for the explicit load-more offered during a
+         client-side search. Blank means "do not page" - that is how a maker says the Data row
+         limit is their bound, and paging exists precisely to escape that bound. -->
+    <property name="PageSize" localizedName="PageSize" datatype="Number" direction="in" enabledForFeatureGate="Controls.ModernDataGridPagination">
+      <title>Page size</title>
+      <appMagic:category>data</appMagic:category>
+      <appMagic:displayName>##modernDataGrid_PageSize_DisplayName##</appMagic:displayName>
+      <appMagic:tooltip>##modernDataGrid_PageSize_Tooltip##</appMagic:tooltip>
+    </property>
+    <!-- Hands search back to the maker entirely.
+         false (default) - the grid filters the rows it holds and offers to load more.
+         true            - the grid does NOTHING with the search box beyond publishing
+                           SearchText; the maker writes their own Filter/Search in Items.
+         The box stays live either way, because publishing SearchText is the whole point. -->
+    <property name="DelegateSearch" localizedName="DelegateSearch" datatype="Boolean" defaultValue="false" direction="in" enabledForFeatureGate="Controls.ModernDataGridPagination">
+      <title>Delegate search</title>
+      <appMagic:category>data</appMagic:category>
+      <appMagic:displayName>##modernDataGrid_DelegateSearch_DisplayName##</appMagic:displayName>
+      <appMagic:tooltip>##modernDataGrid_DelegateSearch_Tooltip##</appMagic:tooltip>
+    </property>
+    <!-- The page on screen: moved by the pager in Number mode, and in Auto mode derived from
+         the top visible row so scrolling back up lowers it again. -->
+    <property name="CurrentPage" localizedName="CurrentPage" datatype="Number" direction="out" defaultValue="1" enabledForFeatureGate="Controls.ModernDataGridPagination">
+      <title>Current page</title>
+      <appMagic:category>data</appMagic:category>
+      <appMagic:excludeFromReachability />
+    </property>
+    <!-- Rows the grid is holding right now. Always a number; it climbs as pages load.
+         Deliberately NOT the source total: Dataverse caps its count and SharePoint supplies
+         none, so no honest Number could carry it. Read together with AllItemsLoaded, and use
+         CountRows(Source) when the true total is needed. -->
+    <property name="ItemsCount" localizedName="ItemsCount" datatype="Number" direction="out" defaultValue="0" enabledForFeatureGate="Controls.ModernDataGridPagination">
+      <title>Items count</title>
+      <appMagic:category>data</appMagic:category>
+      <appMagic:excludeFromReachability />
+    </property>
+    <!-- True once every source row is present when pagination is enabled. With Pagination.None,
+         true after its single non-pageable fetch completes, even when the runtime truncated
+         that fetch at the app's Data row limit. -->
+    <property name="AllItemsLoaded" localizedName="AllItemsLoaded" datatype="Boolean" direction="out" defaultValue="false" enabledForFeatureGate="Controls.ModernDataGridPagination">
+      <title>All items loaded</title>
+      <appMagic:category>data</appMagic:category>
+      <appMagic:excludeFromReachability />
+    </property>
+    <property name="ShowAIRowSummary" localizedName="ShowAIRowSummary" datatype="Boolean" defaultValue="false" direction="in">
+      <title>Show AI row summary</title>
+      <appMagic:category>data</appMagic:category>
+      <appMagic:displayName>##modernDataGrid_ShowAIRowSummary_DisplayName##</appMagic:displayName>
+      <appMagic:tooltip>##modernDataGrid_ShowAIRowSummary_Tooltip##</appMagic:tooltip>
+    </property>
+  </properties>
+  <appMagic:includeProperties>
+    <!-- Position and Size -->
+    <appMagic:includeProperty name="X" />
+    <appMagic:includeProperty name="Y" />
+    <appMagic:includeProperty name="Width" defaultValue="600" phoneDefaultValue="640" />
+    <appMagic:includeProperty name="Height" defaultValue="400" phoneDefaultValue="500" />
+    <appMagic:includeProperty name="Visible" />
+    <appMagic:includeProperty name="DisplayMode" />
+    <!-- Accessibility -->
+    <appMagic:includeProperty name="AccessibleLabel" />
+    <appMagic:includeProperty name="ContentLanguage" />
+    <!-- Behaviors -->
+    <appMagic:includeProperty name="OnChange" direction="in" isPrimaryBehaviorProperty="true" />
+    <appMagic:includeProperty name="Required" direction="in" />
+    <appMagic:includeProperty name="AllowExternalSelectedItems" direction="in" defaultValue="false" />
+    <!-- Design / Theming -->
+    <appMagic:includeProperty name="BasePaletteColor" isResettableToManifestDefault="true" isLinkableToParentTheme="true" />
+    <appMagic:includeProperty name="Color" defaultValue="" isExpr="true" isResettableToManifestDefault="true" isLinkableToParentTheme="true" />
+    <appMagic:includeProperty name="Font" defaultValue="" nullDefault="" isExpr="false" isResettableToManifestDefault="true" isLinkableToParentTheme="true" />
+    <appMagic:includeProperty name="Size" defaultValue="14" />
+    <!-- Design - Border -->
+    <appMagic:includeProperty name="BorderStyle" defaultValue="" isExpr="false" />
+    <appMagic:includeProperty name="BorderThickness" defaultValue="" nullDefault="" isExpr="true" />
+    <appMagic:includeProperty name="BorderColor" defaultValue="" isExpr="true" />
+    <appMagic:includeProperty name="Fill" defaultValue="" isExpr="true" />
+    <appMagic:includeProperty name="DropShadow" defaultValue="%DropShadow.RESERVED%.None" />
+    <appMagic:includeProperty name="RadiusTopLeft" defaultValue="" nullDefault="" isExpr="true" isResettableToManifestDefault="true" isLinkableToParentTheme="true" />
+    <appMagic:includeProperty name="RadiusTopRight" defaultValue="" nullDefault="" isExpr="true" isResettableToManifestDefault="true" isLinkableToParentTheme="true" />
+    <appMagic:includeProperty name="RadiusBottomLeft" defaultValue="" nullDefault="" isExpr="true" isResettableToManifestDefault="true" isLinkableToParentTheme="true" />
+    <appMagic:includeProperty name="RadiusBottomRight" defaultValue="" nullDefault="" isExpr="true" isResettableToManifestDefault="true" isLinkableToParentTheme="true" />
+    <appMagic:includeProperty name="PaddingTop" defaultValue="" nullDefault="" isExpr="true" />
+    <appMagic:includeProperty name="PaddingRight" defaultValue="" nullDefault="" isExpr="true" />
+    <appMagic:includeProperty name="PaddingBottom" defaultValue="" nullDefault="" isExpr="true" />
+    <appMagic:includeProperty name="PaddingLeft" defaultValue="" nullDefault="" isExpr="true" />
+  </appMagic:includeProperties>
+  <!-- The children that are supported. All other controls are prohibited as children for this control. -->
+  <appMagic:supportedChildren>
+    <appMagic:supportedControl name="modernDataGridColumn" />
+  </appMagic:supportedChildren>
+  <appMagic:propertyDependencies>
+    <appMagic:propertyDependency input="Items" output="SelectedItems" />
+    <appMagic:propertyDependency input="Items" output="Selected" />
+    <appMagic:propertyDependency input="DefaultSelectedItems" output="SelectedItems" />
+    <appMagic:propertyDependency input="DefaultSelectedItems" output="Selected" />
+    <appMagic:propertyDependency input="SelectMultiple" output="SelectedItems" />
+    <appMagic:propertyDependency input="SelectMultiple" output="Selected" />
+    <appMagic:propertyDependency input="Required" output="SelectedItems" />
+    <appMagic:propertyDependency input="Required" output="Selected" />
+    <appMagic:propertyDependency input="AllowExternalSelectedItems" output="SelectedItems" />
+    <appMagic:propertyDependency input="AllowExternalSelectedItems" output="Selected" />
+  </appMagic:propertyDependencies>
+  <appMagic:insertMetadata>
+    <appMagic:category name="Display" priority="20" />
+  </appMagic:insertMetadata>
+  <!-- Display metadata providing property visibility, order, sections, and grouping in UI (e.g. properties panel) -->
+  <appMagic:displayMetadata>
+    <!-- General -->
+    <appMagic:section type="GeneralSection">
+      <appMagic:property name="Items" labelOverride="##ControlSidebar_PropertiesPanel_Datasource_Displayname##" serverProvidesValue="true" computedValueType="NativeCdsDataSourceName" showInCanvasInlineActionBar="true" />
+      <appMagic:dataSourceSelectionCallout dataSourcePropertyName="Items" />
+      <appMagic:configureCdsViews propertyToReplace="Items" />
+      <appMagic:wizardPropertyGroup>
+        <appMagic:wizardStep label="##ControlSidebar_PropertiesPanel_Fields_DisplayName##" panelTitle="##ControlSidebar_PropertiesPanel_Data_DisplayName##" linkedLocation="FieldSelection" propertyInvariantName="Fields" computedValueType="FieldSummaryEditFields" serverProvidesValue="true" showInCanvasInlineActionBar="true" />
+      </appMagic:wizardPropertyGroup>
+      <appMagic:configureFields propertyInvariantName="ShowFields" dataSourcePropertyName="Items" computedValueType="NativeCdsDataSourceName" supportsCollection="true" isEditable="false" displayFormat="PropertiesDisplayOrder" contentContainers="root" generateFieldSelectionConfig="true" fieldOrderingType="ZIndex" unsupportedFieldTypes="A,P,r*,r!" variantBuilder="ModernDataGridColumnVariantBuilder" />
+    </appMagic:section>
+    <!-- Behavior -->
+    <appMagic:section type="BehaviorSection">
+      <appMagic:property name="SelectMultiple" />
+      <appMagic:property name="Searchable" />
+      <appMagic:property name="Required" />
+      <appMagic:property name="ShowSelector" />
+      <appMagic:property name="Sortable" />
+      <appMagic:property name="ShowHeaders" />
+      <appMagic:property name="Pagination" itemsOrder="None;Auto;Number" enabledForFeatureGate="Controls.ModernDataGridPagination" />
+      <appMagic:property name="DelegateSearch" enabledForFeatureGate="Controls.ModernDataGridPagination" />
+      <appMagic:property name="DisplayMode" />
+      <appMagic:property name="Visible" />
+    </appMagic:section>
+    <!-- Size and Position -->
+    <appMagic:section type="SizeAndPositioningSection">
+      <appMagic:propertyGroup name="Position">
+        <appMagic:property name="X" />
+        <appMagic:property name="Y" />
+      </appMagic:propertyGroup>
+      <appMagic:propertyGroup name="Size">
+        <appMagic:property name="Width" />
+        <appMagic:property name="Height" />
+      </appMagic:propertyGroup>
+      <appMagic:propertyGroup name="Padding">
+        <appMagic:property name="PaddingTop" labelOverride="##Padding_Top_Title##" />
+        <appMagic:property name="PaddingBottom" labelOverride="##Padding_Bottom_Title##" />
+        <appMagic:property name="PaddingLeft" labelOverride="##Padding_Left_Title##" />
+        <appMagic:property name="PaddingRight" labelOverride="##Padding_Right_Title##" />
+      </appMagic:propertyGroup>
+    </appMagic:section>
+    <!-- Style and Theme -->
+    <appMagic:section type="StyleAndThemeSection">
+      <appMagic:property name="BasePaletteColor" displayType="ColorPalette" />
+      <appMagic:property name="Font" displayType="FontEnum" showInFloatie="true" />
+      <appMagic:property name="Size" labelOverride="##FontSize_Property##" showInFloatie="true" />
+      <appMagic:property name="Color" showInFloatie="true" />
+      <appMagic:property name="Fill" />
+      <appMagic:propertyGroup name="Border">
+        <appMagic:property name="BorderStyle" />
+        <appMagic:property name="BorderThickness" />
+        <appMagic:property name="BorderColor" />
+      </appMagic:propertyGroup>
+      <appMagic:propertyGroup name="Radius">
+        <appMagic:property name="RadiusTopLeft" labelOverride="##Radius_TopLeft_Title##" />
+        <appMagic:property name="RadiusTopRight" labelOverride="##Radius_TopRight_Title##" />
+        <appMagic:property name="RadiusBottomLeft" labelOverride="##Radius_BottomLeft_Title##" />
+        <appMagic:property name="RadiusBottomRight" labelOverride="##Radius_BottomRight_Title##" />
+      </appMagic:propertyGroup>
+      <appMagic:property name="DropShadow" itemsOrder="None;Light;Semilight;Regular;Semibold;Bold;ExtraBold" />
+    </appMagic:section>
+  </appMagic:displayMetadata>
+  <appMagic:contentTemplates>
+    <appMagic:contentTemplate name="ColumnTemplate">
+      <appMagic:controls>
+        <appMagic:control template="modernDataGridColumn" name="ColumnCard" localizedName="%DATACARD_FIELD_DISPLAYNAME.ID%##dataTableColumn_DisplayName_PostFix##" metaDataId="modernDataGridColumnControl">
+          <appMagic:rules>
+            <appMagic:rule name="FieldName" value="&quot;%DATACARD_FIELD_NAME.ID%&quot;" isExpr="true" />
+            <appMagic:rule name="FieldVariantName" value="&quot;%DATACARD_FIELD_VARIANT_NAME.ID%&quot;" isExpr="true" />
+            <appMagic:rule name="FieldDisplayName" value="&quot;%DATACARD_FIELD_DISPLAYNAME.ID%&quot;" isExpr="true" />
+          </appMagic:rules>
+        </appMagic:control>
+      </appMagic:controls>
+    </appMagic:contentTemplate>
+  </appMagic:contentTemplates>
+  <appMagic:controlVariants>
+    <appMagic:controlVariant name="moderndatagrid" displayName="Datagrid" contentTemplate="ColumnTemplate">
+      <appMagic:insertMetadata>
+        <appMagic:category name="Layout" priority="80" />
+      </appMagic:insertMetadata>
+    </appMagic:controlVariant>
+  </appMagic:controlVariants>
+  <appMagic:conversion from="1.0.0" to="1.1.0">
+    <appMagic:conversionAction type="add" name="AllowExternalSelectedItems" />
+  </appMagic:conversion>
+  <appMagic:conversion from="1.1.0" to="1.2.0">
+    <appMagic:conversionAction type="add" name="OptimizeForLargeData" />
+  </appMagic:conversion>
+  <appMagic:conversion from="1.2.0" to="1.3.0">
+    <!-- Metadata update: hide OptimizeForLargeData property -->
+  </appMagic:conversion>
+  <appMagic:conversion from="1.3.0" to="1.4.0">
+    <appMagic:conversionAction type="remove" name="OptimizeForLargeData" />
+  </appMagic:conversion>
+  <appMagic:conversion from="1.4.0" to="1.4.1">
+    <!-- Metadata update: enable supportsResettableProperties capability -->
+  </appMagic:conversion>
+  <appMagic:conversion from="1.4.1" to="1.4.2">
+    <!-- Metadata update: add isResettableToManifestDefault and isLinkableToParentTheme attributes to BasePaletteColor -->
+  </appMagic:conversion>
+  <appMagic:conversion from="1.4.2" to="1.5.0">
+    <appMagic:conversionAction type="add" name="ShowAIRowSummary" />
+  </appMagic:conversion>
+  <appMagic:conversion from="1.5.0" to="1.5.1">
+    <!-- Metadata update: change ShowAIRowSummary default value from true to false -->
+  </appMagic:conversion>
+  <appMagic:conversion from="1.5.1" to="1.5.2">
+    <!-- Metadata update: added supportsAutomation="true" to the SelectedItems and Selected properties -->
+  </appMagic:conversion>
+  <appMagic:conversion from="1.5.2" to="1.6.0">
+    <appMagic:conversionAction type="add" name="ContentLanguage" />
+  </appMagic:conversion>
+  <appMagic:conversion from="1.6.0" to="1.7.0">
+    <!-- Paging. Gate-off declarations keep the properties available but hidden, while existing
+         grids retain defaults when converted. An empty conversion block should be added later
+         when the feature gate value is toggled. -->
+    <appMagic:conversionAction type="add" name="Pagination" />
+    <appMagic:conversionAction type="add" name="PageSize" />
+    <appMagic:conversionAction type="add" name="DelegateSearch" />
+    <appMagic:conversionAction type="add" name="CurrentPage" />
+    <appMagic:conversionAction type="add" name="ItemsCount" />
+    <appMagic:conversionAction type="add" name="AllItemsLoaded" />
+  </appMagic:conversion>
+  <appMagic:conversion from="1.7.0" to="1.8.0">
+    <appMagic:conversionAction type="add" name="BorderStyle" />
+    <appMagic:conversionAction type="add" name="BorderThickness" />
+    <appMagic:conversionAction type="add" name="BorderColor" />
+    <appMagic:conversionAction type="add" name="RadiusTopLeft" />
+    <appMagic:conversionAction type="add" name="RadiusTopRight" />
+    <appMagic:conversionAction type="add" name="RadiusBottomLeft" />
+    <appMagic:conversionAction type="add" name="RadiusBottomRight" />
+    <appMagic:conversionAction type="add" name="DropShadow" />
+    <appMagic:conversionAction type="add" name="PaddingTop" />
+    <appMagic:conversionAction type="add" name="PaddingRight" />
+    <appMagic:conversionAction type="add" name="PaddingBottom" />
+    <appMagic:conversionAction type="add" name="PaddingLeft" />
+    <appMagic:conversionAction type="add" name="Fill" />
+  </appMagic:conversion>
+</widget>

@@ -102,7 +102,6 @@
       <appMagic:property name="Text" />
       <appMagic:property name="Icon" displayType="FluentIcon" />
       <appMagic:property name="Layout" itemsOrder="IconBefore;IconAfter;TextOnly;IconOnly" />
-      <appMagic:property name="AccessibleLabel" />
     </appMagic:section>
     <!-- Behavior section -->
     <appMagic:section type="BehaviorSection">
@@ -111,7 +110,7 @@
     </appMagic:section>
     <!-- Size and Position section -->
     <appMagic:section type="SizeAndPositioningSection">
-      <appMagic:property name="Align" itemsOrder="Left;Center;Right;Justify" labelOverride="##FontAlign_Property##" showInFloatie="true" showInCommandBar="true" floatieDisplayType="FaceplateIconEnum" />
+      <appMagic:property name="Align" itemsOrder="Left;Center;Right;Justify" labelOverride="##FontAlign_Property##" showInFloatie="true" floatieDisplayType="FaceplateIconEnum" />
       <appMagic:property name="VerticalAlign" />
       <appMagic:property name="IconRotation" />
       <appMagic:propertyGroup name="Position">
@@ -134,9 +133,9 @@
       <appMagic:property name="Appearance" />
       <appMagic:property name="IconStyle" />
       <appMagic:property name="BasePaletteColor" displayType="ColorPalette" />
-      <appMagic:property name="Font" displayType="FontEnum" showInFloatie="true" showInCommandBar="true" />
-      <appMagic:property name="Size" labelOverride="##FontSize_Property##" showInFloatie="true" showInCommandBar="true" />
-      <appMagic:property name="Color" showInFloatie="true" showInCommandBar="true" />
+      <appMagic:property name="Font" displayType="FontEnum" showInFloatie="true" />
+      <appMagic:property name="Size" labelOverride="##FontSize_Property##" showInFloatie="true" />
+      <appMagic:property name="Color" showInFloatie="true" />
       <appMagic:property name="FontWeight" displayType="EnumIcon" itemsOrder="Bold;Semibold;Normal;Lighter" />
       <appMagic:propertyGroup name="Style">
         <appMagic:property name="Italic" displayType="ToggleButton" />

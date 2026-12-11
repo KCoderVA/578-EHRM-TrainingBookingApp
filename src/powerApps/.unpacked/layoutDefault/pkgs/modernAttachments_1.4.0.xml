@@ -1,0 +1,308 @@
+<widget xmlns="http://openajax.org/metadata" xmlns:appMagic="http://schemas.microsoft.com/appMagic" spec="1.0" id="http://microsoft.com/appmagic/modernAttachments" name="modernAttachments" jsClass="AppMagic.Controls.ModernAttachmentsControl" version="1.4.0" styleable="true" runtimeCost="1" enabledForFeatureGate="Controls.ModernAttachmentsControl">
+  <author name="Microsoft AppMagic" />
+  <license type="text/html"><![CDATA[<p>Copyright (C) Microsoft Corporation. All rights reserved.</p>]]></license>
+  <description><![CDATA[Modern attachment control using Fluent UI v9. Supports drag-and-drop file upload, multi-file selection, file type and size validation, and BasePaletteColor theming.]]></description>
+  <requires>
+    <require type="javascript" src="/openSource/modified/pcfplatformlibs/fluent_9_4_0.js" />
+    <require type="javascript" src="/ctrllib/shared/js/PowerAppsControlsFluentIcons.js" />
+    <require type="javascript" src="js/modernAttachments.js" />
+  </requires>
+  <appMagic:capabilities contextualViewsEnabled="true" autoDisabledViewState="true" isVersionFlexible="true" supportsResettableProperties="true" />
+  <appMagic:accessibilityChecks controlIsInteractive="true" />
+  <content><![CDATA[]]></content>
+  <properties>
+    <!-- Data input properties -->
+    <property name="Items" localizedName="Items" datatype="Attachment_Array" direction="in" isPrimaryInputProperty="true">
+      <title>Items</title>
+      <appMagic:category>data</appMagic:category>
+      <appMagic:displayName>##ModernAttachments_Items_DisplayName##</appMagic:displayName>
+      <appMagic:tooltip>##ModernAttachments_Items_Tooltip##</appMagic:tooltip>
+    </property>
+    <property name="MaxAttachments" localizedName="MaxAttachments" datatype="Number" defaultValue="10" isExpr="true" direction="in">
+      <title>Max attachments</title>
+      <appMagic:category>data</appMagic:category>
+      <appMagic:displayName>##ModernAttachments_MaxAttachments_DisplayName##</appMagic:displayName>
+      <appMagic:tooltip>##ModernAttachments_MaxAttachments_Tooltip##</appMagic:tooltip>
+    </property>
+    <property name="MaxAttachmentSize" localizedName="MaxAttachmentSize" datatype="Number" defaultValue="10" isExpr="true" direction="in">
+      <title>Max attachment size (MB)</title>
+      <appMagic:category>data</appMagic:category>
+      <appMagic:displayName>##ModernAttachments_MaxAttachmentSize_DisplayName##</appMagic:displayName>
+      <appMagic:tooltip>##ModernAttachments_MaxAttachmentSize_Tooltip##</appMagic:tooltip>
+    </property>
+    <property name="AcceptedFileTypes" localizedName="AcceptedFileTypes" datatype="Array" defaultValue="" isExpr="true" direction="in">
+      <title>Accepted file types</title>
+      <appMagic:category>data</appMagic:category>
+      <appMagic:displayName>##ModernAttachments_AcceptedFileTypes_DisplayName##</appMagic:displayName>
+      <appMagic:tooltip>##ModernAttachments_AcceptedFileTypes_Tooltip##</appMagic:tooltip>
+      <properties>
+        <property name="Value" localizedName="Value" datatype="String" />
+      </properties>
+    </property>
+    <property name="ShowFooter" localizedName="ShowFooter" datatype="Boolean" defaultValue="true" isExpr="true" direction="in">
+      <title>Show footer</title>
+      <appMagic:category>design</appMagic:category>
+      <appMagic:displayName>##ModernAttachments_ShowFooter_DisplayName##</appMagic:displayName>
+      <appMagic:tooltip>##ModernAttachments_ShowFooter_Tooltip##</appMagic:tooltip>
+    </property>
+    <property name="DropZoneVisibility" localizedName="DropZoneVisibility" datatype="DropZoneVisibility" defaultValue="%DropZoneVisibility.RESERVED%.Auto" isExpr="true" direction="in">
+      <title>Drop zone visibility</title>
+      <appMagic:category>design</appMagic:category>
+      <appMagic:displayName>##ModernAttachments_DropZoneVisibility_DisplayName##</appMagic:displayName>
+      <appMagic:tooltip>##ModernAttachments_DropZoneVisibility_Tooltip##</appMagic:tooltip>
+    </property>
+    <!-- Text properties -->
+    <property name="NoAttachmentsText" localizedName="NoAttachmentsText" datatype="String" defaultValue="&quot;##ModernAttachments_NoAttachmentsText_Default##&quot;" isExpr="true" direction="in">
+      <title>No attachments text</title>
+      <appMagic:category>design</appMagic:category>
+      <appMagic:displayName>##ModernAttachments_NoAttachmentsText_DisplayName##</appMagic:displayName>
+      <appMagic:tooltip>##ModernAttachments_NoAttachmentsText_Tooltip##</appMagic:tooltip>
+    </property>
+    <property name="MaxAttachmentsText" localizedName="MaxAttachmentsText" datatype="String" defaultValue="&quot;##ModernAttachments_MaxAttachmentsText_Default##&quot;" isExpr="true" direction="in">
+      <title>Max attachments text</title>
+      <appMagic:category>design</appMagic:category>
+      <appMagic:displayName>##ModernAttachments_MaxAttachmentsText_DisplayName##</appMagic:displayName>
+      <appMagic:tooltip>##ModernAttachments_MaxAttachmentsText_Tooltip##</appMagic:tooltip>
+    </property>
+    <property name="DropZoneText" localizedName="DropZoneText" datatype="String" defaultValue="&quot;##ModernAttachments_DropZoneText_Default##&quot;" isExpr="true" direction="in">
+      <title>Drop zone text</title>
+      <appMagic:category>design</appMagic:category>
+      <appMagic:displayName>##ModernAttachments_DropZoneText_DisplayName##</appMagic:displayName>
+      <appMagic:tooltip>##ModernAttachments_DropZoneText_Tooltip##</appMagic:tooltip>
+    </property>
+    <!-- Output properties -->
+    <property name="Attachments" localizedName="Attachments" datatype="Attachment_Array" direction="out" isPrimaryOutputProperty="true">
+      <title>Attachments</title>
+      <appMagic:category>data</appMagic:category>
+      <appMagic:passThroughReference>Items</appMagic:passThroughReference>
+      <appMagic:excludeFromReachability />
+    </property>
+    <property name="LastSelectedFile" localizedName="LastSelectedFile" datatype="Attachment_Object" direction="out">
+      <title>Last selected file</title>
+      <appMagic:category>data</appMagic:category>
+      <appMagic:passThroughReference>Items</appMagic:passThroughReference>
+      <appMagic:excludeFromReachability />
+    </property>
+    <property name="LastAddedFile" localizedName="LastAddedFile" datatype="Attachment_Object" direction="out">
+      <title>Last added file</title>
+      <appMagic:category>data</appMagic:category>
+      <appMagic:passThroughReference>Items</appMagic:passThroughReference>
+      <appMagic:excludeFromReachability />
+    </property>
+    <property name="LastRemovedFile" localizedName="LastRemovedFile" datatype="Attachment_Object" direction="out">
+      <title>Last removed file</title>
+      <appMagic:category>data</appMagic:category>
+      <appMagic:passThroughReference>Items</appMagic:passThroughReference>
+      <appMagic:excludeFromReachability />
+    </property>
+    <property name="LastError" localizedName="LastError" datatype="Object" direction="out">
+      <title>Last error</title>
+      <appMagic:category>data</appMagic:category>
+      <appMagic:excludeFromReachability />
+      <properties>
+        <property name="Kind" localizedName="Kind" datatype="Number" />
+        <property name="Message" localizedName="Message" datatype="String" />
+        <property name="Source" localizedName="Source" datatype="String" />
+      </properties>
+    </property>
+    <property name="AttachmentsCount" localizedName="AttachmentsCount" datatype="Number" defaultValue="0" direction="out">
+      <title>Attachments count</title>
+      <appMagic:category>data</appMagic:category>
+      <appMagic:excludeFromReachability />
+    </property>
+    <property name="IsUploading" localizedName="IsUploading" datatype="Boolean" defaultValue="false" direction="out">
+      <title>Is uploading</title>
+      <appMagic:category>data</appMagic:category>
+      <appMagic:excludeFromReachability />
+    </property>
+    <!-- Behaviors (events) -->
+    <property name="OnAddFile" localizedName="##attachments_OnAddFile##" datatype="Boolean" defaultValue="" direction="in">
+      <appMagic:category>behavior</appMagic:category>
+      <appMagic:displayName>##attachments_OnAddFile_DisplayName##</appMagic:displayName>
+      <appMagic:tooltip>##attachments_OnAddFile_Tooltip##</appMagic:tooltip>
+      <properties>
+        <property name="File" localizedName="File" datatype="Object">
+          <properties>
+            <property name="Id" localizedName="Id" datatype="String" />
+            <property name="DisplayName" localizedName="DisplayName" datatype="String" />
+            <property name="AbsoluteUri" localizedName="AbsoluteUri" datatype="String" />
+            <property name="Value" localizedName="Value" datatype="String" />
+          </properties>
+        </property>
+      </properties>
+    </property>
+    <property name="OnRemoveFile" localizedName="##attachments_OnRemoveFile##" datatype="Boolean" defaultValue="" direction="in">
+      <appMagic:category>behavior</appMagic:category>
+      <appMagic:displayName>##attachments_OnRemoveFile_DisplayName##</appMagic:displayName>
+      <appMagic:tooltip>##attachments_OnRemoveFile_Tooltip##</appMagic:tooltip>
+      <properties>
+        <property name="File" localizedName="File" datatype="Object">
+          <properties>
+            <property name="Id" localizedName="Id" datatype="String" />
+            <property name="DisplayName" localizedName="DisplayName" datatype="String" />
+            <property name="AbsoluteUri" localizedName="AbsoluteUri" datatype="String" />
+            <property name="Value" localizedName="Value" datatype="String" />
+          </properties>
+        </property>
+      </properties>
+    </property>
+    <property name="OnUndoRemoveFile" localizedName="##attachments_OnUndoRemoveFile##" datatype="Boolean" defaultValue="" direction="in">
+      <appMagic:category>behavior</appMagic:category>
+      <appMagic:displayName>##attachments_OnUndoRemoveFile_DisplayName##</appMagic:displayName>
+      <appMagic:tooltip>##attachments_OnUndoRemoveFile_Tooltip##</appMagic:tooltip>
+      <properties>
+        <property name="File" localizedName="File" datatype="Object">
+          <properties>
+            <property name="Id" localizedName="Id" datatype="String" />
+            <property name="DisplayName" localizedName="DisplayName" datatype="String" />
+            <property name="AbsoluteUri" localizedName="AbsoluteUri" datatype="String" />
+            <property name="Value" localizedName="Value" datatype="String" />
+          </properties>
+        </property>
+      </properties>
+    </property>
+    <property name="OnError" localizedName="OnError" datatype="Boolean" defaultValue="" direction="in">
+      <appMagic:category>behavior</appMagic:category>
+      <appMagic:displayName>##attachments_OnError_DisplayName##</appMagic:displayName>
+      <appMagic:tooltip>##attachments_OnError_Tooltip##</appMagic:tooltip>
+      <properties>
+        <property name="Error" localizedName="Error" datatype="Object">
+          <properties>
+            <property name="Kind" localizedName="Kind" datatype="Number" />
+            <property name="Message" localizedName="Message" datatype="String" />
+            <property name="Source" localizedName="Source" datatype="String" />
+          </properties>
+        </property>
+      </properties>
+    </property>
+  </properties>
+  <appMagic:includeProperties>
+    <!-- Data -->
+    <appMagic:includeProperty name="ContentLanguage" />
+    <appMagic:includeProperty name="DisplayMode" />
+    <appMagic:includeProperty name="BasePaletteColor" isResettableToManifestDefault="true" isLinkableToParentTheme="true" />
+    <!-- Font -->
+    <appMagic:includeProperty name="Font" defaultValue="" nullDefault="" isExpr="false" isResettableToManifestDefault="true" isLinkableToParentTheme="true" />
+    <!-- Design - Border -->
+    <appMagic:includeProperty name="BorderStyle" defaultValue="" isExpr="false" />
+    <appMagic:includeProperty name="BorderThickness" defaultValue="" nullDefault="" isExpr="true" />
+    <appMagic:includeProperty name="BorderColor" defaultValue="" isExpr="true" />
+    <appMagic:includeProperty name="Fill" defaultValue="" isExpr="true" />
+    <appMagic:includeProperty name="DropShadow" defaultValue="%DropShadow.RESERVED%.Regular" />
+    <appMagic:includeProperty name="RadiusTopLeft" defaultValue="12" nullDefault="" isExpr="true" isResettableToManifestDefault="true" isLinkableToParentTheme="true" />
+    <appMagic:includeProperty name="RadiusTopRight" defaultValue="12" nullDefault="" isExpr="true" isResettableToManifestDefault="true" isLinkableToParentTheme="true" />
+    <appMagic:includeProperty name="RadiusBottomLeft" defaultValue="12" nullDefault="" isExpr="true" isResettableToManifestDefault="true" isLinkableToParentTheme="true" />
+    <appMagic:includeProperty name="RadiusBottomRight" defaultValue="12" nullDefault="" isExpr="true" isResettableToManifestDefault="true" isLinkableToParentTheme="true" />
+    <appMagic:includeProperty name="PaddingTop" defaultValue="8" nullDefault="" isExpr="true" />
+    <appMagic:includeProperty name="PaddingRight" defaultValue="8" nullDefault="" isExpr="true" />
+    <appMagic:includeProperty name="PaddingBottom" defaultValue="8" nullDefault="" isExpr="true" />
+    <appMagic:includeProperty name="PaddingLeft" defaultValue="8" nullDefault="" isExpr="true" />
+    <!-- Position and Size -->
+    <appMagic:includeProperty name="X" />
+    <appMagic:includeProperty name="Y" />
+    <appMagic:includeProperty name="Width" defaultValue="400" />
+    <appMagic:includeProperty name="Height" defaultValue="300" />
+    <appMagic:includeProperty name="Visible" />
+    <!-- Accessibility -->
+    <appMagic:includeProperty name="AccessibleLabel" />
+    <!-- Tooltip -->
+    <appMagic:includeProperty name="Tooltip" />
+    <!-- Behaviors (events) -->
+    <appMagic:includeProperty name="OnSelect" direction="in" isPrimaryBehaviorProperty="true">
+      <properties>
+        <property name="File" localizedName="File" datatype="Object">
+          <properties>
+            <property name="Id" localizedName="Id" datatype="String" />
+            <property name="DisplayName" localizedName="DisplayName" datatype="String" />
+            <property name="AbsoluteUri" localizedName="AbsoluteUri" datatype="String" />
+            <property name="Value" localizedName="Value" datatype="String" />
+          </properties>
+        </property>
+      </properties>
+    </appMagic:includeProperty>
+    <!-- Hidden properties -->
+    <appMagic:includeProperty name="maximumHeight" defaultValue="768" />
+    <appMagic:includeProperty name="maximumWidth" defaultValue="1366" />
+    <appMagic:includeProperty name="minimumHeight" defaultValue="100" />
+    <appMagic:includeProperty name="minimumWidth" defaultValue="200" />
+  </appMagic:includeProperties>
+  <!-- Property Dependencies -->
+  <appMagic:propertyDependencies>
+    <appMagic:propertyDependency input="Items" output="Attachments" />
+  </appMagic:propertyDependencies>
+  <appMagic:insertMetadata isInPreview="true">
+    <appMagic:category name="Input" priority="10" />
+  </appMagic:insertMetadata>
+  <!-- Display metadata -->
+  <appMagic:displayMetadata>
+    <!-- General section -->
+    <appMagic:section type="GeneralSection">
+      <appMagic:property name="Items" />
+      <appMagic:property name="MaxAttachments" />
+      <appMagic:property name="MaxAttachmentSize" />
+    </appMagic:section>
+    <!-- Behavior section -->
+    <appMagic:section type="BehaviorSection">
+      <appMagic:property name="DropZoneVisibility" itemsOrder="Hidden;Visible;Auto;Hover" />
+      <appMagic:property name="ShowFooter" />
+      <appMagic:property name="DisplayMode" />
+      <appMagic:property name="Visible" />
+    </appMagic:section>
+    <!-- Size and Position section -->
+    <appMagic:section type="SizeAndPositioningSection">
+      <appMagic:propertyGroup name="Position">
+        <appMagic:property name="X" />
+        <appMagic:property name="Y" />
+      </appMagic:propertyGroup>
+      <appMagic:propertyGroup name="Size">
+        <appMagic:property name="Width" />
+        <appMagic:property name="Height" />
+      </appMagic:propertyGroup>
+      <appMagic:propertyGroup name="Padding">
+        <appMagic:property name="PaddingTop" labelOverride="##Padding_Top_Title##" />
+        <appMagic:property name="PaddingBottom" labelOverride="##Padding_Bottom_Title##" />
+        <appMagic:property name="PaddingLeft" labelOverride="##Padding_Left_Title##" />
+        <appMagic:property name="PaddingRight" labelOverride="##Padding_Right_Title##" />
+      </appMagic:propertyGroup>
+    </appMagic:section>
+    <!-- Style and Theme section -->
+    <appMagic:section type="StyleAndThemeSection">
+      <appMagic:property name="BasePaletteColor" displayType="ColorPalette" />
+      <appMagic:property name="Font" displayType="FontEnum" />
+      <appMagic:property name="Fill" />
+      <appMagic:propertyGroup name="Border">
+        <appMagic:property name="BorderStyle" />
+        <appMagic:property name="BorderThickness" />
+        <appMagic:property name="BorderColor" />
+      </appMagic:propertyGroup>
+      <appMagic:propertyGroup name="Radius">
+        <appMagic:property name="RadiusTopLeft" labelOverride="##Radius_TopLeft_Title##" />
+        <appMagic:property name="RadiusTopRight" labelOverride="##Radius_TopRight_Title##" />
+        <appMagic:property name="RadiusBottomLeft" labelOverride="##Radius_BottomLeft_Title##" />
+        <appMagic:property name="RadiusBottomRight" labelOverride="##Radius_BottomRight_Title##" />
+      </appMagic:propertyGroup>
+      <appMagic:property name="DropShadow" itemsOrder="None;Light;Semilight;Regular;Semibold;Bold;ExtraBold" />
+    </appMagic:section>
+  </appMagic:displayMetadata>
+  <appMagic:conversion from="1.0.0" to="1.1.0">
+    <appMagic:conversionAction type="remove" name="Padding" />
+    <appMagic:conversionAction type="add" name="PaddingTop" />
+    <appMagic:conversionAction type="add" name="PaddingRight" />
+    <appMagic:conversionAction type="add" name="PaddingBottom" />
+    <appMagic:conversionAction type="add" name="PaddingLeft" />
+  </appMagic:conversion>
+  <appMagic:conversion from="1.1.0" to="1.2.0">
+    <appMagic:conversionAction type="rename" name="AttachmentCount" newName="AttachmentsCount" />
+    <appMagic:conversionAction type="rename" name="SelectedFile" newName="LastSelectedFile" />
+    <appMagic:conversionAction type="rename" name="Error" newName="LastError" />
+    <appMagic:conversionAction type="remove" name="AddAttachmentText" />
+    <appMagic:conversionAction type="remove" name="ConfirmRemove" />
+    <appMagic:conversionAction type="add" name="ShowFooter" />
+  </appMagic:conversion>
+  <appMagic:conversion from="1.2.0" to="1.3.0">
+    <appMagic:conversionAction type="remove" name="AllowMultipleFiles" />
+  </appMagic:conversion>
+  <appMagic:conversion from="1.3.0" to="1.4.0">
+    <appMagic:conversionAction type="add" name="DropZoneVisibility" />
+  </appMagic:conversion>
+</widget>

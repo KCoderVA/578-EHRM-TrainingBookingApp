@@ -19,7 +19,7 @@
     {
       "label": "Canvas: Unpack .msapp to src",
       "type": "shell",
-      "command": "pac canvas unpack --msapp \"${workspaceFolder}/dist/release/578EHRMTrainingApp.msapp\" --source \"${workspaceFolder}/src/powerApps/.unpacked\" --force",
+      "command": "pac canvas unpack --msapp \"${workspaceFolder}/dist/release/578EHRMTrainingApp.msapp\" --sources \"${workspaceFolder}/src/powerApps/.unpacked/layoutSourceCode\" --layout SourceCode --overwrite",
       "problemMatcher": []
     },
     {

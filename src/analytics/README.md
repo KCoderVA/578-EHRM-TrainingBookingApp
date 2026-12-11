@@ -3,7 +3,7 @@
 This folder holds the reporting and data-analysis components for the 578 EHRM Training App: Power BI
 reports/dashboards, supporting SQL, and staged VA **TMS** (Talent Management System) completion data.
 
-**Status @ v1.3.8:** actively developed (Power BI and SQL components unchanged since v1.2.7; v1.3.7 added a
+**Status @ v1.8.7:** actively developed (Power BI and SQL components unchanged since v1.2.7 and in v1.8.7; v1.3.7 added a
 [browser-based dashboard](#browser-based-dashboard-no-power-bi-required) under [`src/scripts/`](../scripts/README.md),
 which v1.3.8 moved to `src/scripts/html/superUserRegistrationDashboard.html`).
 The TMS reporting

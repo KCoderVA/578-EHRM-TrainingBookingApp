@@ -422,6 +422,70 @@ Success As screen:
             
             Clear(colFallbackResults);
             
+            Patch(
+                    MasterScheduleList,
+                    Filter(
+                        MasterScheduleList,
+                        //ThisRecord.RoleName_text = var_reservationRole,
+                        ThisRecord.ScenarioName_text = var_reservationScenario,
+                        ThisRecord.LocationCombined_text = var_reservationFullLocation,
+                        ThisRecord.TrainingCombinedDateTime_text = var_reservationFullDateTime
+            
+                    ),
+                    Table(
+                        {
+                            RoomCapacityTaken_number: (var_activeReservationsCurrentQTY_number + 1),
+                            RoomCapacityAvailable_number: (var_roomMaxCapacityQTY_number - var_activeReservationsCurrentQTY_number - 1),
+                            //RoomCapacityTaken_number: (var_roomCapacityTakenQTY_number + 1),
+                            //RoomCapacityAvailable_number: (var_roomCapacityOpenQTY_number - 1),
+                            /*RoleQTY_number:
+                                (LookUp(
+                                    MasterScheduleList,
+                                        (ThisRecord.sessionActive_text <> "false" || ThisRecord.sessionActive_text <> "FULL")
+                                        && ThisRecord.RoleName_text = var_reservationRole
+                                        && ThisRecord.ScenarioName_text = var_reservationScenario
+                                        && ThisRecord.LocationCombined_text = var_reservationFullLocation
+                                        && ThisRecord.TrainingCombinedDateTime_text = var_reservationFullDateTime,
+                                    ID//RoleQTY_number
+                                ) - 1)*/
+                            sessionActive_text: If(
+                                ((var_activeReservationsCurrentQTY_number + 1) >= var_roomMaxCapacityQTY_number),
+                                "FULL"
+                            )
+                            
+                        }
+                    )
+                );    
+                Patch(
+                    MasterScheduleList,
+                    Filter(
+                        MasterScheduleList,
+                        ThisRecord.RoleName_text = var_reservationRole,
+                        ThisRecord.ScenarioName_text = var_reservationScenario,
+                        ThisRecord.LocationCombined_text = var_reservationFullLocation,
+                        ThisRecord.TrainingCombinedDateTime_text = var_reservationFullDateTime
+                    ),
+                    Table(
+                        {
+                            //RoomCapacityTaken_number: (var_roomCapacityTakenQTY_number + 1),
+                            //RoomCapacityAvailable_number: (var_roomCapacityOpenQTY_number - 1),
+                            RoleQTY_number:
+                                (LookUp(
+                                    MasterScheduleList,
+                                        (ThisRecord.sessionActive_text <> "false" || ThisRecord.sessionActive_text <> "FULL")
+                                        && ThisRecord.RoleName_text = var_reservationRole
+                                        && ThisRecord.ScenarioName_text = var_reservationScenario
+                                        && ThisRecord.LocationCombined_text = var_reservationFullLocation
+                                        && ThisRecord.TrainingCombinedDateTime_text = var_reservationFullDateTime,
+                                    RoleQTY_number
+                                ) - 1)
+                        }
+                    )
+                );
+            
+            
+            
+            
             // Did the detailed Patch actually create the row? Look it up by the GUID
             // we stored in OutlookSeriesID. Text-to-text compare = delegable & safe.
             Set(

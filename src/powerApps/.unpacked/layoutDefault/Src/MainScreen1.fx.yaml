@@ -1,0 +1,996 @@
+MainScreen1 As screen:
+    ContentLanguage: =""
+    CopilotContext: |-
+        ={ ScreenName: Self.Name }
+    CopilotPromptSuggestions: =[]
+    LoadingSpinnerColor: =RGBA(0, 120, 212, 1)
+    OnVisible: =If(gBaseView <> "list", Set(gBaseView, "grid"))
+
+    RegRoot1 As groupContainer.horizontalAutoLayoutContainer:
+        Fill: =RGBA(247, 247, 247, 1)
+        Height: =Parent.Height
+        LayoutAlignItems: =LayoutAlignItems.Stretch
+        LayoutDirection: =LayoutDirection.Vertical
+        LayoutGridColumnMinWidth: =0
+        LayoutGridColumns: =6
+        LayoutGridRowMinHeight: =0
+        LayoutGridRows: =6
+        LayoutMode: =LayoutMode.Auto
+        maximumHeight: =11360
+        maximumWidth: =640
+        Width: =Parent.Width
+        ZIndex: =1
+
+        RegTopNav1 As groupContainer.horizontalAutoLayoutContainer:
+            FillPortions: =0
+            Height: =If(App.Width < 640, 48, 56)
+            LayoutAlignItems: =LayoutAlignItems.Center
+            LayoutGap: =12
+            LayoutGridColumnMinWidth: =0
+            LayoutGridColumns: =6
+            LayoutGridRowMinHeight: =0
+            LayoutGridRows: =6
+            LayoutMaxHeight: =0
+            LayoutMaxWidth: =0
+            LayoutMinHeight: =0
+            LayoutMinWidth: =0
+            LayoutMode: =LayoutMode.Auto
+            maximumHeight: =11360
+            maximumWidth: =640
+            PaddingLeft: =16
+            PaddingRight: =16
+            RadiusBottomLeft: =4
+            RadiusBottomRight: =4
+            RadiusTopLeft: =4
+            RadiusTopRight: =4
+            Width: =Parent.Width
+            ZIndex: =1
+
+            RegNav1 As modernIcon:
+                AccessibleLabel: ="Menu"
+                AlignInContainer: =AlignInContainer.Center
+                BorderStyle: =""
+                Height: =24
+                Icon: ="GridDots"
+                IconColor: =RGBA(32, 31, 30, 1)
+                LayoutMaxHeight: =0
+                LayoutMaxWidth: =0
+                LayoutMinHeight: =0
+                LayoutMinWidth: =0
+                Width: =24
+                ZIndex: =1
+
+            RegNavRight1 As groupContainer.horizontalAutoLayoutContainer:
+                Height: =Parent.Height
+                LayoutAlignItems: =LayoutAlignItems.Center
+                LayoutGap: =16
+                LayoutGridColumnMinWidth: =0
+                LayoutGridColumns: =6
+                LayoutGridRowMinHeight: =0
+                LayoutGridRows: =6
+                LayoutJustifyContent: =LayoutJustifyContent.End
+                LayoutMaxHeight: =0
+                LayoutMaxWidth: =0
+                LayoutMinHeight: =0
+                LayoutMinWidth: =0
+                LayoutMode: =LayoutMode.Auto
+                maximumHeight: =11360
+                maximumWidth: =640
+                RadiusBottomLeft: =4
+                RadiusBottomRight: =4
+                RadiusTopLeft: =4
+                RadiusTopRight: =4
+                ZIndex: =2
+
+                RegIShare1 As modernIcon:
+                    AccessibleLabel: ="Share"
+                    AlignInContainer: =AlignInContainer.Center
+                    BorderStyle: =""
+                    Height: =24
+                    Icon: =Icon.Share
+                    IconColor: =RGBA(32, 31, 30, 1)
+                    LayoutMaxHeight: =0
+                    LayoutMaxWidth: =0
+                    LayoutMinHeight: =0
+                    LayoutMinWidth: =0
+                    OnSelect: |-
+                        =IfError(Copy("https://apps.powerapps.com/play/e/68a1387a-2b45-ea6f-9013-b884aa517e07/a/09d219fc-7c02-46a2-a995-3519f586cf40"); Notify("App link copied", NotificationType.Success), Notify("Couldn't copy here", NotificationType.Warning))
+                    Width: =24
+                    ZIndex: =1
+
+                RegIPrint1 As modernIcon:
+                    AccessibleLabel: ="Print"
+                    AlignInContainer: =AlignInContainer.Center
+                    BorderStyle: =""
+                    Height: =24
+                    Icon: ="Print"
+                    IconColor: =RGBA(32, 31, 30, 1)
+                    LayoutMaxHeight: =0
+                    LayoutMaxWidth: =0
+                    LayoutMinHeight: =0
+                    LayoutMinWidth: =0
+                    OnSelect: =Print()
+                    Width: =24
+                    ZIndex: =2
+
+                RegAvatar1 As modernAvatar:
+                    AccessibleLabel: ="Account"
+                    AlignInContainer: =AlignInContainer.Center
+                    BorderStyle: =""
+                    Font: =""
+                    Height: =32
+                    LayoutMaxHeight: =0
+                    LayoutMaxWidth: =0
+                    LayoutMinHeight: =0
+                    LayoutMinWidth: =0
+                    Width: =32
+                    ZIndex: =3
+
+        RegTitleBand1 As groupContainer.horizontalAutoLayoutContainer:
+            FillPortions: =0
+            Height: =If(App.Width < 640, 56, 86)
+            LayoutAlignItems: =LayoutAlignItems.Stretch
+            LayoutDirection: =LayoutDirection.Vertical
+            LayoutGap: =If(App.Width < 640, 1, 4)
+            LayoutGridColumnMinWidth: =0
+            LayoutGridColumns: =6
+            LayoutGridRowMinHeight: =0
+            LayoutGridRows: =6
+            LayoutJustifyContent: =LayoutJustifyContent.Center
+            LayoutMaxHeight: =0
+            LayoutMaxWidth: =0
+            LayoutMinHeight: =0
+            LayoutMinWidth: =0
+            LayoutMode: =LayoutMode.Auto
+            maximumHeight: =11360
+            maximumWidth: =640
+            PaddingBottom: =If(App.Width < 640, 6, 12)
+            PaddingLeft: =If(App.Width < 640, 16, 40)
+            PaddingRight: =If(App.Width < 640, 16, 40)
+            PaddingTop: =If(App.Width < 640, 6, 12)
+            RadiusBottomLeft: =4
+            RadiusBottomRight: =4
+            RadiusTopLeft: =4
+            RadiusTopRight: =4
+            Width: =Parent.Width
+            ZIndex: =2
+
+            RegTitle1 As modernText:
+                AccessibleLabel: =DataSourceInfo([@'Desk Reservations'], DataSourceInfo.DisplayName)
+                AutoHeight: =true
+                BorderStyle: =""
+                Color: =RGBA(32, 31, 30, 1)
+                Font: =""
+                FontWeight: =FontWeight.Bold
+                Height: =50
+                LayoutMaxHeight: =0
+                LayoutMaxWidth: =0
+                LayoutMinHeight: =16
+                LayoutMinWidth: =16
+                PaddingBottom: =0
+                PaddingLeft: =0
+                PaddingRight: =0
+                PaddingTop: =0
+                Size: =If(App.Width < 640, 18, 28)
+                Text: =DataSourceInfo([@'Desk Reservations'], DataSourceInfo.DisplayName)
+                Width: =200
+                ZIndex: =1
+
+            RegSubtitle1 As modernText:
+                AccessibleLabel: |-
+                    =Substitute("Total: {0} items", "{0}", Text(CountRows([@'Desk Reservations'])))
+                AutoHeight: =true
+                BorderStyle: =""
+                Color: =RGBA(96, 94, 92, 1)
+                Font: =""
+                Height: =50
+                LayoutMaxHeight: =0
+                LayoutMaxWidth: =0
+                LayoutMinHeight: =16
+                LayoutMinWidth: =16
+                PaddingBottom: =0
+                PaddingLeft: =0
+                PaddingRight: =0
+                PaddingTop: =0
+                Size: =If(App.Width < 640, 11, 14)
+                Text: |-
+                    =Substitute("Total: {0} items", "{0}", Text(CountRows([@'Desk Reservations'])))
+                Width: =200
+                ZIndex: =2
+
+        RegFilterRow1 As groupContainer.horizontalAutoLayoutContainer:
+            FillPortions: =0
+            Height: =60
+            LayoutAlignItems: =LayoutAlignItems.Center
+            LayoutGap: =8
+            LayoutGridColumnMinWidth: =0
+            LayoutGridColumns: =6
+            LayoutGridRowMinHeight: =0
+            LayoutGridRows: =6
+            LayoutMaxHeight: =0
+            LayoutMaxWidth: =0
+            LayoutMinHeight: =0
+            LayoutMinWidth: =0
+            LayoutMode: =LayoutMode.Auto
+            maximumHeight: =11360
+            maximumWidth: =640
+            PaddingBottom: =12
+            PaddingLeft: =If(App.Width < 640, 16, 40)
+            PaddingRight: =If(App.Width < 640, 16, 40)
+            PaddingTop: =8
+            RadiusBottomLeft: =4
+            RadiusBottomRight: =4
+            RadiusTopLeft: =4
+            RadiusTopRight: =4
+            Width: =Parent.Width
+            ZIndex: =3
+
+            RegTabsWrap1 As groupContainer.horizontalAutoLayoutContainer:
+                Height: =40
+                LayoutAlignItems: =LayoutAlignItems.Center
+                LayoutGridColumnMinWidth: =0
+                LayoutGridColumns: =6
+                LayoutGridRowMinHeight: =0
+                LayoutGridRows: =6
+                LayoutMaxHeight: =0
+                LayoutMaxWidth: =0
+                LayoutMinHeight: =0
+                LayoutMinWidth: =0
+                LayoutMode: =LayoutMode.Auto
+                LayoutOverflowX: =LayoutOverflow.Scroll
+                maximumHeight: =11360
+                maximumWidth: =640
+                RadiusBottomLeft: =4
+                RadiusBottomRight: =4
+                RadiusTopLeft: =4
+                RadiusTopRight: =4
+                Visible: =Not((gBaseView = "grid") && (CountRows(RegGrid1.SelectedItems) > 0))
+                ZIndex: =1
+
+                Reg_Tabs1 As modernTabList:
+                    AccessibleLabel: ="Filter items"
+                    Appearance: =TabListAppearance.SubtleCircular
+                    Color: =RGBA(32, 31, 30, 1)
+                    FillPortions: =1
+                    Font: =""
+                    Height: =40
+                    Items: =Table(["All"], FirstN(Distinct([@'Desk Reservations'], Title), 3))
+                    LayoutMaxHeight: =0
+                    LayoutMaxWidth: =0
+                    LayoutMinHeight: =40
+                    LayoutMinWidth: =0
+                    Size: =26
+                    Width: =360
+                    ZIndex: =1
+
+            RegActions1 As groupContainer.horizontalAutoLayoutContainer:
+                FillPortions: =0
+                Height: =40
+                LayoutAlignItems: =LayoutAlignItems.Center
+                LayoutGap: =10
+                LayoutGridColumnMinWidth: =0
+                LayoutGridColumns: =6
+                LayoutGridRowMinHeight: =0
+                LayoutGridRows: =6
+                LayoutJustifyContent: =LayoutJustifyContent.End
+                LayoutMaxHeight: =0
+                LayoutMaxWidth: =0
+                LayoutMinHeight: =0
+                LayoutMinWidth: =0
+                LayoutMode: =LayoutMode.Auto
+                maximumHeight: =11360
+                maximumWidth: =640
+                PaddingBottom: =1
+                PaddingTop: =1
+                RadiusBottomLeft: =4
+                RadiusBottomRight: =4
+                RadiusTopLeft: =4
+                RadiusTopRight: =4
+                Visible: =Not((gBaseView = "grid") && (CountRows(RegGrid1.SelectedItems) > 0))
+                Width: =If(App.Width < 640, 140, 246)
+                ZIndex: =2
+
+                Reg_Switch1 As groupContainer.horizontalAutoLayoutContainer:
+                    BorderColor: =RGBA(209, 209, 209, 1)
+                    BorderThickness: =1
+                    Fill: =RGBA(250, 250, 250, 1)
+                    FillPortions: =0
+                    Height: =38
+                    LayoutAlignItems: =LayoutAlignItems.Stretch
+                    LayoutGap: =4
+                    LayoutGridColumnMinWidth: =0
+                    LayoutGridColumns: =6
+                    LayoutGridRowMinHeight: =0
+                    LayoutGridRows: =6
+                    LayoutMaxHeight: =0
+                    LayoutMaxWidth: =0
+                    LayoutMinHeight: =0
+                    LayoutMinWidth: =0
+                    LayoutMode: =LayoutMode.Auto
+                    maximumHeight: =11360
+                    maximumWidth: =640
+                    PaddingBottom: =4
+                    PaddingLeft: =4
+                    PaddingRight: =4
+                    PaddingTop: =4
+                    RadiusBottomLeft: =12
+                    RadiusBottomRight: =12
+                    RadiusTopLeft: =12
+                    RadiusTopRight: =12
+                    Width: =88
+                    ZIndex: =1
+
+                    Reg_sw_grid1 As groupContainer.horizontalAutoLayoutContainer:
+                        DropShadow: =If(gBaseView = "grid", DropShadow.Semilight, DropShadow.None)
+                        Fill: =If(gBaseView = "grid", RGBA(255, 255, 255, 1), RGBA(0, 0, 0, 0))
+                        Height: =30
+                        LayoutAlignItems: =LayoutAlignItems.Center
+                        LayoutDirection: =LayoutDirection.Vertical
+                        LayoutGridColumnMinWidth: =0
+                        LayoutGridColumns: =6
+                        LayoutGridRowMinHeight: =0
+                        LayoutGridRows: =6
+                        LayoutJustifyContent: =LayoutJustifyContent.Center
+                        LayoutMaxHeight: =0
+                        LayoutMaxWidth: =0
+                        LayoutMinHeight: =0
+                        LayoutMinWidth: =0
+                        LayoutMode: =LayoutMode.Auto
+                        maximumHeight: =11360
+                        maximumWidth: =640
+                        RadiusBottomLeft: =8
+                        RadiusBottomRight: =8
+                        RadiusTopLeft: =8
+                        RadiusTopRight: =8
+                        ZIndex: =1
+
+                        Reg_swi_grid1 As modernIcon:
+                            AccessibleLabel: ="Grid view"
+                            BorderStyle: =""
+                            Height: =20
+                            Icon: ="Table"
+                            IconColor: =If(gBaseView = "grid", RGBA(11, 92, 160, 1), RGBA(96, 94, 92, 1))
+                            LayoutMaxHeight: =0
+                            LayoutMaxWidth: =0
+                            LayoutMinHeight: =16
+                            LayoutMinWidth: =16
+                            OnSelect: =Set(gBaseView, "grid")
+                            Tooltip: ="Grid view"
+                            Width: =20
+                            ZIndex: =1
+
+                    Reg_sw_list1 As groupContainer.horizontalAutoLayoutContainer:
+                        DropShadow: =If(gBaseView = "list", DropShadow.Semilight, DropShadow.None)
+                        Fill: =If(gBaseView = "list", RGBA(255, 255, 255, 1), RGBA(0, 0, 0, 0))
+                        Height: =30
+                        LayoutAlignItems: =LayoutAlignItems.Center
+                        LayoutDirection: =LayoutDirection.Vertical
+                        LayoutGridColumnMinWidth: =0
+                        LayoutGridColumns: =6
+                        LayoutGridRowMinHeight: =0
+                        LayoutGridRows: =6
+                        LayoutJustifyContent: =LayoutJustifyContent.Center
+                        LayoutMaxHeight: =0
+                        LayoutMaxWidth: =0
+                        LayoutMinHeight: =0
+                        LayoutMinWidth: =0
+                        LayoutMode: =LayoutMode.Auto
+                        maximumHeight: =11360
+                        maximumWidth: =640
+                        RadiusBottomLeft: =8
+                        RadiusBottomRight: =8
+                        RadiusTopLeft: =8
+                        RadiusTopRight: =8
+                        ZIndex: =2
+
+                        Reg_swi_list1 As modernIcon:
+                            AccessibleLabel: ="List view"
+                            BorderStyle: =""
+                            Height: =20
+                            Icon: ="AppsListDetail"
+                            IconColor: =If(gBaseView = "list", RGBA(11, 92, 160, 1), RGBA(96, 94, 92, 1))
+                            LayoutMaxHeight: =0
+                            LayoutMaxWidth: =0
+                            LayoutMinHeight: =16
+                            LayoutMinWidth: =16
+                            OnSelect: =Set(gBaseView, "list")
+                            Tooltip: ="List view"
+                            Width: =20
+                            ZIndex: =1
+
+                RegRefresh1 As modernButton:
+                    AccessibleLabel: ="Refresh list"
+                    Appearance: =ButtonAppearance.Subtle
+                    BorderStyle: =""
+                    Font: =""
+                    Height: =40
+                    Icon: ="ArrowClockwise"
+                    LayoutMaxHeight: =0
+                    LayoutMaxWidth: =0
+                    LayoutMinHeight: =16
+                    LayoutMinWidth: =0
+                    OnSelect: =Refresh([@'Desk Reservations'])
+                    RadiusBottomLeft: =12
+                    RadiusBottomRight: =12
+                    RadiusTopLeft: =12
+                    RadiusTopRight: =12
+                    Size: =24
+                    Text: =""
+                    Tooltip: ="Refresh"
+                    Visible: =App.Width >= 640
+                    Width: =40
+                    ZIndex: =2
+
+                RegNew1 As modernButton:
+                    AccessibleLabel: ="New item"
+                    BorderStyle: =""
+                    Font: =""
+                    Height: =40
+                    Icon: ="Add"
+                    LayoutMaxHeight: =0
+                    LayoutMaxWidth: =0
+                    LayoutMinHeight: =16
+                    LayoutMinWidth: =0
+                    OnSelect: =Set(gBaseRec, Blank()); Navigate(scrnHtmlRegistration, ScreenTransition.None)
+                    RadiusBottomLeft: =12
+                    RadiusBottomRight: =12
+                    RadiusTopLeft: =12
+                    RadiusTopRight: =12
+                    Size: =24
+                    Text: =If(App.Width < 640, "", "New")
+                    Tooltip: ="Add new item"
+                    Width: =If(App.Width < 640, 40, 96)
+                    ZIndex: =3
+
+            RegSelBar1 As groupContainer.horizontalAutoLayoutContainer:
+                BorderColor: =RGBA(237, 235, 233, 1)
+                Fill: =RGBA(0,0,0,0)
+                Height: =40
+                LayoutAlignItems: =LayoutAlignItems.Center
+                LayoutGap: =8
+                LayoutGridColumnMinWidth: =0
+                LayoutGridColumns: =6
+                LayoutGridRowMinHeight: =0
+                LayoutGridRows: =6
+                LayoutJustifyContent: =LayoutJustifyContent.SpaceBetween
+                LayoutMaxHeight: =0
+                LayoutMaxWidth: =0
+                LayoutMinHeight: =0
+                LayoutMinWidth: =0
+                LayoutMode: =LayoutMode.Auto
+                maximumHeight: =11360
+                maximumWidth: =640
+                PaddingLeft: =8
+                PaddingRight: =8
+                RadiusBottomLeft: =6
+                RadiusBottomRight: =6
+                RadiusTopLeft: =6
+                RadiusTopRight: =6
+                Visible: =(gBaseView = "grid") && (CountRows(RegGrid1.SelectedItems) > 0)
+                ZIndex: =3
+
+                RegSelLeft1 As groupContainer.horizontalAutoLayoutContainer:
+                    FillPortions: =0
+                    Height: =40
+                    LayoutAlignItems: =LayoutAlignItems.Center
+                    LayoutGap: =8
+                    LayoutGridColumnMinWidth: =0
+                    LayoutGridColumns: =6
+                    LayoutGridRowMinHeight: =0
+                    LayoutGridRows: =6
+                    LayoutMaxHeight: =0
+                    LayoutMaxWidth: =0
+                    LayoutMinHeight: =0
+                    LayoutMinWidth: =0
+                    LayoutMode: =LayoutMode.Auto
+                    maximumHeight: =11360
+                    maximumWidth: =640
+                    RadiusBottomLeft: =4
+                    RadiusBottomRight: =4
+                    RadiusTopLeft: =4
+                    RadiusTopRight: =4
+                    ZIndex: =1
+
+                    RegSelEdit1 As modernButton:
+                        AccessibleLabel: ="Edit"
+                        Appearance: =ButtonAppearance.Secondary
+                        BorderStyle: =""
+                        Font: =""
+                        Height: =64
+                        Icon: ="Edit"
+                        LayoutMaxHeight: =0
+                        LayoutMaxWidth: =0
+                        LayoutMinHeight: =16
+                        LayoutMinWidth: =0
+                        OnSelect: =Set(gBaseRec, First(RegGrid1.SelectedItems)); Navigate(EditItemScreen1, ScreenTransition.None)
+                        RadiusBottomLeft: =12
+                        RadiusBottomRight: =12
+                        RadiusTopLeft: =12
+                        RadiusTopRight: =12
+                        Size: =24
+                        Text: ="Edit"
+                        Visible: =CountRows(RegGrid1.SelectedItems) = 1
+                        Width: =280
+                        ZIndex: =1
+
+                    RegSelDelete1 As modernButton:
+                        AccessibleLabel: ="Delete"
+                        Appearance: =ButtonAppearance.Secondary
+                        BorderStyle: =""
+                        Font: =""
+                        Height: =64
+                        Icon: ="Delete"
+                        LayoutMaxHeight: =0
+                        LayoutMaxWidth: =0
+                        LayoutMinHeight: =16
+                        LayoutMinWidth: =0
+                        OnSelect: |-
+                            =With({SelectedRecords: RegGrid1.SelectedItems}, If(Confirm("Are you sure you want to delete the selected items?", {Title: "Delete selected items?", ConfirmButton: "Delete", CancelButton: "Cancel"}), IfError(Remove([@'Desk Reservations'], SelectedRecords); Reset(RegGrid1); Notify("Deleted", NotificationType.Success), Notify("Could not delete", NotificationType.Error))))
+                        RadiusBottomLeft: =12
+                        RadiusBottomRight: =12
+                        RadiusTopLeft: =12
+                        RadiusTopRight: =12
+                        Size: =24
+                        Text: ="Delete"
+                        Width: =280
+                        ZIndex: =2
+
+                RegSelRight1 As groupContainer.horizontalAutoLayoutContainer:
+                    FillPortions: =0
+                    Height: =40
+                    LayoutAlignItems: =LayoutAlignItems.Center
+                    LayoutGap: =8
+                    LayoutGridColumnMinWidth: =0
+                    LayoutGridColumns: =6
+                    LayoutGridRowMinHeight: =0
+                    LayoutGridRows: =6
+                    LayoutJustifyContent: =LayoutJustifyContent.End
+                    LayoutMaxHeight: =0
+                    LayoutMaxWidth: =0
+                    LayoutMinHeight: =0
+                    LayoutMinWidth: =0
+                    LayoutMode: =LayoutMode.Auto
+                    maximumHeight: =11360
+                    maximumWidth: =640
+                    RadiusBottomLeft: =4
+                    RadiusBottomRight: =4
+                    RadiusTopLeft: =4
+                    RadiusTopRight: =4
+                    ZIndex: =2
+
+                    RegSelCount1 As modernText:
+                        AccessibleLabel: =Substitute("{0} selected", "{0}", Text(CountRows(RegGrid1.SelectedItems)))
+                        AutoHeight: =true
+                        BorderStyle: =""
+                        Color: =RGBA(96, 94, 92, 1)
+                        Font: =""
+                        FontWeight: =FontWeight.Semibold
+                        Height: =50
+                        LayoutMaxHeight: =0
+                        LayoutMaxWidth: =0
+                        LayoutMinHeight: =16
+                        LayoutMinWidth: =16
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        PaddingRight: =4
+                        PaddingTop: =0
+                        Size: =14
+                        Text: =Substitute("{0} selected", "{0}", Text(CountRows(RegGrid1.SelectedItems)))
+                        Width: =200
+                        ZIndex: =1
+
+                    RegSelClear1 As modernButton:
+                        AccessibleLabel: ="Clear selection"
+                        Appearance: =ButtonAppearance.Subtle
+                        BorderStyle: =""
+                        Font: =""
+                        Height: =64
+                        Icon: ="Dismiss"
+                        LayoutMaxHeight: =0
+                        LayoutMaxWidth: =0
+                        LayoutMinHeight: =16
+                        LayoutMinWidth: =0
+                        OnSelect: =Reset(RegGrid1)
+                        RadiusBottomLeft: =12
+                        RadiusBottomRight: =12
+                        RadiusTopLeft: =12
+                        RadiusTopRight: =12
+                        Size: =24
+                        Text: =""
+                        Width: =40
+                        ZIndex: =2
+
+        RegBody1 As groupContainer.horizontalAutoLayoutContainer:
+            Height: =225
+            LayoutAlignItems: =LayoutAlignItems.Stretch
+            LayoutDirection: =LayoutDirection.Vertical
+            LayoutGridColumnMinWidth: =0
+            LayoutGridColumns: =6
+            LayoutGridRowMinHeight: =0
+            LayoutGridRows: =6
+            LayoutMaxHeight: =0
+            LayoutMaxWidth: =0
+            LayoutMinHeight: =0
+            LayoutMinWidth: =0
+            LayoutMode: =LayoutMode.Auto
+            maximumHeight: =11360
+            maximumWidth: =640
+            PaddingBottom: =16
+            PaddingLeft: =If(App.Width < 640, 16, 40)
+            PaddingRight: =If(App.Width < 640, 16, 40)
+            PaddingTop: =4
+            RadiusBottomLeft: =4
+            RadiusBottomRight: =4
+            RadiusTopLeft: =4
+            RadiusTopRight: =4
+            Width: =Parent.Width
+            ZIndex: =4
+
+            RegGridView1 As groupContainer.horizontalAutoLayoutContainer:
+                BorderColor: =RGBA(237, 235, 233, 1)
+                BorderThickness: =1
+                DropShadow: =DropShadow.Light
+                Fill: =RGBA(255, 255, 255, 1)
+                Height: =Parent.Height
+                LayoutAlignItems: =LayoutAlignItems.Stretch
+                LayoutDirection: =LayoutDirection.Vertical
+                LayoutGridColumnMinWidth: =0
+                LayoutGridColumns: =6
+                LayoutGridRowMinHeight: =0
+                LayoutGridRows: =6
+                LayoutMaxHeight: =0
+                LayoutMaxWidth: =0
+                LayoutMinHeight: =0
+                LayoutMinWidth: =0
+                LayoutMode: =LayoutMode.Auto
+                maximumHeight: =11360
+                maximumWidth: =640
+                PaddingBottom: =8
+                PaddingLeft: =8
+                PaddingRight: =8
+                PaddingTop: =8
+                RadiusBottomLeft: =16
+                RadiusBottomRight: =16
+                RadiusTopLeft: =16
+                RadiusTopRight: =16
+                Visible: =gBaseView = "grid"
+                Width: =Parent.Width
+                ZIndex: =1
+
+                RegGrid1 As modernDataGrid.moderndatagrid:
+                    AlignInContainer: =AlignInContainer.Stretch
+                    FillPortions: =1
+                    Height: =500
+                    Items: =Filter([@'Desk Reservations'], (Reg_Tabs1.Selected.Value = "All") || (Title = Reg_Tabs1.Selected.Value))
+                    LayoutMaxHeight: =0
+                    LayoutMaxWidth: =0
+                    LayoutMinHeight: =16
+                    LayoutMinWidth: =16
+                    Width: =640
+                    ZIndex: =1
+
+                    RecurrenceEndDate_Column1 As modernDataGridColumn.textualColumn:
+                        FieldDisplayName: ="RecurrenceEndDate"
+                        FieldName: ="RecurrenceEndDate"
+                        FieldVariantName: ="textualColumn"
+                        Height: =Parent.Height
+                        Icon: =""
+                        LayoutHeight: =Parent.Height
+                        Text: =ThisItem.RecurrenceEndDate
+                        Width: =150
+                        X: =0
+                        Y: =0
+                        ZIndex: =1
+
+                    IsRecurring_Column1 As modernDataGridColumn.booleanColumn:
+                        DisplayType: =BooleanDisplay.Text
+                        FieldDisplayName: ="IsRecurring"
+                        FieldName: ="IsRecurring"
+                        FieldVariantName: ="booleanColumn"
+                        Height: =Parent.Height
+                        Icon: =""
+                        LayoutHeight: =Parent.Height
+                        Text: =ThisItem.IsRecurring
+                        Value: =ThisItem.IsRecurring
+                        Width: =150
+                        X: =0
+                        Y: =0
+                        ZIndex: =2
+
+                    Manager_Column1 As modernDataGridColumn.textualColumn:
+                        FieldDisplayName: ="Manager"
+                        FieldName: ="Manager"
+                        FieldVariantName: ="textualColumn"
+                        Height: =Parent.Height
+                        Icon: =""
+                        LayoutHeight: =Parent.Height
+                        Text: =ThisItem.Manager.DisplayName
+                        Width: =150
+                        X: =0
+                        Y: =0
+                        ZIndex: =3
+
+                    RoomReservation_Column1 As modernDataGridColumn.booleanColumn:
+                        DisplayType: =BooleanDisplay.Text
+                        FieldDisplayName: ="RoomReservation"
+                        FieldName: ="RoomReservation"
+                        FieldVariantName: ="booleanColumn"
+                        Height: =Parent.Height
+                        Icon: =""
+                        LayoutHeight: =Parent.Height
+                        Text: =ThisItem.RoomReservation
+                        Value: =ThisItem.RoomReservation
+                        Width: =150
+                        X: =0
+                        Y: =0
+                        ZIndex: =4
+
+                    Description_Column1 As modernDataGridColumn.textualColumn:
+                        FieldDisplayName: ="Description"
+                        FieldName: ="Description"
+                        FieldVariantName: ="textualColumn"
+                        Height: =Parent.Height
+                        Icon: =""
+                        LayoutHeight: =Parent.Height
+                        Text: =ThisItem.Description
+                        Width: =150
+                        X: =0
+                        Y: =0
+                        ZIndex: =5
+
+                    DeskText_Column1 As modernDataGridColumn.textualColumn:
+                        FieldDisplayName: ="DeskText"
+                        FieldName: ="EHRMTrainingDate"
+                        FieldVariantName: ="textualColumn"
+                        Height: =Parent.Height
+                        Icon: =""
+                        LayoutHeight: =Parent.Height
+                        Text: =ThisItem.DeskText
+                        Width: =150
+                        X: =0
+                        Y: =0
+                        ZIndex: =6
+
+                    "'Check Out To_Column1' As modernDataGridColumn.dateTimeColumn":
+                        FieldDisplayName: ="Check Out To"
+                        FieldName: ="CheckOutTo"
+                        FieldVariantName: ="dateTimeColumn"
+                        Height: =Parent.Height
+                        Icon: =""
+                        LayoutHeight: =Parent.Height
+                        Text: =Text(ThisItem.'Check Out To',DateTimeFormat.LongDateTime)
+                        Width: =150
+                        X: =0
+                        Y: =0
+                        ZIndex: =7
+
+                    "'Check Out From_Column1' As modernDataGridColumn.dateTimeColumn":
+                        FieldDisplayName: ="Check Out From"
+                        FieldName: ="CheckOutFrom"
+                        FieldVariantName: ="dateTimeColumn"
+                        Height: =Parent.Height
+                        Icon: =""
+                        LayoutHeight: =Parent.Height
+                        Text: =Text(ThisItem.'Check Out From',DateTimeFormat.LongDateTime)
+                        Width: =150
+                        X: =0
+                        Y: =0
+                        ZIndex: =8
+
+                    "'Reserved By_Column1' As modernDataGridColumn.textualColumn":
+                        FieldDisplayName: ="Reserved By"
+                        FieldName: ="ReservedBy"
+                        FieldVariantName: ="textualColumn"
+                        Height: =Parent.Height
+                        Icon: =""
+                        LayoutHeight: =Parent.Height
+                        Text: =ThisItem.'Reserved By'.DisplayName
+                        Width: =150
+                        X: =0
+                        Y: =0
+                        ZIndex: =9
+
+                    Title_Column1 As modernDataGridColumn.textualColumn:
+                        FieldDisplayName: ="Title"
+                        FieldName: ="Title"
+                        FieldVariantName: ="textualColumn"
+                        Height: =Parent.Height
+                        Icon: =""
+                        LayoutHeight: =Parent.Height
+                        Text: =ThisItem.Title
+                        Width: =150
+                        X: =0
+                        Y: =0
+                        ZIndex: =10
+
+            RegListView1 As groupContainer.horizontalAutoLayoutContainer:
+                BorderColor: =RGBA(237, 235, 233, 1)
+                BorderThickness: =1
+                DropShadow: =DropShadow.Regular
+                Fill: =RGBA(255, 255, 255, 1)
+                Height: =Parent.Height
+                LayoutAlignItems: =LayoutAlignItems.Stretch
+                LayoutDirection: =LayoutDirection.Vertical
+                LayoutGridColumnMinWidth: =0
+                LayoutGridColumns: =6
+                LayoutGridRowMinHeight: =0
+                LayoutGridRows: =6
+                LayoutMaxHeight: =0
+                LayoutMaxWidth: =0
+                LayoutMinHeight: =0
+                LayoutMinWidth: =0
+                LayoutMode: =LayoutMode.Auto
+                maximumHeight: =11360
+                maximumWidth: =640
+                PaddingBottom: =8
+                PaddingLeft: =8
+                PaddingRight: =8
+                PaddingTop: =8
+                RadiusBottomLeft: =16
+                RadiusBottomRight: =16
+                RadiusTopLeft: =16
+                RadiusTopRight: =16
+                Visible: =gBaseView = "list"
+                Width: =Parent.Width
+                ZIndex: =2
+
+                RegListGal1 As gallery.galleryVertical:
+                    '#CopilotOverlayLabel': ="Filtered"
+                    AccessibleLabel: ="Records list"
+                    BorderColor: =RGBA(245, 245, 245, 1)
+                    DelayItemLoading: =true
+                    Items: =Filter([@'Desk Reservations'], (Reg_Tabs1.Selected.Value = "All") || (Title = Reg_Tabs1.Selected.Value))
+                    Layout: =Layout.Vertical
+                    LayoutMaxHeight: =0
+                    LayoutMaxWidth: =0
+                    LayoutMinHeight: =0
+                    LayoutMinWidth: =16
+                    LoadingSpinner: =LoadingSpinner.Data
+                    TemplatePadding: =0
+                    TemplateSize: =64
+                    Width: =Parent.Width
+                    ZIndex: =1
+
+                    RegLCell1 As groupContainer.horizontalAutoLayoutContainer:
+                        BorderColor: =RGBA(237, 235, 233, 1)
+                        BorderThickness: =1
+                        Height: =Parent.TemplateHeight
+                        LayoutAlignItems: =LayoutAlignItems.Center
+                        LayoutGap: =12
+                        LayoutGridColumnMinWidth: =0
+                        LayoutGridColumns: =6
+                        LayoutGridRowMinHeight: =0
+                        LayoutGridRows: =6
+                        LayoutMode: =LayoutMode.Auto
+                        maximumHeight: =11360
+                        maximumWidth: =640
+                        PaddingBottom: =8
+                        PaddingLeft: =16
+                        PaddingRight: =16
+                        PaddingTop: =8
+                        RadiusBottomLeft: =4
+                        RadiusBottomRight: =4
+                        RadiusTopLeft: =4
+                        RadiusTopRight: =4
+                        Width: =Parent.TemplateWidth
+                        ZIndex: =1
+
+                        RegLAvatar1 As modernAvatar:
+                            AccessibleLabel: =Text(ThisItem.Title)
+                            Badge: =Blank()
+                            BorderStyle: =""
+                            Font: =""
+                            Height: =40
+                            Image: =Blank()
+                            LayoutMaxHeight: =0
+                            LayoutMaxWidth: =0
+                            LayoutMinHeight: =0
+                            LayoutMinWidth: =0
+                            Name: =Text(ThisItem.Title)
+                            Shape: =AvatarShape.Square
+                            Width: =40
+                            ZIndex: =1
+
+                        RegLMid1 As groupContainer.horizontalAutoLayoutContainer:
+                            Height: =225
+                            LayoutAlignItems: =LayoutAlignItems.Stretch
+                            LayoutDirection: =LayoutDirection.Vertical
+                            LayoutGap: =1
+                            LayoutGridColumnMinWidth: =0
+                            LayoutGridColumns: =6
+                            LayoutGridRowMinHeight: =0
+                            LayoutGridRows: =6
+                            LayoutMaxHeight: =0
+                            LayoutMaxWidth: =0
+                            LayoutMinHeight: =0
+                            LayoutMinWidth: =0
+                            LayoutMode: =LayoutMode.Auto
+                            maximumHeight: =11360
+                            maximumWidth: =640
+                            RadiusBottomLeft: =4
+                            RadiusBottomRight: =4
+                            RadiusTopLeft: =4
+                            RadiusTopRight: =4
+                            ZIndex: =2
+
+                            RegLTitle1 As modernText:
+                                AccessibleLabel: =Text(ThisItem.Title)
+                                AutoHeight: =true
+                                BorderStyle: =""
+                                Color: =RGBA(32, 31, 30, 1)
+                                Font: =""
+                                FontWeight: =FontWeight.Semibold
+                                Height: =50
+                                LayoutMaxHeight: =0
+                                LayoutMaxWidth: =0
+                                LayoutMinHeight: =16
+                                LayoutMinWidth: =16
+                                PaddingBottom: =0
+                                PaddingLeft: =0
+                                PaddingRight: =0
+                                PaddingTop: =0
+                                Size: =26
+                                Text: =Text(ThisItem.Title)
+                                Width: =200
+                                ZIndex: =1
+
+                            RegLMeta1 As modernText:
+                                AccessibleLabel: =Text(ThisItem.studentEmail_text)
+                                AutoHeight: =true
+                                BorderStyle: =""
+                                Color: =RGBA(96, 94, 92, 1)
+                                Font: =""
+                                Height: =50
+                                LayoutMaxHeight: =0
+                                LayoutMaxWidth: =0
+                                LayoutMinHeight: =16
+                                LayoutMinWidth: =16
+                                PaddingBottom: =0
+                                PaddingLeft: =0
+                                PaddingRight: =0
+                                PaddingTop: =0
+                                Size: =13
+                                Text: =Text(ThisItem.studentEmail_text)
+                                Width: =200
+                                ZIndex: =2
+
+                        RegLChev1 As modernIcon:
+                            AccessibleLabel: =Substitute("Open {0}", "{0}", Text(ThisItem.Title))
+                            BorderStyle: =""
+                            Height: =20
+                            Icon: ="ChevronRight"
+                            IconColor: =RGBA(96, 94, 92, 1)
+                            LayoutMaxHeight: =0
+                            LayoutMaxWidth: =0
+                            LayoutMinHeight: =16
+                            LayoutMinWidth: =0
+                            Width: =20
+                            ZIndex: =3
+
+                    RegLNav1 As button:
+                        BorderColor: =RGBA(0, 0, 0, 0)
+                        BorderStyle: =BorderStyle.None
+                        DisabledBorderColor: =RGBA(0, 0, 0, 0)
+                        DisabledColor: =RGBA(161, 159, 157, 1)
+                        DisabledFill: =RGBA(242, 242, 241, 0)
+                        Fill: =RGBA(0, 0, 0, 0)
+                        FocusedBorderThickness: =2
+                        Font: =Font.'Segoe UI'
+                        FontWeight: =FontWeight.Semibold
+                        Height: =Parent.TemplateHeight
+                        HoverBorderColor: =RGBA(0, 0, 0, 0)
+                        HoverColor: =RGBA(255, 255, 255, 1)
+                        HoverFill: =RGBA(0, 0, 0, 0.04)
+                        OnSelect: =Set(gBaseRec, ThisItem); Navigate(EditItemScreen1, ScreenTransition.None)
+                        PressedBorderColor: =RGBA(0, 69, 120, 1)
+                        PressedColor: =RGBA(255, 255, 255, 1)
+                        PressedFill: =RGBA(0, 0, 0, 0.08)
+                        RadiusBottomLeft: =0
+                        RadiusBottomRight: =0
+                        RadiusTopLeft: =0
+                        RadiusTopRight: =0
+                        Size: =24
+                        Text: =""
+                        Width: =Parent.TemplateWidth
+                        ZIndex: =2
+

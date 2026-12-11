@@ -11,7 +11,7 @@
   },
   "Properties": {
     "AppCreationSource": "AppFromScratch",
-    "AppDescription": "v1.3.5 (source code @ https://va.ghe.com/software/578-EHRM-TrainingSchedulerApp)",
+    "AppDescription": "v1.8.7 (source code @ https://va.ghe.com/software/578-EHRM-TrainingSchedulerApp)",
     "AppPreviewFlagsMap": {
       "adaptivepaging": false,
       "aibuilderserviceenrollment": true,
@@ -41,6 +41,7 @@
       "enablecomponentscopeoldbehavior": false,
       "enablecopilotanswercontrol": false,
       "enablecopilotcontrol": false,
+      "enablecopilotknowledgesource": false,
       "enablecreateaformula": true,
       "enabledataverseoffline": false,
       "enableeditinmcs": false,
@@ -66,7 +67,6 @@
       "isemptyrequirestableargument": true,
       "keeprecentscreensloaded": false,
       "loadcomponentdefinitionsondemand": true,
-      "longlivingcache": false,
       "mobilenativerendering": false,
       "nativecdsexperimental": true,
       "offlineprofilegenerationemitscolumns": false,
@@ -100,7 +100,7 @@
       "zeroalltabindexes": false
     },
     "Author": "",
-    "BindingErrorCount": 3,
+    "BindingErrorCount": 153,
     "ConnectionString": "",
     "ContainsThirdPartyPcfControls": false,
     "DefaultConnectedDataSourceMaxGetRowsCount": 2000,
@@ -114,7 +114,7 @@
     "DocumentType": "App",
     "EnableInstrumentation": false,
     "FileID": "0f3a39dc-445b-4767-b602-736c272321f7",
-    "Id": "34703e44-cd49-4212-a345-b4a74cf9a618",
+    "Id": "1d10e1ce-ad93-4d83-8fe9-90328eaf4cb9",
     "LocalDatabaseReferences": "",
     "ManualOfflineProfileId": "",
     "Name": "578 EHRM Training App",
@@ -140,6 +140,7 @@
     "chkWeekDays",
     "DeskSelect",
     "Confirm",
+    "Confirm_1",
     "Success",
     "ManageDesks",
     "ManageUsers",
@@ -153,6 +154,13 @@
     "scrn_DailyCal",
     "DebuggingScreen",
     "PDFScreen",
-    "Screen1"
+    "Screen1",
+    "ManageSchedule",
+    "ManageSchedule_1",
+    "Screen2",
+    "scrn_UserRegistration",
+    "MainScreen1",
+    "scrnHtmlRegistration",
+    "scrnHtmlSuccess"
   ]
 }

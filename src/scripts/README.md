@@ -45,6 +45,7 @@ src/scripts/
 │   │   └── pre-push.ps1                       warns on VERSION / CHANGELOG / dist inconsistencies
 │   ├── powerPlatform/
 │   │   ├── CLI-FilterCanvasApps.ps1           every column of every canvas app you can see, filterable
+│   │   ├── CLI-UnpackCanvasLayouts.ps1        .msapp -> every pac layout, with the PA3999 modernDataGrid workaround
 │   │   └── powerapps-web.ps1                  status / pack / open helpers for the web-based Canvas workflow
 │   ├── repoMaintenance/
 │   │   └── backupProject.ps1                  integrity-tested zip of the whole workspace -> archive/backup/
@@ -103,13 +104,14 @@ src/scripts/
 | [`pwsh/gitHooks/pre-commit.ps1`](pwsh/gitHooks/pre-commit.ps1) | Git hook source | Blocks commits that stage `dist/` build artifacts or true secrets; warns about environment values. |
 | [`pwsh/gitHooks/pre-push.ps1`](pwsh/gitHooks/pre-push.ps1) | Git hook source | Warns when `VERSION`, the newest `CHANGELOG.md` release entry, or tracked `dist/` files look inconsistent. |
 | [`pwsh/powerPlatform/CLI-FilterCanvasApps.ps1`](pwsh/powerPlatform/CLI-FilterCanvasApps.ps1) | Power Platform query | Lists canvas apps with ~140 columns from the Power Platform API (owner, App ID, commit message, permissions, connectors, …), filtered on any column. |
+| [`pwsh/powerPlatform/CLI-UnpackCanvasLayouts.ps1`](pwsh/powerPlatform/CLI-UnpackCanvasLayouts.ps1) | Power Platform helper | Unpacks the newest `.msapp` into `src/powerApps/.unpacked/layout{SourceCode,Default,Experimental}`; when the classic layouts fail with `PA3999 modernDataGrid` it unpacks a patched temporary copy instead (reference only — never pack it). |
 | [`pwsh/powerPlatform/powerapps-web.ps1`](pwsh/powerPlatform/powerapps-web.ps1) | Power Platform helper | Status, `pac canvas pack`, and open-portal / open-source shortcuts for the web-based Canvas workflow. |
 | [`pwsh/repoMaintenance/backupProject.ps1`](pwsh/repoMaintenance/backupProject.ps1) | Backup | Zips the whole workspace (except earlier backups) into `archive/backup/` and integrity-tests the zip. |
 | [`python/learningLabExplorer/buildLearningLabExplorer.py`](python/learningLabExplorer/buildLearningLabExplorer.py) | Page generator | Builds the GitHub Pages class registration page (`docs/index.html`) from the schedule CSV exports. Standard library only. |
 
 ### Learning Lab class registration page generator
 
-[`python/learningLabExplorer/buildLearningLabExplorer.py`](python/learningLabExplorer/buildLearningLabExplorer.py) (v1.3.9) writes
+[`python/learningLabExplorer/buildLearningLabExplorer.py`](python/learningLabExplorer/buildLearningLabExplorer.py) (v1.8.7) writes
 [`docs/index.html`](../../docs/index.html), the self-contained page where employees pick their role, browse classes,
 collect up to 6 sessions, and open the Training canvas app with those sessions in the URL. The page template is embedded
 in the script, so **edit the script and rerun it — never edit `docs/index.html` by hand**.
@@ -280,7 +282,24 @@ Power Apps Studio desktop client). All paths are resolved from the repository ro
 | `help` (default) | Lists the actions. |
 
 The action is positional, so `powerapps-web.ps1 status` and `powerapps-web.ps1 -Action status` are equivalent.
+
+> **v1.8.7 note:** plain `pac` cannot produce `layoutDefault/` for the v1.8.7 export (PA3999, below), so the tracked copy was made by `CLI-UnpackCanvasLayouts.ps1`. `status` and `open-source` work with it, but do not run `package` on it — it is a patched, review-only copy. Import the exported `.msapp` directly.
+
 See [`../powerApps/README.md`](../powerApps/README.md) for the Canvas app itself.
+
+**`pwsh/powerPlatform/CLI-UnpackCanvasLayouts.ps1`** — from v1.8.7 the exported app contains the modern data grid
+(`modernDataGrid` 1.8.0), whose template declares seven properties twice (one copy for each state of the
+`Controls.ModernDataGridPagination` feature gate). `pac canvas unpack --layout SourceCode` handles this, but the
+classic parser used by `--layout Experimental` **and by omitting `--layout`** fails with
+*PA3999: Unable to parse template file modernDataGrid*. The script unpacks the newest `src/powerApps/.msapp/*.msapp`
+into each requested layout; for a classic layout that fails with PA3999 it removes the duplicate
+`disabledForFeatureGate` entries from a **temporary copy** of `References\Templates.json` and unpacks that copy.
+The original `.msapp` is never changed, and the patched output is for review and diffing only.
+
+```powershell
+.\src\scripts\pwsh\powerPlatform\CLI-UnpackCanvasLayouts.ps1 -Overwrite                     # all three layouts
+.\src\scripts\pwsh\powerPlatform\CLI-UnpackCanvasLayouts.ps1 -Layout Default -OutputRoot "$env:TEMP\canvasReview"
+```
 
 **`pwsh/powerPlatform/CLI-FilterCanvasApps.ps1`** — `pac canvas list` only prints three columns, but the API
 behind it returns ~140 fields per app. This script reads the environment from your active `pac auth` profile,
@@ -405,7 +424,7 @@ out of that plan will be documented here when they ship.
 
 | Version | Change |
 |---|---|
-| v1.3.9 | Added `python/learningLabExplorer/buildLearningLabExplorer.py`, the generator for the GitHub Pages class registration page (`docs/index.html`, explorer v7), with its images in `assets/images/learningLabExplorer/`. |
+| v1.8.7 (2026-12-11) | Added `pwsh/powerPlatform/CLI-UnpackCanvasLayouts.ps1` (multi-layout canvas unpack with the PA3999 `modernDataGrid` workaround). Added `python/learningLabExplorer/buildLearningLabExplorer.py`, the generator for the GitHub Pages class registration page (`docs/index.html`, explorer v7), with its images in `assets/images/learningLabExplorer/`. |
 | v1.3.8 (2026-11-13) | Reorganized into `html/`, `pwsh/{devEnvironment,gitHooks,powerPlatform,repoMaintenance,local}/`, `python/local/`, `node/local/` (dashboard renamed `superUserRegistrationDashboard.html`; hooks moved under `pwsh/`). Pre-change snapshot and retired duplicates archived under `archive/src/scripts/v1.3.x/v1.3.7/`. `Ensure-DevProfile.ps1` became a non-blocking tool check; `Restore-CustomToolShims.ps1` now maintains a delimited block of alias shims instead of overwriting the profile (wrapper-function shims split comma-separated arguments); `backupProject.ps1` no longer re-zips earlier backups and creates `archive/backup/` before moving; `powerapps-web.ps1` is repository-root anchored and reports both unpacked layouts; `pre-commit.ps1` no longer blocks its own source; `CLI-FilterCanvasApps.ps1` imported. Local tools fixed (wrong repository root in `createArchivalApp.ps1`, wrong *Desk Reservations* site in the SharePoint export) and the canvas-diff scripts migrated from `tmp/` and parameterized. A local-only enhancement action plan was prepared (git-ignored). |
 | v1.3.7 | Added the Super User Registration dashboard (`exec-dashboard-v4.html`) and this README. |
 | v1.1.20 | Re-enabled the `pre-commit` and `pre-push` hook scripts (previously disabled stubs). |

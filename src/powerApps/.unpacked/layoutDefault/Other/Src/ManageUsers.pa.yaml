@@ -2010,7 +2010,7 @@ Screens:
                               Width: =Parent.Width
                             Children:
                               - Email_Text_DataCard3:
-                                  Control: TypedDataCard@1.0.7
+                                  Control: TypedDataCard@1.0.8
                                   Variant: ModernTextualEdit
                                   Properties:
                                     DataField: ="Email_Text"
@@ -2043,7 +2043,7 @@ Screens:
                                           X: =24
                                           Y: =10
                                     - DataCardValue35:
-                                        Control: ModernTextInput@1.1.1
+                                        Control: ModernTextInput@1.1.3
                                         MetadataKey: FieldValue
                                         Properties:
                                           AccessibleLabel: =Parent.DisplayName
@@ -2104,7 +2104,7 @@ Screens:
                                           X: =DataCardKey42.X + 25
                                           Y: =DataCardValue35.Y + DataCardValue35.Height
                               - AccessLevel_Choice_DataCard4:
-                                  Control: TypedDataCard@1.0.7
+                                  Control: TypedDataCard@1.0.8
                                   Variant: ModernComboBoxEdit
                                   Properties:
                                     DataField: ="AccessLevel_Choice"
@@ -2139,7 +2139,7 @@ Screens:
                                           X: =24
                                           Y: =10
                                     - DataCardValue36:
-                                        Control: ModernCombobox@1.1.1
+                                        Control: ModernCombobox@1.1.2
                                         MetadataKey: FieldValue
                                         Properties:
                                           AccessibleLabel: =Parent.DisplayName

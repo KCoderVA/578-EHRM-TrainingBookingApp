@@ -4,14 +4,14 @@ This folder contains the five Power Automate cloud flows that support the 578 EH
 The canvas app does **not** call these flows directly; they run independently on SharePoint/Outlook/schedule
 triggers and are linked to the app and reporting stack by **data and email** (see the trigger table below).
 
-> **Current project release:** `v1.3.7` — adds the **Student 1-Week Reminder** flow (component `v1.4.0`, in
+> **Current project release:** `v1.8.7` — no flow changes (flows last changed in v1.3.7). v1.3.7 added the **Student 1-Week Reminder** flow (component `v1.4.0`, in
 > [`SendReminders/`](SendReminders/)). The four existing flows are unchanged since v1.2.7. See
 > [`parseTMSReportsToSharePoint/v1.2.7_flowAnalysis.md`](parseTMSReportsToSharePoint/v1.2.7_flowAnalysis.md)
 > for the TMS flow's source-level analysis.
 
 ## Flows at a glance
 
-| Flow | Trigger | Purpose | Status @ v1.3.7 |
+| Flow | Trigger | Purpose | Status @ v1.8.7 |
 |---|---|---|---|
 | [`AppUserList/`](AppUserList/) | SharePoint — new/changed `DeskAccessControl` item (poll 5 min) | Enriches new users with M365 profile/manager data, drives RBAC provisioning, and notifies admins via **chatbot adaptive cards** + email per access level | Unchanged |
 | [`SendReminders/`](SendReminders/) — *Flow A: class confirmation (v0.2.0)* | SharePoint — new item on `578_EHRM_TrainingApp` (poll 5 min) | Sends the **"You are scheduled for EHRM Learning Lab training!"** reminder — as both an **email** and a **Teams adaptive card** | Unchanged |
