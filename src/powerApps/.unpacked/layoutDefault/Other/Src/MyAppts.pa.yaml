@@ -728,6 +728,251 @@ Screens:
                             reservationComments_multilinetext: "Canceled by student @ " & Now()
                         }
                     );
+
+                    /*
+                    Filter(
+                                    MasterScheduleList,
+                                    (
+                                        ThisRecord.ScenarioName_text = varReservationToCancel.reservationScenario_text
+                                        && ThisRecord.RoleName_text = varReservationToCancel.reservationRole_text
+                                        && ThisRecord.LocationCombined_text = Concatenate(varReservationToCancel.reservationBuilding_text, " - ", varReservationToCancel.reservationRoom_text)
+                                        && DateTimeValue(ThisRecord.TrainingStart_text) = (DateTimeValue(varReservationToCancel.reservationStart_datetime) + Time(1,0,0))
+                                    )
+                    );
+                    Set(
+                        test123,
+                        varReservationToCancel
+                    );
+                    Set(
+                        test1234,
+                        LookUp(
+                            MasterScheduleList,
+                            (
+                                ThisRecord.ScenarioName_text = varReservationToCancel.reservationScenario_text
+                                && ThisRecord.RoleName_text <> varReservationToCancel.reservationRole_text
+                                && ThisRecord.LocationCombined_text = Concatenate(varReservationToCancel.reservationBuilding_text, " - ", varReservationToCancel.reservationRoom_text)
+                                && DateTimeValue(ThisRecord.TrainingStart_text) = (DateTimeValue(varReservationToCancel.reservationStart_datetime) + Time(1,0,0))
+                            ),
+                            ThisRecord.RoleQTY_number
+                        )
+                    );
+                    */
+                    // ── STAGE 8) Patch MasterSchedList available seat counts───────────────
+                        IfError(
+                            With(
+                                {
+                                    newTaken_second:
+                                        (
+                                            LookUp(
+                                                MasterScheduleList,
+                                                (
+                                                    ThisRecord.ScenarioName_text = varReservationToCancel.reservationScenario_text
+                                                    && ThisRecord.RoleName_text <> varReservationToCancel.reservationRole_text
+                                                    && ThisRecord.LocationCombined_text = Concatenate(varReservationToCancel.reservationBuilding_text, " - ", varReservationToCancel.reservationRoom_text)
+                                                    && DateTimeValue(ThisRecord.TrainingStart_text) = (DateTimeValue(varReservationToCancel.reservationStart_datetime) + Time(1,0,0))
+                                                ),
+                                                ThisRecord.RoomCapacityTaken_number
+                                            ) - 1
+                                        ),
+                                    newAvailable_second: 
+                                        (
+                                            LookUp(
+                                                MasterScheduleList,
+                                                (
+                                                    ThisRecord.ScenarioName_text = varReservationToCancel.reservationScenario_text
+                                                    && ThisRecord.RoleName_text <> varReservationToCancel.reservationRole_text
+                                                    && ThisRecord.LocationCombined_text = Concatenate(varReservationToCancel.reservationBuilding_text, " - ", varReservationToCancel.reservationRoom_text)
+                                                    && DateTimeValue(ThisRecord.TrainingStart_text) = (DateTimeValue(varReservationToCancel.reservationStart_datetime) + Time(1,0,0))
+                                                ),
+                                                ThisRecord.RoomCapacityAvailable_number
+                                            ) + 1
+                                        ),
+                                    newSessionActive_second:
+                                        (
+                                            If(
+                                                "FULL"
+                                                in Lower(
+                                                    LookUp(
+                                                        MasterScheduleList,
+                                                        (
+                                                            IsBlank(ThisRecord.sessionActive_text) || (
+                                                                ThisRecord.sessionActive_text <> "false"
+                                                                || ThisRecord.sessionActive_text <> "FULL"
+                                                                || ThisRecord.sessionActive_text <> "full"
+                                                            )
+                                                            && ThisRecord.ScenarioName_text = varReservationToCancel.reservationScenario_text
+                                                            && ThisRecord.RoleName_text = varReservationToCancel.reservationRole_text
+                                                            && ThisRecord.LocationCombined_text =
+                                                                    Concatenate(
+                                                                        varReservationToCancel.reservationBuilding_text,
+                                                                        " - ",
+                                                                        varReservationToCancel.reservationRoom_text
+                                                                    )
+                                                            && DateTimeValue(ThisRecord.TrainingStart_text) = DateTimeValue(varReservationToCancel.reservationStart_datetime) + Time(1,0,0)
+                                                        ),
+                                                        sessionActive_text
+                                                    )
+                                                ),
+                                                Blank()
+                                            )
+                                        ),
+                                    newRoleQTY_second:
+                                        (
+                                            LookUp(
+                                                MasterScheduleList,
+                                                (
+                                                    IsBlank(ThisRecord.sessionActive_text) || (
+                                                        ThisRecord.sessionActive_text <> "false"
+                                                        || ThisRecord.sessionActive_text <> "FULL"
+                                                        || ThisRecord.sessionActive_text <> "full"
+                                                    )
+                                                    && ThisRecord.ScenarioName_text = varReservationToCancel.reservationScenario_text
+                                                    && ThisRecord.RoleName_text = varReservationToCancel.reservationRole_text
+                                                    && ThisRecord.LocationCombined_text =
+                                                            Concatenate(
+                                                                varReservationToCancel.reservationBuilding_text,
+                                                                " - ",
+                                                                varReservationToCancel.reservationRoom_text
+                                                            )
+                                                    && DateTimeValue(ThisRecord.TrainingStart_text) = DateTimeValue(varReservationToCancel.reservationStart_datetime) + Time(1,0,0)
+                                                ),
+                                                RoleQTY_number
+                                            ) + 1
+                                        )
+                                },
+                                UpdateIf(
+                                    MasterScheduleList,
+                                    (
+                                        ThisRecord.ScenarioName_text = varReservationToCancel.reservationScenario_text
+                                        && ThisRecord.RoleName_text = varReservationToCancel.reservationRole_text
+                                        && ThisRecord.LocationCombined_text = Concatenate(varReservationToCancel.reservationBuilding_text, " - ", varReservationToCancel.reservationRoom_text)
+                                        && DateTimeValue(ThisRecord.TrainingStart_text) = (DateTimeValue(varReservationToCancel.reservationStart_datetime) + Time(1,0,0))
+                                    ),
+                                    {
+                                        RoomCapacityTaken_number: //newTaken_second,
+                                            (
+                                                LookUp(
+                                                    MasterScheduleList,
+                                                    (
+                                                        ThisRecord.ScenarioName_text = varReservationToCancel.reservationScenario_text
+                                                        && ThisRecord.RoleName_text <> varReservationToCancel.reservationRole_text
+                                                        && ThisRecord.LocationCombined_text = Concatenate(varReservationToCancel.reservationBuilding_text, " - ", varReservationToCancel.reservationRoom_text)
+                                                        && DateTimeValue(ThisRecord.TrainingStart_text) = (DateTimeValue(varReservationToCancel.reservationStart_datetime) + Time(1,0,0))
+                                                    ),
+                                                    ThisRecord.RoomCapacityTaken_number
+                                                ) - 1
+                                            ),
+                                        RoomCapacityAvailable_number: //newAvailable_second,
+                                            (
+                                                LookUp(
+                                                    MasterScheduleList,
+                                                    (
+                                                        ThisRecord.ScenarioName_text = varReservationToCancel.reservationScenario_text
+                                                        && ThisRecord.RoleName_text <> varReservationToCancel.reservationRole_text
+                                                        && ThisRecord.LocationCombined_text = Concatenate(varReservationToCancel.reservationBuilding_text, " - ", varReservationToCancel.reservationRoom_text)
+                                                        && DateTimeValue(ThisRecord.TrainingStart_text) = (DateTimeValue(varReservationToCancel.reservationStart_datetime) + Time(1,0,0))
+                                                    ),
+                                                    ThisRecord.RoomCapacityAvailable_number
+                                                ) + 1
+                                            ),
+                                        sessionActive_text: //newSessionActive_second,
+                                            (
+                                                If(
+                                                    "FULL"
+                                                    in Lower(
+                                                        LookUp(
+                                                            MasterScheduleList,
+                                                            (
+                                                                IsBlank(ThisRecord.sessionActive_text) || (
+                                                                    ThisRecord.sessionActive_text <> "false"
+                                                                    || ThisRecord.sessionActive_text <> "FULL"
+                                                                    || ThisRecord.sessionActive_text <> "full"
+                                                                )
+                                                                && ThisRecord.ScenarioName_text = varReservationToCancel.reservationScenario_text
+                                                                && ThisRecord.RoleName_text = varReservationToCancel.reservationRole_text
+                                                                && ThisRecord.LocationCombined_text =
+                                                                        Concatenate(
+                                                                            varReservationToCancel.reservationBuilding_text,
+                                                                            " - ",
+                                                                            varReservationToCancel.reservationRoom_text
+                                                                        )
+                                                                && DateTimeValue(ThisRecord.TrainingStart_text) = DateTimeValue(varReservationToCancel.reservationStart_datetime) + Time(1,0,0)
+                                                            ),
+                                                            sessionActive_text
+                                                        )
+                                                    ),
+                                                    Blank()
+                                                )
+                                            ),
+                                        RoleQTY_number: //newRoleQTY_second,
+                                            (
+                                                LookUp(
+                                                    MasterScheduleList,
+                                                    (
+                                                        IsBlank(ThisRecord.sessionActive_text) || (
+                                                            ThisRecord.sessionActive_text <> "false"
+                                                            || ThisRecord.sessionActive_text <> "FULL"
+                                                            || ThisRecord.sessionActive_text <> "full"
+                                                        )
+                                                        && ThisRecord.ScenarioName_text = varReservationToCancel.reservationScenario_text
+                                                        && ThisRecord.RoleName_text = varReservationToCancel.reservationRole_text
+                                                        && ThisRecord.LocationCombined_text =
+                                                                Concatenate(
+                                                                    varReservationToCancel.reservationBuilding_text,
+                                                                    " - ",
+                                                                    varReservationToCancel.reservationRoom_text
+                                                                )
+                                                        && DateTimeValue(ThisRecord.TrainingStart_text) = DateTimeValue(varReservationToCancel.reservationStart_datetime) + Time(1,0,0)
+                                                    ),
+                                                    RoleQTY_number
+                                                ) + 1
+                                            )
+                                    }
+                                )
+                            ),
+                            Notify("Failed to update single row session (individual row matching: role, scenario, & date/time)..... Please notify 'Kyle.Coder@va.gov'.....",NotificationType.Error, 4000)
+                        );
+
+
+                        /*
+                        IfError(
+                            With(
+                                {
+                                    newTaken_first: (var_activeReservationsCurrentQTY_number + 1),
+                                    newAvailable_first: (var_roomMaxCapacityQTY_number - var_activeReservationsCurrentQTY_number - 1),
+                                    newSessionActive_first:
+                                        If(
+                                            (
+                                                (var_activeReservationsCurrentQTY_number + 1) >= var_roomMaxCapacityQTY_number
+                                            ),
+                                            "FULL"
+                                        )
+                                },
+                                UpdateIf(
+                                    MasterScheduleList,
+                                    (
+                                        ThisRecord.ScenarioName_text = var_reservationScenario
+                                        && ThisRecord.RoleName_text <> var_reservationRole
+                                        && ThisRecord.LocationCombined_text = var_reservationFullLocation
+                                        && ThisRecord.TrainingCombinedDateTime_text = var_reservationFullDateTime
+                                    ),
+                                    {
+                                        RoomCapacityTaken_number: (var_activeReservationsCurrentQTY_number + 1),
+                                        RoomCapacityAvailable_number: (var_roomMaxCapacityQTY_number - var_activeReservationsCurrentQTY_number - 1),
+                                        sessionActive_text: 
+                                            If(
+                                                (
+                                                    (var_activeReservationsCurrentQTY_number + 1) >= var_roomMaxCapacityQTY_number
+                                                ),
+                                                "FULL"
+                                            )
+                                    }
+                                )
+                            ),
+                            Notify("Failed to update multiple row sessions (not specific to one individual row matched to: role, scenario, & date/time)..... Please notify 'Kyle.Coder@va.gov'.....", NotificationType.Error, 4000)
+                        );
+                        */
+
                     UpdateContext({varConfirmCancel: false});
                     Refresh('Desk Reservations');
                     //Remove('Desk Reservations',varReservationToCancel);UpdateContext({varConfirmCancel:false})

@@ -1,0 +1,717 @@
+# ************************************************************************************************
+# Warning: YAML source code for Canvas Apps should only be used to review changes made within Power Apps Studio and for minor edits (Preview).
+# Use the maker portal to create and edit your Power Apps.
+# 
+# The schema file for Canvas Apps is available at https://go.microsoft.com/fwlink/?linkid=2304907
+# 
+# For more information, visit https://go.microsoft.com/fwlink/?linkid=2292623
+# ************************************************************************************************
+Screens:
+  MainScreen1:
+    Properties:
+      Fill: =RGBA(255, 255, 255, 1)
+      LoadingSpinnerColor: =RGBA(0, 120, 212, 1)
+      OnVisible: =If(gBaseView <> "list", Set(gBaseView, "grid"))
+    Children:
+      - RegRoot1:
+          Control: GroupContainer@1.5.0
+          Variant: AutoLayout
+          Properties:
+            DropShadow: =DropShadow.None
+            Fill: =RGBA(247, 247, 247, 1)
+            Height: =Parent.Height
+            LayoutAlignItems: =LayoutAlignItems.Stretch
+            LayoutDirection: =LayoutDirection.Vertical
+            RadiusBottomLeft: =0
+            RadiusBottomRight: =0
+            RadiusTopLeft: =0
+            RadiusTopRight: =0
+            Width: =Parent.Width
+          Children:
+            - RegTopNav1:
+                Control: GroupContainer@1.5.0
+                Variant: AutoLayout
+                Properties:
+                  DropShadow: =DropShadow.None
+                  FillPortions: =0
+                  Height: =If(App.Width < 640, 48, 56)
+                  LayoutAlignItems: =LayoutAlignItems.Center
+                  LayoutDirection: =LayoutDirection.Horizontal
+                  LayoutGap: =12
+                  LayoutMinHeight: =0
+                  LayoutMinWidth: =0
+                  PaddingLeft: =16
+                  PaddingRight: =16
+                  Width: =Parent.Width
+                Children:
+                  - RegNav1:
+                      Control: ModernIcon@1.1.1
+                      Properties:
+                        AccessibleLabel: ="Menu"
+                        AlignInContainer: =AlignInContainer.Center
+                        Height: =24
+                        Icon: ="GridDots"
+                        IconColor: =RGBA(32, 31, 30, 1)
+                        LayoutMinHeight: =0
+                        LayoutMinWidth: =0
+                        Width: =24
+                  - RegNavRight1:
+                      Control: GroupContainer@1.5.0
+                      Variant: AutoLayout
+                      Properties:
+                        DropShadow: =DropShadow.None
+                        Height: =Parent.Height
+                        LayoutAlignItems: =LayoutAlignItems.Center
+                        LayoutDirection: =LayoutDirection.Horizontal
+                        LayoutGap: =16
+                        LayoutJustifyContent: =LayoutJustifyContent.End
+                        LayoutMinHeight: =0
+                        LayoutMinWidth: =0
+                      Children:
+                        - RegIShare1:
+                            Control: ModernIcon@1.1.1
+                            Properties:
+                              AccessibleLabel: ="Share"
+                              AlignInContainer: =AlignInContainer.Center
+                              Height: =24
+                              Icon: =Icon.Share
+                              IconColor: =RGBA(32, 31, 30, 1)
+                              LayoutMinHeight: =0
+                              LayoutMinWidth: =0
+                              OnSelect: =IfError(Copy("https://apps.powerapps.com/play/e/68a1387a-2b45-ea6f-9013-b884aa517e07/a/09d219fc-7c02-46a2-a995-3519f586cf40"); Notify("App link copied", NotificationType.Success), Notify("Couldn't copy here", NotificationType.Warning))
+                              Width: =24
+                        - RegIPrint1:
+                            Control: ModernIcon@1.1.1
+                            Properties:
+                              AccessibleLabel: ="Print"
+                              AlignInContainer: =AlignInContainer.Center
+                              Height: =24
+                              Icon: ="Print"
+                              IconColor: =RGBA(32, 31, 30, 1)
+                              LayoutMinHeight: =0
+                              LayoutMinWidth: =0
+                              OnSelect: =Print()
+                              Width: =24
+                        - RegAvatar1:
+                            Control: ModernAvatar@1.1.0
+                            Properties:
+                              AccessibleLabel: ="Account"
+                              AlignInContainer: =AlignInContainer.Center
+                              Height: =32
+                              LayoutMinHeight: =0
+                              LayoutMinWidth: =0
+                              Width: =32
+            - RegTitleBand1:
+                Control: GroupContainer@1.5.0
+                Variant: AutoLayout
+                Properties:
+                  DropShadow: =DropShadow.None
+                  FillPortions: =0
+                  Height: =If(App.Width < 640, 56, 86)
+                  LayoutAlignItems: =LayoutAlignItems.Stretch
+                  LayoutDirection: =LayoutDirection.Vertical
+                  LayoutGap: =If(App.Width < 640, 1, 4)
+                  LayoutJustifyContent: =LayoutJustifyContent.Center
+                  LayoutMinHeight: =0
+                  LayoutMinWidth: =0
+                  PaddingBottom: =If(App.Width < 640, 6, 12)
+                  PaddingLeft: =If(App.Width < 640, 16, 40)
+                  PaddingRight: =If(App.Width < 640, 16, 40)
+                  PaddingTop: =If(App.Width < 640, 6, 12)
+                  Width: =Parent.Width
+                Children:
+                  - RegTitle1:
+                      Control: ModernText@1.0.0
+                      Properties:
+                        AccessibleLabel: =DataSourceInfo([@'Desk Reservations'], DataSourceInfo.DisplayName)
+                        AutoHeight: =true
+                        Color: =RGBA(32, 31, 30, 1)
+                        FontWeight: =FontWeight.Bold
+                        LayoutMinHeight: =16
+                        LayoutMinWidth: =16
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        PaddingRight: =0
+                        PaddingTop: =0
+                        Size: =If(App.Width < 640, 18, 28)
+                        Text: =DataSourceInfo([@'Desk Reservations'], DataSourceInfo.DisplayName)
+                  - RegSubtitle1:
+                      Control: ModernText@1.0.0
+                      Properties:
+                        AccessibleLabel: |-
+                          =Substitute("Total: {0} items", "{0}", Text(CountRows([@'Desk Reservations'])))
+                        AutoHeight: =true
+                        Color: =RGBA(96, 94, 92, 1)
+                        LayoutMinHeight: =16
+                        LayoutMinWidth: =16
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        PaddingRight: =0
+                        PaddingTop: =0
+                        Size: =If(App.Width < 640, 11, 14)
+                        Text: |-
+                          =Substitute("Total: {0} items", "{0}", Text(CountRows([@'Desk Reservations'])))
+            - RegFilterRow1:
+                Control: GroupContainer@1.5.0
+                Variant: AutoLayout
+                Properties:
+                  DropShadow: =DropShadow.None
+                  FillPortions: =0
+                  Height: =60
+                  LayoutAlignItems: =LayoutAlignItems.Center
+                  LayoutDirection: =LayoutDirection.Horizontal
+                  LayoutGap: =8
+                  LayoutMinHeight: =0
+                  LayoutMinWidth: =0
+                  PaddingBottom: =12
+                  PaddingLeft: =If(App.Width < 640, 16, 40)
+                  PaddingRight: =If(App.Width < 640, 16, 40)
+                  PaddingTop: =8
+                  Width: =Parent.Width
+                Children:
+                  - RegTabsWrap1:
+                      Control: GroupContainer@1.5.0
+                      Variant: AutoLayout
+                      Properties:
+                        DropShadow: =DropShadow.None
+                        Height: =40
+                        LayoutAlignItems: =LayoutAlignItems.Center
+                        LayoutDirection: =LayoutDirection.Horizontal
+                        LayoutMinHeight: =0
+                        LayoutMinWidth: =0
+                        LayoutOverflowX: =LayoutOverflow.Scroll
+                        Visible: =Not((gBaseView = "grid") && (CountRows(RegGrid1.SelectedItems) > 0))
+                      Children:
+                        - Reg_Tabs1:
+                            Control: ModernTabList@1.0.2
+                            Properties:
+                              AccessibleLabel: ="Filter items"
+                              Appearance: =TabListAppearance.SubtleCircular
+                              Color: =RGBA(32, 31, 30, 1)
+                              FillPortions: =1
+                              Height: =40
+                              Items: =Table(["All"], FirstN(Distinct([@'Desk Reservations'], Title), 3))
+                              LayoutMinHeight: =40
+                              LayoutMinWidth: =0
+                  - RegActions1:
+                      Control: GroupContainer@1.5.0
+                      Variant: AutoLayout
+                      Properties:
+                        DropShadow: =DropShadow.None
+                        FillPortions: =0
+                        Height: =40
+                        LayoutAlignItems: =LayoutAlignItems.Center
+                        LayoutDirection: =LayoutDirection.Horizontal
+                        LayoutGap: =10
+                        LayoutJustifyContent: =LayoutJustifyContent.End
+                        LayoutMinHeight: =0
+                        LayoutMinWidth: =0
+                        PaddingBottom: =1
+                        PaddingTop: =1
+                        Visible: =Not((gBaseView = "grid") && (CountRows(RegGrid1.SelectedItems) > 0))
+                        Width: =If(App.Width < 640, 140, 246)
+                      Children:
+                        - Reg_Switch1:
+                            Control: GroupContainer@1.5.0
+                            Variant: AutoLayout
+                            Properties:
+                              BorderColor: =RGBA(209, 209, 209, 1)
+                              BorderThickness: =1
+                              DropShadow: =DropShadow.None
+                              Fill: =RGBA(250, 250, 250, 1)
+                              FillPortions: =0
+                              Height: =38
+                              LayoutAlignItems: =LayoutAlignItems.Stretch
+                              LayoutDirection: =LayoutDirection.Horizontal
+                              LayoutGap: =4
+                              LayoutMinHeight: =0
+                              LayoutMinWidth: =0
+                              PaddingBottom: =4
+                              PaddingLeft: =4
+                              PaddingRight: =4
+                              PaddingTop: =4
+                              RadiusBottomLeft: =12
+                              RadiusBottomRight: =12
+                              RadiusTopLeft: =12
+                              RadiusTopRight: =12
+                              Width: =88
+                            Children:
+                              - Reg_sw_grid1:
+                                  Control: GroupContainer@1.5.0
+                                  Variant: AutoLayout
+                                  Properties:
+                                    DropShadow: =If(gBaseView = "grid", DropShadow.Semilight, DropShadow.None)
+                                    Fill: =If(gBaseView = "grid", RGBA(255, 255, 255, 1), RGBA(0, 0, 0, 0))
+                                    Height: =30
+                                    LayoutAlignItems: =LayoutAlignItems.Center
+                                    LayoutDirection: =LayoutDirection.Vertical
+                                    LayoutJustifyContent: =LayoutJustifyContent.Center
+                                    LayoutMinHeight: =0
+                                    LayoutMinWidth: =0
+                                    RadiusBottomLeft: =8
+                                    RadiusBottomRight: =8
+                                    RadiusTopLeft: =8
+                                    RadiusTopRight: =8
+                                  Children:
+                                    - Reg_swi_grid1:
+                                        Control: ModernIcon@1.1.1
+                                        Properties:
+                                          AccessibleLabel: ="Grid view"
+                                          Height: =20
+                                          Icon: ="Table"
+                                          IconColor: =If(gBaseView = "grid", RGBA(11, 92, 160, 1), RGBA(96, 94, 92, 1))
+                                          LayoutMinHeight: =16
+                                          LayoutMinWidth: =16
+                                          OnSelect: =Set(gBaseView, "grid")
+                                          Tooltip: ="Grid view"
+                                          Width: =20
+                              - Reg_sw_list1:
+                                  Control: GroupContainer@1.5.0
+                                  Variant: AutoLayout
+                                  Properties:
+                                    DropShadow: =If(gBaseView = "list", DropShadow.Semilight, DropShadow.None)
+                                    Fill: =If(gBaseView = "list", RGBA(255, 255, 255, 1), RGBA(0, 0, 0, 0))
+                                    Height: =30
+                                    LayoutAlignItems: =LayoutAlignItems.Center
+                                    LayoutDirection: =LayoutDirection.Vertical
+                                    LayoutJustifyContent: =LayoutJustifyContent.Center
+                                    LayoutMinHeight: =0
+                                    LayoutMinWidth: =0
+                                    RadiusBottomLeft: =8
+                                    RadiusBottomRight: =8
+                                    RadiusTopLeft: =8
+                                    RadiusTopRight: =8
+                                  Children:
+                                    - Reg_swi_list1:
+                                        Control: ModernIcon@1.1.1
+                                        Properties:
+                                          AccessibleLabel: ="List view"
+                                          Height: =20
+                                          Icon: ="AppsListDetail"
+                                          IconColor: =If(gBaseView = "list", RGBA(11, 92, 160, 1), RGBA(96, 94, 92, 1))
+                                          LayoutMinHeight: =16
+                                          LayoutMinWidth: =16
+                                          OnSelect: =Set(gBaseView, "list")
+                                          Tooltip: ="List view"
+                                          Width: =20
+                        - RegRefresh1:
+                            Control: ModernButton@1.0.0
+                            Properties:
+                              AccessibleLabel: ="Refresh list"
+                              Appearance: =ButtonAppearance.Subtle
+                              Height: =40
+                              Icon: ="ArrowClockwise"
+                              LayoutMinHeight: =16
+                              LayoutMinWidth: =0
+                              OnSelect: =Refresh([@'Desk Reservations'])
+                              RadiusBottomLeft: =12
+                              RadiusBottomRight: =12
+                              RadiusTopLeft: =12
+                              RadiusTopRight: =12
+                              Text: =""
+                              Tooltip: ="Refresh"
+                              Visible: =App.Width >= 640
+                              Width: =40
+                        - RegNew1:
+                            Control: ModernButton@1.0.0
+                            Properties:
+                              AccessibleLabel: ="New item"
+                              Height: =40
+                              Icon: ="Add"
+                              LayoutMinHeight: =16
+                              LayoutMinWidth: =0
+                              OnSelect: =Set(gBaseRec, Blank()); Navigate(scrnHtmlRegistration, ScreenTransition.None)
+                              RadiusBottomLeft: =12
+                              RadiusBottomRight: =12
+                              RadiusTopLeft: =12
+                              RadiusTopRight: =12
+                              Text: =If(App.Width < 640, "", "New")
+                              Tooltip: ="Add new item"
+                              Width: =If(App.Width < 640, 40, 96)
+                  - RegSelBar1:
+                      Control: GroupContainer@1.5.0
+                      Variant: AutoLayout
+                      Properties:
+                        BorderColor: =RGBA(237, 235, 233, 1)
+                        DropShadow: =DropShadow.None
+                        Fill: =RGBA(0,0,0,0)
+                        Height: =40
+                        LayoutAlignItems: =LayoutAlignItems.Center
+                        LayoutDirection: =LayoutDirection.Horizontal
+                        LayoutGap: =8
+                        LayoutJustifyContent: =LayoutJustifyContent.SpaceBetween
+                        LayoutMinHeight: =0
+                        LayoutMinWidth: =0
+                        PaddingLeft: =8
+                        PaddingRight: =8
+                        RadiusBottomLeft: =6
+                        RadiusBottomRight: =6
+                        RadiusTopLeft: =6
+                        RadiusTopRight: =6
+                        Visible: =(gBaseView = "grid") && (CountRows(RegGrid1.SelectedItems) > 0)
+                      Children:
+                        - RegSelLeft1:
+                            Control: GroupContainer@1.5.0
+                            Variant: AutoLayout
+                            Properties:
+                              DropShadow: =DropShadow.None
+                              FillPortions: =0
+                              Height: =40
+                              LayoutAlignItems: =LayoutAlignItems.Center
+                              LayoutDirection: =LayoutDirection.Horizontal
+                              LayoutGap: =8
+                              LayoutMinHeight: =0
+                              LayoutMinWidth: =0
+                            Children:
+                              - RegSelEdit1:
+                                  Control: ModernButton@1.0.0
+                                  Properties:
+                                    AccessibleLabel: ="Edit"
+                                    Appearance: =ButtonAppearance.Secondary
+                                    Icon: ="Edit"
+                                    LayoutMinHeight: =16
+                                    LayoutMinWidth: =0
+                                    OnSelect: =Set(gBaseRec, First(RegGrid1.SelectedItems)); Navigate(EditItemScreen1, ScreenTransition.None)
+                                    RadiusBottomLeft: =12
+                                    RadiusBottomRight: =12
+                                    RadiusTopLeft: =12
+                                    RadiusTopRight: =12
+                                    Text: ="Edit"
+                                    Visible: =CountRows(RegGrid1.SelectedItems) = 1
+                              - RegSelDelete1:
+                                  Control: ModernButton@1.0.0
+                                  Properties:
+                                    AccessibleLabel: ="Delete"
+                                    Appearance: =ButtonAppearance.Secondary
+                                    Icon: ="Delete"
+                                    LayoutMinHeight: =16
+                                    LayoutMinWidth: =0
+                                    OnSelect: |-
+                                      =With({SelectedRecords: RegGrid1.SelectedItems}, If(Confirm("Are you sure you want to delete the selected items?", {Title: "Delete selected items?", ConfirmButton: "Delete", CancelButton: "Cancel"}), IfError(Remove([@'Desk Reservations'], SelectedRecords); Reset(RegGrid1); Notify("Deleted", NotificationType.Success), Notify("Could not delete", NotificationType.Error))))
+                                    RadiusBottomLeft: =12
+                                    RadiusBottomRight: =12
+                                    RadiusTopLeft: =12
+                                    RadiusTopRight: =12
+                                    Text: ="Delete"
+                        - RegSelRight1:
+                            Control: GroupContainer@1.5.0
+                            Variant: AutoLayout
+                            Properties:
+                              DropShadow: =DropShadow.None
+                              FillPortions: =0
+                              Height: =40
+                              LayoutAlignItems: =LayoutAlignItems.Center
+                              LayoutDirection: =LayoutDirection.Horizontal
+                              LayoutGap: =8
+                              LayoutJustifyContent: =LayoutJustifyContent.End
+                              LayoutMinHeight: =0
+                              LayoutMinWidth: =0
+                            Children:
+                              - RegSelCount1:
+                                  Control: ModernText@1.0.0
+                                  Properties:
+                                    AccessibleLabel: =Substitute("{0} selected", "{0}", Text(CountRows(RegGrid1.SelectedItems)))
+                                    AutoHeight: =true
+                                    Color: =RGBA(96, 94, 92, 1)
+                                    FontWeight: =FontWeight.Semibold
+                                    LayoutMinHeight: =16
+                                    LayoutMinWidth: =16
+                                    PaddingBottom: =0
+                                    PaddingLeft: =0
+                                    PaddingRight: =4
+                                    PaddingTop: =0
+                                    Size: =14
+                                    Text: =Substitute("{0} selected", "{0}", Text(CountRows(RegGrid1.SelectedItems)))
+                              - RegSelClear1:
+                                  Control: ModernButton@1.0.0
+                                  Properties:
+                                    AccessibleLabel: ="Clear selection"
+                                    Appearance: =ButtonAppearance.Subtle
+                                    Icon: ="Dismiss"
+                                    LayoutMinHeight: =16
+                                    LayoutMinWidth: =0
+                                    OnSelect: =Reset(RegGrid1)
+                                    RadiusBottomLeft: =12
+                                    RadiusBottomRight: =12
+                                    RadiusTopLeft: =12
+                                    RadiusTopRight: =12
+                                    Text: =""
+                                    Width: =40
+            - RegBody1:
+                Control: GroupContainer@1.5.0
+                Variant: AutoLayout
+                Properties:
+                  DropShadow: =DropShadow.None
+                  LayoutAlignItems: =LayoutAlignItems.Stretch
+                  LayoutDirection: =LayoutDirection.Vertical
+                  LayoutMinHeight: =0
+                  LayoutMinWidth: =0
+                  PaddingBottom: =16
+                  PaddingLeft: =If(App.Width < 640, 16, 40)
+                  PaddingRight: =If(App.Width < 640, 16, 40)
+                  PaddingTop: =4
+                  Width: =Parent.Width
+                Children:
+                  - RegGridView1:
+                      Control: GroupContainer@1.5.0
+                      Variant: AutoLayout
+                      Properties:
+                        BorderColor: =RGBA(237, 235, 233, 1)
+                        BorderThickness: =1
+                        Fill: =RGBA(255, 255, 255, 1)
+                        Height: =Parent.Height
+                        LayoutAlignItems: =LayoutAlignItems.Stretch
+                        LayoutDirection: =LayoutDirection.Vertical
+                        LayoutMinHeight: =0
+                        LayoutMinWidth: =0
+                        PaddingBottom: =8
+                        PaddingLeft: =8
+                        PaddingRight: =8
+                        PaddingTop: =8
+                        RadiusBottomLeft: =16
+                        RadiusBottomRight: =16
+                        RadiusTopLeft: =16
+                        RadiusTopRight: =16
+                        Visible: =gBaseView = "grid"
+                        Width: =Parent.Width
+                      Children:
+                        - RegGrid1:
+                            Control: ModernDataGrid@1.8.0
+                            Properties:
+                              Items: =Filter([@'Desk Reservations'], (Reg_Tabs1.Selected.Value = "All") || (Title = Reg_Tabs1.Selected.Value))
+                              LayoutMinHeight: =16
+                              LayoutMinWidth: =16
+                            Children:
+                              - RecurrenceEndDate_Column1:
+                                  Control: ModernDataGridColumn@1.2.0
+                                  Variant: Textual
+                                  IsLocked: true
+                                  Properties:
+                                    FieldDisplayName: ="RecurrenceEndDate"
+                                    FieldName: ="RecurrenceEndDate"
+                                    FieldVariantName: ="textualColumn"
+                                    Text: =ThisItem.RecurrenceEndDate
+                              - IsRecurring_Column1:
+                                  Control: ModernDataGridColumn@1.2.0
+                                  Variant: Boolean
+                                  IsLocked: true
+                                  Properties:
+                                    FieldDisplayName: ="IsRecurring"
+                                    FieldName: ="IsRecurring"
+                                    FieldVariantName: ="booleanColumn"
+                                    Text: =ThisItem.IsRecurring
+                                    Value: =ThisItem.IsRecurring
+                              - Manager_Column1:
+                                  Control: ModernDataGridColumn@1.2.0
+                                  Variant: Textual
+                                  IsLocked: true
+                                  Properties:
+                                    FieldDisplayName: ="Manager"
+                                    FieldName: ="Manager"
+                                    FieldVariantName: ="textualColumn"
+                                    Text: =ThisItem.Manager.DisplayName
+                              - RoomReservation_Column1:
+                                  Control: ModernDataGridColumn@1.2.0
+                                  Variant: Boolean
+                                  IsLocked: true
+                                  Properties:
+                                    FieldDisplayName: ="RoomReservation"
+                                    FieldName: ="RoomReservation"
+                                    FieldVariantName: ="booleanColumn"
+                                    Text: =ThisItem.RoomReservation
+                                    Value: =ThisItem.RoomReservation
+                              - Description_Column1:
+                                  Control: ModernDataGridColumn@1.2.0
+                                  Variant: Textual
+                                  IsLocked: true
+                                  Properties:
+                                    FieldDisplayName: ="Description"
+                                    FieldName: ="Description"
+                                    FieldVariantName: ="textualColumn"
+                                    Text: =ThisItem.Description
+                              - DeskText_Column1:
+                                  Control: ModernDataGridColumn@1.2.0
+                                  Variant: Textual
+                                  IsLocked: true
+                                  Properties:
+                                    FieldDisplayName: ="DeskText"
+                                    FieldName: ="EHRMTrainingDate"
+                                    FieldVariantName: ="textualColumn"
+                                    Text: =ThisItem.DeskText
+                              - Check Out To_Column1:
+                                  Control: ModernDataGridColumn@1.2.0
+                                  Variant: DateTime
+                                  IsLocked: true
+                                  Properties:
+                                    FieldDisplayName: ="Check Out To"
+                                    FieldName: ="CheckOutTo"
+                                    FieldVariantName: ="dateTimeColumn"
+                                    Text: =Text(ThisItem.'Check Out To',DateTimeFormat.LongDateTime)
+                              - Check Out From_Column1:
+                                  Control: ModernDataGridColumn@1.2.0
+                                  Variant: DateTime
+                                  IsLocked: true
+                                  Properties:
+                                    FieldDisplayName: ="Check Out From"
+                                    FieldName: ="CheckOutFrom"
+                                    FieldVariantName: ="dateTimeColumn"
+                                    Text: =Text(ThisItem.'Check Out From',DateTimeFormat.LongDateTime)
+                              - Reserved By_Column1:
+                                  Control: ModernDataGridColumn@1.2.0
+                                  Variant: Textual
+                                  IsLocked: true
+                                  Properties:
+                                    FieldDisplayName: ="Reserved By"
+                                    FieldName: ="ReservedBy"
+                                    FieldVariantName: ="textualColumn"
+                                    Text: =ThisItem.'Reserved By'.DisplayName
+                              - Title_Column1:
+                                  Control: ModernDataGridColumn@1.2.0
+                                  Variant: Textual
+                                  IsLocked: true
+                                  Properties:
+                                    FieldDisplayName: ="Title"
+                                    FieldName: ="Title"
+                                    FieldVariantName: ="textualColumn"
+                                    Text: =ThisItem.Title
+                  - RegListView1:
+                      Control: GroupContainer@1.5.0
+                      Variant: AutoLayout
+                      Properties:
+                        BorderColor: =RGBA(237, 235, 233, 1)
+                        BorderThickness: =1
+                        DropShadow: =DropShadow.Regular
+                        Fill: =RGBA(255, 255, 255, 1)
+                        Height: =Parent.Height
+                        LayoutAlignItems: =LayoutAlignItems.Stretch
+                        LayoutDirection: =LayoutDirection.Vertical
+                        LayoutMinHeight: =0
+                        LayoutMinWidth: =0
+                        PaddingBottom: =8
+                        PaddingLeft: =8
+                        PaddingRight: =8
+                        PaddingTop: =8
+                        RadiusBottomLeft: =16
+                        RadiusBottomRight: =16
+                        RadiusTopLeft: =16
+                        RadiusTopRight: =16
+                        Visible: =gBaseView = "list"
+                        Width: =Parent.Width
+                      Children:
+                        - RegListGal1:
+                            Control: Gallery@2.15.0
+                            Variant: Vertical
+                            Properties:
+                              AccessibleLabel: ="Records list"
+                              BorderColor: =RGBA(245, 245, 245, 1)
+                              Items: =Filter([@'Desk Reservations'], (Reg_Tabs1.Selected.Value = "All") || (Title = Reg_Tabs1.Selected.Value))
+                              LayoutMinHeight: =0
+                              LayoutMinWidth: =16
+                              TemplatePadding: =0
+                              TemplateSize: =64
+                              Width: =Parent.Width
+                            Children:
+                              - RegLCell1:
+                                  Control: GroupContainer@1.5.0
+                                  Variant: AutoLayout
+                                  Properties:
+                                    BorderColor: =RGBA(237, 235, 233, 1)
+                                    BorderThickness: =1
+                                    DropShadow: =DropShadow.None
+                                    Height: =Parent.TemplateHeight
+                                    LayoutAlignItems: =LayoutAlignItems.Center
+                                    LayoutDirection: =LayoutDirection.Horizontal
+                                    LayoutGap: =12
+                                    PaddingBottom: =8
+                                    PaddingLeft: =16
+                                    PaddingRight: =16
+                                    PaddingTop: =8
+                                    Width: =Parent.TemplateWidth
+                                  Children:
+                                    - RegLAvatar1:
+                                        Control: ModernAvatar@1.1.0
+                                        Properties:
+                                          AccessibleLabel: =Text(ThisItem.Title)
+                                          Badge: =Blank()
+                                          Height: =40
+                                          Image: =Blank()
+                                          LayoutMinHeight: =0
+                                          LayoutMinWidth: =0
+                                          Name: =Text(ThisItem.Title)
+                                          Shape: =AvatarShape.Square
+                                          Width: =40
+                                    - RegLMid1:
+                                        Control: GroupContainer@1.5.0
+                                        Variant: AutoLayout
+                                        Properties:
+                                          DropShadow: =DropShadow.None
+                                          LayoutAlignItems: =LayoutAlignItems.Stretch
+                                          LayoutDirection: =LayoutDirection.Vertical
+                                          LayoutGap: =1
+                                          LayoutMinHeight: =0
+                                          LayoutMinWidth: =0
+                                        Children:
+                                          - RegLTitle1:
+                                              Control: ModernText@1.0.0
+                                              Properties:
+                                                AccessibleLabel: =Text(ThisItem.Title)
+                                                AutoHeight: =true
+                                                Color: =RGBA(32, 31, 30, 1)
+                                                FontWeight: =FontWeight.Semibold
+                                                LayoutMinHeight: =16
+                                                LayoutMinWidth: =16
+                                                PaddingBottom: =0
+                                                PaddingLeft: =0
+                                                PaddingRight: =0
+                                                PaddingTop: =0
+                                                Text: =Text(ThisItem.Title)
+                                          - RegLMeta1:
+                                              Control: ModernText@1.0.0
+                                              Properties:
+                                                AccessibleLabel: =Text(ThisItem.studentEmail_text)
+                                                AutoHeight: =true
+                                                Color: =RGBA(96, 94, 92, 1)
+                                                LayoutMinHeight: =16
+                                                LayoutMinWidth: =16
+                                                PaddingBottom: =0
+                                                PaddingLeft: =0
+                                                PaddingRight: =0
+                                                PaddingTop: =0
+                                                Size: =13
+                                                Text: =Text(ThisItem.studentEmail_text)
+                                    - RegLChev1:
+                                        Control: ModernIcon@1.1.1
+                                        Properties:
+                                          AccessibleLabel: =Substitute("Open {0}", "{0}", Text(ThisItem.Title))
+                                          Height: =20
+                                          Icon: ="ChevronRight"
+                                          IconColor: =RGBA(96, 94, 92, 1)
+                                          LayoutMinHeight: =16
+                                          LayoutMinWidth: =0
+                                          Width: =20
+                              - RegLNav1:
+                                  Control: Classic/Button@2.2.0
+                                  Properties:
+                                    BorderColor: =RGBA(0, 0, 0, 0)
+                                    BorderStyle: =BorderStyle.None
+                                    Color: =RGBA(255, 255, 255, 1)
+                                    DisabledBorderColor: =RGBA(0, 0, 0, 0)
+                                    DisabledColor: =RGBA(161, 159, 157, 1)
+                                    DisabledFill: =RGBA(242, 242, 241, 0)
+                                    Fill: =RGBA(0, 0, 0, 0)
+                                    FocusedBorderThickness: =2
+                                    Font: =Font.'Segoe UI'
+                                    Height: =Parent.TemplateHeight
+                                    HoverBorderColor: =RGBA(0, 0, 0, 0)
+                                    HoverColor: =RGBA(255, 255, 255, 1)
+                                    HoverFill: =RGBA(0, 0, 0, 0.04)
+                                    OnSelect: =Set(gBaseRec, ThisItem); Navigate(EditItemScreen1, ScreenTransition.None)
+                                    PressedBorderColor: =RGBA(0, 69, 120, 1)
+                                    PressedColor: =RGBA(255, 255, 255, 1)
+                                    PressedFill: =RGBA(0, 0, 0, 0.08)
+                                    RadiusBottomLeft: =0
+                                    RadiusBottomRight: =0
+                                    RadiusTopLeft: =0
+                                    RadiusTopRight: =0
+                                    Text: =""
+                                    Width: =Parent.TemplateWidth

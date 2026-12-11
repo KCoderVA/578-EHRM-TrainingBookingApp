@@ -3,8 +3,11 @@ Dashboard As screen:
     Fill: =RGBA(0, 63, 114, 1)
     Height: =Max(App.Height, App.DesignHeight)
     LoadingSpinnerColor: =App.Theme.Colors.Primary
-    OnHidden: =Set(varTimer, true);
-    OnVisible: |
+    OnHidden: |-
+        =Set(varTimer, true);
+        //Reset(tbSearch);
+        ResetForm(Form1);
+    OnVisible: |-
         =Set(
             varTimer,
             true
@@ -196,6 +199,7 @@ Dashboard As screen:
             Set(var_firstHalfDuration, Blank());
             Set(var_firstHalfDuration_central, Blank());
             Set(var_ManagerEmail, Blank());
+            Set(var_ManagerEmail, Office365Users.ManagerV2(varTargetEntraID).mail);
             Set(var_MeetingCategory, Blank());
             Set(var_OptionalAttendees, Blank());
             Set(var_reservationAgreementBody, Blank());
@@ -249,7 +253,7 @@ Dashboard As screen:
             Set(varRecurrence, Blank());
             Set(varRecurrenceID, Blank());
             Set(varReminder, Blank());
-            Set(varReservePOC, Blank());
+            //Set(varReservePOC, Blank());
             Set(varSelectedDesk, Blank());
             Set(varSelectedReservation, Blank());
             Set(varSelectedStartDate, Blank());
@@ -262,6 +266,13 @@ Dashboard As screen:
             Set(varUserExists, Blank());
             Set(varWeekday, Blank());
             
+            Set(var_searchForManager, Blank());
+            Set(var_PopUp_OVERBOOKED, Blank());
+            Set(var_MeetingCategory, Blank());
+            Set(var_viewPopUP_ScenarioPDF, Blank());
+            Set(varPopUp_ClassPicker, Blank());
+            Set(varPopUp_ClassPicker_scenarioRole, Blank());
+            
             Refresh('Desk Reservations');
             Refresh(DeskAccessControl);
             Refresh(Desks);
@@ -272,7 +283,13 @@ Dashboard As screen:
             
             ClearCollect(colUser_details, Office365Users.UserProfileV2(varTargetEntraID));
             
-            Set(varTimer, false);
+            //KYLE: With v1.8.5, changed this "hide timer" variable to dynamically re-route user to new form screen instead:
+                //Set(varTimer, false);
+                If(
+                    !IsBlank(Param("sc")),
+                    Navigate(Screen2),
+                    Set(varTimer, false)
+                )
             
             
             

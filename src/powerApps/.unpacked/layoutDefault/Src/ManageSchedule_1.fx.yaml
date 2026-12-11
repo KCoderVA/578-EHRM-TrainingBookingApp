@@ -1,0 +1,3448 @@
+ManageSchedule_1 As screen:
+    ContentLanguage: =""
+    Fill: =RGBA(236, 236, 236, 1)
+    Height: =Max(App.Height, App.DesignHeight)
+    LoadingSpinnerColor: =App.Theme.Colors.Primary
+    OnVisible: |-
+        =// ============================================================
+        // Load MasterScheduleList into a working collection and reset UI state
+        // ============================================================
+        Set(var_MS_loading, true);
+        Refresh(MasterScheduleList);
+        ClearCollect(col_MS_Schedule, MasterScheduleList);
+        Clear(col_MS_Selected);
+        Set(var_MS_mode, "Browse");
+        Set(var_MS_showConfirmBulk, false);
+        Set(var_MS_showBulkAdd, false);
+        Set(var_MS_showAddEdit, false);
+        Set(var_MS_itemToEdit, Blank());
+        Set(var_MS_bulkAction, Blank());
+        Set(var_MS_loading, false);
+    Width: =Max(App.Width, App.DesignWidth)
+
+    Image_MS_bg_1 As image:
+        BorderColor: =App.Theme.Colors.Darker40
+        DisabledBorderColor: =RGBA(166, 166, 166, 1)
+        DisabledFill: =RGBA(244, 244, 244, 1)
+        Height: =150
+        Image: =abstractBackground
+        ImagePosition: =ImagePosition.Fill
+        Width: =Parent.Width
+        ZIndex: =1
+
+    Rectangle_MS_header_1 As rectangle:
+        BorderColor: =App.Theme.Colors.Darker40
+        Fill: =RGBA(135, 78, 181, 0.65)
+        Height: =150
+        Width: =Parent.Width
+        ZIndex: =2
+
+    lbl_MS_Title_1 As label:
+        Align: =Align.Center
+        BorderColor: =App.Theme.Colors.Darker40
+        Color: =RGBA(255, 255, 255, 1)
+        DisabledColor: =RGBA(166, 166, 166, 1)
+        Font: =Font.'Segoe UI'
+        FontWeight: =FontWeight.Bold
+        Height: =130
+        Size: =32
+        Text: ="Manage Schedule"
+        Width: =466
+        X: =50
+        Y: =10
+        ZIndex: =3
+
+    icon_MS_Refresh_1 As icon:
+        AccessibleLabel: ="Refresh Schedule"
+        BorderColor: =App.Theme.Colors.Darker40
+        Color: =RGBA(255, 255, 255, 1)
+        DisabledBorderColor: =RGBA(166, 166, 166, 1)
+        DisabledColor: =RGBA(244, 244, 244, 1)
+        Height: =40
+        Icon: =Icon.GlobeRefresh
+        OnSelect: |-
+            =Set(var_MS_loading, true);
+            Refresh(MasterScheduleList);
+            ClearCollect(col_MS_Schedule, MasterScheduleList);
+            Clear(col_MS_Selected);
+            Set(var_MS_loading, false);
+            Notify("Schedule refreshed.", NotificationType.Success, 3000);
+        TabIndex: =0
+        Width: =40
+        X: =10
+        Y: =12
+        ZIndex: =4
+
+    bgRounded_MS_1 As htmlViewer:
+        DisplayMode: =DisplayMode.View
+        Height: =Parent.Height - Self.Y
+        HtmlText: |-
+            ="<div style='border:1px gray;border-radius:3%;height:100%;width:100%;background-color:" & Char(35) & "FCFCFC'></div>"
+        Size: =24
+        Width: =Parent.Width
+        Y: =150
+        ZIndex: =5
+
+    ctn_MS_Toolbar_1 As groupContainer.manualLayoutContainer:
+        DropShadow: =DropShadow.Light
+        Fill: =RGBA(246, 246, 246, 1)
+        Height: =120
+        LayoutGridColumnMinWidth: =0
+        LayoutGridColumns: =6
+        LayoutGridRowMinHeight: =0
+        LayoutGridRows: =6
+        maximumHeight: =11360
+        maximumWidth: =640
+        Width: =Parent.Width
+        Y: =150
+        ZIndex: =6
+
+        tb_MS_Search_1 As text:
+            AccessibleLabel: ="Search sessions"
+            BorderColor: =RGBA(179, 179, 179, 1)
+            Color: =RGBA(0, 0, 0, 1)
+            Default: =
+            FocusedBorderThickness: =4
+            Font: =Font.'Segoe UI'
+            HintText: ="Search role, scenario, date, or location..."
+            HoverBorderColor: =App.Theme.Colors.Darker40
+            Size: =16
+            Width: =460
+            X: =20
+            Y: =15
+            ZIndex: =1
+
+        dd_MS_FilterScenario_1 As dropdown:
+            BorderColor: =App.Theme.Colors.Darker40
+            ChevronBackground: =App.Theme.Colors.Primary
+            ChevronDisabledBackground: =RGBA(166, 166, 166, 1)
+            ChevronDisabledFill: =RGBA(244, 244, 244, 1)
+            ChevronFill: =App.Theme.Colors.PrimaryForeground
+            ChevronHoverBackground: =App.Theme.Colors.Darker10
+            ChevronHoverFill: =App.Theme.Colors.PrimaryForeground
+            Default: ="All Scenarios"
+            DisabledBorderColor: =RGBA(166, 166, 166, 1)
+            Font: =App.Theme.Font
+            HoverColor: =RGBA(0, 0, 0, 1)
+            HoverFill: =App.Theme.Colors.Lighter70
+            Items: |-
+                =Table(
+                    {Value: "All Scenarios"},
+                    Sort(
+                        Distinct(
+                            'Desk Reservations',
+                            reservationScenario_text
+                        ),
+                        Value,
+                        SortOrder.Ascending
+                    )
+                )
+            Size: =16
+            Width: =300
+            X: =500
+            Y: =15
+            ZIndex: =2
+
+        dd_MS_FilterActive_1 As dropdown:
+            BorderColor: =App.Theme.Colors.Darker40
+            ChevronBackground: =App.Theme.Colors.Primary
+            ChevronDisabledBackground: =RGBA(166, 166, 166, 1)
+            ChevronDisabledFill: =RGBA(244, 244, 244, 1)
+            ChevronFill: =App.Theme.Colors.PrimaryForeground
+            ChevronHoverBackground: =App.Theme.Colors.Darker10
+            ChevronHoverFill: =App.Theme.Colors.PrimaryForeground
+            Default: =//"All"
+            DisabledBorderColor: =RGBA(166, 166, 166, 1)
+            Font: =App.Theme.Font
+            HoverColor: =RGBA(0, 0, 0, 1)
+            HoverFill: =App.Theme.Colors.Lighter70
+            Items: |-
+                =//["All", "Active", "Inactive"]
+                [
+                    //"All",
+                    "Duplicates to Cancel",
+                    "Overbooked to Reschedule"
+                ]
+            Size: =16
+            Width: =304
+            X: =820
+            Y: =15
+            ZIndex: =3
+
+        lbl_MS_Count_1 As label:
+            BorderColor: =App.Theme.Colors.Darker40
+            Color: =RGBA(90, 90, 90, 1)
+            Font: =Font.'Segoe UI'
+            FontWeight: =FontWeight.Semibold
+            Height: =30
+            Text: =CountRows(gal_MS_Schedule_1.AllItems) & " shown  |  " & CountRows(col_MS_Selected) & " selected  |  " & CountRows(col_MS_Schedule) & " total"
+            Width: =460
+            X: =20
+            Y: =70
+            ZIndex: =4
+
+        btn_MS_AddSingle_1 As button:
+            BorderColor: =App.Theme.Colors.Primary
+            Color: =App.Theme.Colors.PrimaryForeground
+            DisabledBorderColor: =RGBA(244, 244, 244, 1)
+            Fill: =RGBA(39, 113, 194, 1)
+            Font: =App.Theme.Font
+            FontWeight: =FontWeight.Semibold
+            Height: =45
+            HoverBorderColor: =App.Theme.Colors.Darker10
+            HoverColor: =App.Theme.Colors.PrimaryForeground
+            HoverFill: =ColorFade(Self.Fill, -20%)
+            OnSelect: |-
+                =Set(var_MS_mode, "New");
+                Set(var_MS_itemToEdit, Blank());
+                Set(var_MS_showAddEdit, true);
+            PressedBorderColor: =App.Theme.Colors.Darker40
+            RadiusBottomLeft: =12
+            RadiusBottomRight: =12
+            RadiusTopLeft: =12
+            RadiusTopRight: =12
+            Size: =14
+            Text: ="＋ Add Session"
+            Width: =200
+            X: =424
+            Y: =70
+            ZIndex: =5
+
+        btn_MS_BulkAdd_1 As button:
+            BorderColor: =App.Theme.Colors.Primary
+            Color: =App.Theme.Colors.PrimaryForeground
+            DisabledBorderColor: =RGBA(244, 244, 244, 1)
+            Fill: =RGBA(135, 78, 181, 1)
+            Font: =App.Theme.Font
+            FontWeight: =FontWeight.Semibold
+            Height: =45
+            HoverBorderColor: =App.Theme.Colors.Darker10
+            HoverColor: =App.Theme.Colors.PrimaryForeground
+            HoverFill: =ColorFade(Self.Fill, -20%)
+            OnSelect: |-
+                =Set(var_MS_showBulkAdd, true);
+                Reset(tb_MS_BulkPaste_1);
+            PressedBorderColor: =App.Theme.Colors.Darker40
+            RadiusBottomLeft: =12
+            RadiusBottomRight: =12
+            RadiusTopLeft: =12
+            RadiusTopRight: =12
+            Size: =14
+            Text: ="⧉ Bulk Add (paste CSV)"
+            Width: =240
+            X: =634
+            Y: =70
+            ZIndex: =6
+
+        btn_MS_BulkDeactivate_1 As button:
+            BorderColor: =App.Theme.Colors.Primary
+            Color: =App.Theme.Colors.PrimaryForeground
+            DisabledBorderColor: =RGBA(244, 244, 244, 1)
+            DisabledFill: =RGBA(210, 210, 210, 1)
+            Fill: =RGBA(184, 0, 0, 1)
+            Font: =App.Theme.Font
+            FontWeight: =FontWeight.Semibold
+            Height: =45
+            HoverBorderColor: =App.Theme.Colors.Darker10
+            HoverColor: =App.Theme.Colors.PrimaryForeground
+            HoverFill: =ColorFade(Self.Fill, -20%)
+            OnSelect: |-
+                =Set(var_MS_bulkAction, "Deactivate");
+                Set(var_MS_showConfirmBulk, true);
+            PressedBorderColor: =App.Theme.Colors.Darker40
+            RadiusBottomLeft: =12
+            RadiusBottomRight: =12
+            RadiusTopLeft: =12
+            RadiusTopRight: =12
+            Size: =14
+            Text: ="⊘ Deactivate Selected"
+            Visible: =CountRows(col_MS_Selected) > 0
+            Width: =240
+            X: =884
+            Y: =70
+            ZIndex: =7
+
+    "gal_MS_Schedule_1 As gallery.'BrowseLayout_Vertical_OneTextVariant_ver4.0'":
+        '#CopilotOverlayLabel': ="Filtered"
+        AccessibleLabel: ="Schedule Sessions"
+        BorderColor: =App.Theme.Colors.Darker40
+        Height: =Parent.Height - Self.Y - 10
+        Items: |
+            =If(
+                dd_MS_FilterActive.Selected.Value = "Duplicates to Cancel",
+                (
+            
+                        /////////////////////////////////
+                        // =====================================================================
+                        // GALLERY A — ALL USERS' DUPLICATE ACTIVE RESERVATIONS (to admin-cancel)
+                        // Shows every active, upcoming reservation that is a DUPLICATE of an
+                        // earlier one by the same person for the same scenario + date/time.
+                        // The earliest copy in each group is NOT shown (that one is kept);
+                        // only the later copies appear here, i.e. exactly the rows to cancel.
+                        // =====================================================================
+                        With(
+                            {
+                                _base:
+                                    Filter(
+                                        'Desk Reservations',
+                                        Active_choice.Value = Text(true)
+                                        && ('Check Out From' >= Today() || reservationStart_datetime >= Today())
+                                        && !IsBlankOrError(RoomReservation)
+                                        && !IsBlankOrError(DeskText)
+                                        && (
+                                                (
+                                                    (dd_MS_FilterScenario.SelectedText.Value = "All Scenarios" ||
+                                                    ThisRecord.reservationScenario_text = dd_MS_FilterScenario.SelectedText.Value)
+                                                    
+                                                )
+                                                &&
+                                                (
+                                                    dd_MS_FilterActive.Selected.Value = "All" ||
+                                                    (dd_MS_FilterActive.Selected.Value = "Active" && ((Lower(ThisRecord.Active_choice.Value) = "true") || IsBlank(ThisRecord.Active_choice.Value))) ||
+                                                    (dd_MS_FilterActive.Selected.Value = "Inactive" && Lower(ThisRecord.Active_choice.Value) = "false")
+                                                )
+                                                && (
+                                                    IsBlank(tb_MS_Search.Text) ||
+                                                    tb_MS_Search.Text in ThisRecord.studentName_text ||
+                                                    tb_MS_Search.Text in ThisRecord.studentEmail_text ||
+                                                    tb_MS_Search.Text in ThisRecord.studentManagerEmail_text ||
+                                                    tb_MS_Search.Text in ThisRecord.reservationScenario_text ||
+                                                    tb_MS_Search.Text in ThisRecord.reservationRole_text
+                                                )
+                                        )
+                                    )
+                            },
+                            SortByColumns(
+                                Filter(
+                                    AddColumns(
+                                        _base As Res,
+                                        // how many EARLIER identical active copies exist for this person/session
+                                        _earlierCopies,
+                                        CountRows(
+                                            Filter(
+                                                _base,
+                                                Lower(studentEmail_text) = Lower(Res.studentEmail_text)
+                                                && reservationScenario_text = Res.reservationScenario_text
+                                                && reservationStart_datetime = Res.reservationStart_datetime
+                                                && (
+                                                    Created < Res.Created
+                                                    || (Created = Res.Created && ID < Res.ID)
+                                                )
+                                            )
+                                        ),
+                                        // total copies in the group (handy to show "copy X of Y" in the gallery)
+                                        _totalCopies,
+                                        CountRows(
+                                            Filter(
+                                                _base,
+                                                Lower(studentEmail_text) = Lower(Res.studentEmail_text)
+                                                && reservationScenario_text = Res.reservationScenario_text
+                                                && reservationStart_datetime = Res.reservationStart_datetime
+                                            )
+                                        )
+                                    ),
+                                    _earlierCopies >= 1          // >=1 earlier copy => this row is a duplicate to cancel
+                                ),
+                                "studentEmail_text",
+                                SortOrder.Ascending
+                            )
+                        )
+                ),
+                dd_MS_FilterActive.Selected.Value = "Overbooked to Reschedule",
+                (
+                        // =====================================================================
+                        // GALLERY B — ALL USERS' OVERBOOKED RESERVATIONS (to reschedule)
+                        // For each physical session (scenario + start datetime), the earliest
+                        // registrations keep their seats up to the room's capacity; everyone
+                        // after that is overflow and appears here. Capacity is looked up by
+                        // room name from the Master Schedule list (verified constant per room:
+                        // physical rooms = 18, virtual = 10).
+                        //
+                        // >>> Replace 'Master Schedule List' with the ACTUAL name of your
+                        //     master-schedule data source as it appears in your app. <<<
+                        // =====================================================================
+                        With(
+                            {
+                                _base:
+                                    Filter(
+                                        'Desk Reservations',
+                                        Active_choice.Value = Text(true)
+                                        && ('Check Out From' >= Today() || reservationStart_datetime >= Today())
+                                        && !IsBlankOrError(RoomReservation)
+                                        && !IsBlankOrError(DeskText)
+                                        && (
+                                                (
+                                                    (dd_MS_FilterScenario.SelectedText.Value = "All Scenarios" ||
+                                                    ThisRecord.reservationScenario_text = dd_MS_FilterScenario.SelectedText.Value)
+                                                    
+                                                )
+                                                &&
+                                                (
+                                                    dd_MS_FilterActive.Selected.Value = "All" ||
+                                                    (dd_MS_FilterActive.Selected.Value = "Active" && ((Lower(ThisRecord.Active_choice.Value) = "true") || IsBlank(ThisRecord.Active_choice.Value))) ||
+                                                    (dd_MS_FilterActive.Selected.Value = "Inactive" && Lower(ThisRecord.Active_choice.Value) = "false")
+                                                )
+                                                && (
+                                                    IsBlank(tb_MS_Search.Text) ||
+                                                    tb_MS_Search.Text in ThisRecord.studentName_text ||
+                                                    tb_MS_Search.Text in ThisRecord.studentEmail_text ||
+                                                    tb_MS_Search.Text in ThisRecord.studentManagerEmail_text ||
+                                                    tb_MS_Search.Text in ThisRecord.reservationScenario_text ||
+                                                    tb_MS_Search.Text in ThisRecord.reservationRole_text
+                                                )
+                                        )
+                                    )
+                            },
+                            SortByColumns(
+                                Filter(
+                                    AddColumns(
+                                        AddColumns(
+                                            _base As Res,
+                                            // the session's room: use this row's room, or borrow it from a
+                                            // session-mate when this row's room field is blank
+                                            _sessionRoom,
+                                            Coalesce(
+                                                If(Len(Trim(Res.reservationRoom_text)) > 0, Res.reservationRoom_text),
+                                                LookUp(
+                                                    _base,
+                                                    reservationScenario_text = Res.reservationScenario_text
+                                                    && reservationStart_datetime = Res.reservationStart_datetime
+                                                    && Len(Trim(reservationRoom_text)) > 0,
+                                                    reservationRoom_text
+                                                )
+                                            ),
+                                            // how many EARLIER active registrations share this session
+                                            _earlierInSession,
+                                            CountRows(
+                                                Filter(
+                                                    _base,
+                                                    reservationScenario_text = Res.reservationScenario_text
+                                                    && reservationStart_datetime = Res.reservationStart_datetime
+                                                    && (
+                                                        Created < Res.Created
+                                                        || (Created = Res.Created && ID < Res.ID)
+                                                    )
+                                                )
+                                            )
+                                        ) As R,
+                                        // room capacity, looked up from the Master Schedule by room name
+                                        _capacity,
+                                        Coalesce(
+                                            LookUp(
+                                                'Master Schedule List',
+                                                LocationRoomName_text = R._sessionRoom,
+                                                RoomCapacityMax_number
+                                            ),
+                                            0
+                                        )
+                                    ),
+                                    _capacity > 0 && _earlierInSession >= _capacity   // past the seat limit => reschedule
+                                ),
+                                "reservationStart_datetime",
+                                SortOrder.Ascending
+                            )
+                        )
+                )
+            )
+            
+            /*
+            //////////////////////////////
+            
+            // =====================================================================
+            // COMBINED ADMIN GALLERY — one Items formula, two views
+            // Switch the view with the dd_MS_FilterActive dropdown:
+            //     "Duplicates to Cancel"      -> all users' duplicate active reservations
+            //     "Overbooked to Reschedule"  -> all users' overflow reservations
+            //
+            // SETUP (one time):
+            //   1. Set dd_MS_FilterActive.Items to these two choices, e.g.:
+            //        ["Duplicates to Cancel", "Overbooked to Reschedule"]
+            //      (If it's a Choice-backed combo box, use .Selected.Value as below;
+            //       if it's a plain Dropdown of text, change .Selected.Value to .Selected.Value
+            //       or .SelectedText.Value to match how your other dropdowns are referenced.)
+            //   2. Replace 'Master Schedule List' with the ACTUAL name of your
+            //      master-schedule data source as it appears in your app.
+            //   3. Settings > General > Data row limit = 2000 (these formulas don't
+            //      delegate; blue squiggles are expected and fine at ~900 rows).
+            //
+            // The scenario dropdown (dd_MS_FilterScenario) and search box
+            // (tb_MS_Search) still work as sub-filters WITHIN the selected view.
+            // =====================================================================
+            With(
+                {
+                    // Active, upcoming, valid rows + scenario filter + search box.
+                    // (The Active/Inactive logic was removed because dd_MS_FilterActive
+                    //  is now the VIEW switcher, not an active/inactive filter.)
+                    _base:
+                        Filter(
+                            'Desk Reservations',
+                            Active_choice.Value = Text(true)
+                            && (
+                                dd_MS_FilterScenario.Selected.Value = "All Scenarios"
+                                || ThisRecord.reservationScenario_text = dd_MS_FilterScenario.Selected.Value
+                            )
+                            && (
+                                IsBlank(tb_MS_Search.Text)
+                                || tb_MS_Search.Text in ThisRecord.studentName_text
+                                || tb_MS_Search.Text in ThisRecord.studentEmail_text
+                                || tb_MS_Search.Text in ThisRecord.studentManagerEmail_text
+                                || tb_MS_Search.Text in ThisRecord.reservationScenario_text
+                                || tb_MS_Search.Text in ThisRecord.reservationRole_text
+                            )
+                        )
+                },
+                With(
+                    {
+                        // Compute BOTH views' helper columns on every row, then keep
+                        // only the rows that qualify for the currently selected view.
+                        _rows:
+                            Filter(
+                                AddColumns(
+                                    AddColumns(
+                                        _base As Res,
+            
+                                        // --- shared: the session's room (borrow from a
+                                        //     session-mate if this row's room is blank) ---
+                                        '_sessionRoom',
+                                        Coalesce(
+                                            If(Len(Trim(Res.reservationRoom_text)) > 0, Res.reservationRoom_text),
+                                            LookUp(
+                                                _base,
+                                                reservationScenario_text = Res.reservationScenario_text
+                                                && reservationStart_datetime = Res.reservationStart_datetime
+                                                && Len(Trim(reservationRoom_text)) > 0,
+                                                reservationRoom_text
+                                            )
+                                        ),
+            
+                                        // --- DUPLICATES view: earlier identical copies by
+                                        //     same person for same scenario + date/time ---
+                                        '_earlierCopies',
+                                        CountRows(
+                                            Filter(
+                                                _base,
+                                                Lower(studentEmail_text) = Lower(Res.studentEmail_text)
+                                                && reservationScenario_text = Res.reservationScenario_text
+                                                && reservationStart_datetime = Res.reservationStart_datetime
+                                                && (
+                                                    Created < Res.Created
+                                                    || (Created = Res.Created && ID < Res.ID)
+                                                )
+                                            )
+                                        ),
+            
+                                        // total copies in the group (for "copy X of Y")
+                                        '_totalCopies',
+                                        CountRows(
+                                            Filter(
+                                                _base,
+                                                Lower(studentEmail_text) = Lower(Res.studentEmail_text)
+                                                && reservationScenario_text = Res.reservationScenario_text
+                                                && reservationStart_datetime = Res.reservationStart_datetime
+                                            )
+                                        ),
+            
+                                        // --- OVERBOOKED view: earlier registrations that
+                                        //     share this session (regardless of person) ---
+                                        '_earlierInSession',
+                                        CountRows(
+                                            Filter(
+                                                _base,
+                                                reservationScenario_text = Res.reservationScenario_text
+                                                && reservationStart_datetime = Res.reservationStart_datetime
+                                                && (
+                                                    Created < Res.Created
+                                                    || (Created = Res.Created && ID < Res.ID)
+                                                )
+                                            )
+                                        )
+                                    ) As R,
+            
+                                    // room capacity, looked up by room name
+                                    '_capacity',
+                                    Coalesce(
+                                        LookUp(
+                                            MasterScheduleList,
+                                            LocationRoomName_text = R._sessionRoom,
+                                            RoomCapacityMax_number
+                                        ),
+                                        0
+                                    )
+                                ),
+            
+                                // --- the single branching filter: keep rows for the
+                                //     currently selected view ---
+                                (
+                                    dd_MS_FilterActive.Selected.Value = "Duplicates to Cancel"
+                                    && _earlierCopies >= 1
+                                )
+                                ||
+                                (
+                                    dd_MS_FilterActive.Selected.Value = "Overbooked to Reschedule"
+                                    && _capacity > 0
+                                    && _earlierInSession >= _capacity
+                                )
+                            )
+                    },
+            
+                    // Sort to match the active view: duplicates by email (groups people
+                    // together), overbooked by session start date.
+                    If(
+                        dd_MS_FilterActive.Selected.Value = "Duplicates to Cancel",
+                        SortByColumns(_rows, "studentEmail_text", SortOrder.Ascending),
+                        SortByColumns(_rows, "reservationStart_datetime", SortOrder.Ascending)
+                    )
+                )
+            )
+            ////////////////////////////
+            */
+        Layout: =Layout.Vertical
+        ShowNavigation: =true
+        TabIndex: =1
+        TemplatePadding: =0
+        TemplateSize: =90
+        Width: =Parent.Width - 20
+        X: =10
+        Y: =ctn_MS_Toolbar_1.Y + ctn_MS_Toolbar_1.Height + 5
+        ZIndex: =7
+
+        lbl_MS_RowTitle_1 As label:
+            Color: =RGBA(0, 0, 0, 1)
+            DisabledColor: =RGBA(166, 166, 166, 1)
+            Font: =Font.'Segoe UI'
+            FontWeight: =FontWeight.Bold
+            Height: =(Parent.TemplateHeight / 2)
+            OnSelect: =Select(Parent)
+            PaddingBottom: =0
+            PaddingLeft: =10
+            PaddingRight: =10
+            Size: =12
+            Text: =Upper(ThisItem.studentEmail_text) & " - " & ThisItem.Description & " (" & ThisItem.reservationStart_datetime & "-" & ThisItem.reservationEnd_datetime & ") "
+            Width: =btn_MS_RowDeactivate_1.X - Self.X - 10
+            X: =70
+            ZIndex: =43
+
+        btn_MS_RowEdit_1 As button:
+            BorderColor: =App.Theme.Colors.Primary
+            BorderThickness: =0
+            Color: =App.Theme.Colors.PrimaryForeground
+            DisabledBorderColor: =RGBA(244, 244, 244, 1)
+            Fill: =RGBA(39, 113, 194, 1)
+            Font: =App.Theme.Font
+            FontWeight: =FontWeight.Semibold
+            Height: =45
+            HoverBorderColor: =App.Theme.Colors.Darker10
+            HoverColor: =App.Theme.Colors.PrimaryForeground
+            HoverFill: =ColorFade(Self.Fill, -20%)
+            OnSelect: |-
+                =//Set(var_MS_itemToEdit, ThisItem);
+                Set(
+                    var_MS_itemToEdit,
+                    LookUp(
+                        'Desk Reservations',
+                        ID = ThisItem.ID
+                    )
+                );
+                Set(var_MS_mode, "Edit");
+                Set(var_MS_showAddEdit, true);
+            PressedBorderColor: =App.Theme.Colors.Darker40
+            RadiusBottomLeft: =18
+            RadiusBottomRight: =18
+            RadiusTopLeft: =18
+            RadiusTopRight: =18
+            Text: ="✏️ EDIT"
+            Width: =110
+            X: =btn_MS_RowDeactivate_1.X - Self.Width - 5
+            Y: =(Parent.TemplateHeight / 2) - (Self.Height / 2)
+            ZIndex: =44
+
+        btn_MS_RowDeactivate_1 As button:
+            BorderColor: =App.Theme.Colors.Primary
+            BorderThickness: =0
+            Color: =App.Theme.Colors.PrimaryForeground
+            DisabledBorderColor: =RGBA(244, 244, 244, 1)
+            Fill: |-
+                =If(
+                    Lower(ThisItem.Active_choice.Value) = "true",
+                    RGBA(184, 0, 0, 1),
+                    RGBA(54, 176, 75, 1)
+                )
+            Font: =App.Theme.Font
+            FontWeight: =FontWeight.Semibold
+            Height: =45
+            HoverBorderColor: =App.Theme.Colors.Darker10
+            HoverColor: =App.Theme.Colors.PrimaryForeground
+            HoverFill: =ColorFade(Self.Fill, -20%)
+            OnSelect: |-
+                =Patch(
+                    'Desk Reservations',
+                    LookUp('Desk Reservations', ID = ThisItem.ID),
+                    {
+                        Active_choice: {Value: Text("true")}
+                    }
+                );
+                
+                Refresh('Desk Reservations');
+                
+                ClearCollect(col_MS_Reservations, 'Desk Reservations');
+                
+                Notify(
+                    "Session ID " & ThisItem.ID & " is now " &
+                    If(Lower(ThisItem.Active_choice.Value) = "true", "INACTIVE", "ACTIVE") & ".",
+                    NotificationType.Success,
+                    3000
+                );
+            PressedBorderColor: =App.Theme.Colors.Darker40
+            RadiusBottomLeft: =18
+            RadiusBottomRight: =18
+            RadiusTopLeft: =18
+            RadiusTopRight: =18
+            Text: |+
+                =If(Lower(ThisItem.Active_choice.Value) = "true", "⊘ DEACTIVATE", "✓ ACTIVATE")
+                
+            Width: =150
+            X: =Parent.TemplateWidth - Self.Width - 20
+            Y: =(Parent.TemplateHeight / 2) - (Self.Height / 2)
+            ZIndex: =45
+
+        chk_MS_Select_1 As checkbox:
+            BorderColor: =App.Theme.Colors.Darker40
+            CheckboxBorderColor: =App.Theme.Colors.Primary
+            CheckmarkFill: =App.Theme.Colors.Primary
+            Color: =RGBA(0, 0, 0, 1)
+            Default: =!IsBlank(LookUp(col_MS_Selected, ID = ThisItem.ID))
+            Font: =App.Theme.Font
+            Height: =40
+            OnCheck: =Collect(col_MS_Selected, ThisItem)
+            OnUncheck: =Remove(col_MS_Selected, LookUp(col_MS_Selected, ID = ThisItem.ID))
+            Size: =18
+            Text: =""
+            Width: =50
+            X: =10
+            Y: =(Parent.TemplateHeight / 2) - (Self.Height / 2)
+            ZIndex: =46
+
+        lbl_MS_RowDetail_1 As label:
+            Color: =RGBA(90, 90, 90, 1)
+            DisabledColor: =RGBA(166, 166, 166, 1)
+            Font: =Font.'Segoe UI'
+            Height: =(Parent.TemplateHeight / 2) - 5
+            Italic: =true
+            OnSelect: =Select(Parent)
+            PaddingBottom: =0
+            PaddingLeft: =10
+            PaddingRight: =10
+            PaddingTop: =0
+            Size: =12
+            Text: |-
+                ="Earlier Duplicates: " & ThisItem._earlierCopies & ", Total Copies: " & ThisItem._totalCopies
+            Width: =lbl_MS_RowTitle_1.Width
+            X: =70
+            Y: =lbl_MS_RowTitle_1.Y + lbl_MS_RowTitle_1.Height
+            ZIndex: =47
+
+        Separator_MS_1 As rectangle:
+            BorderColor: =App.Theme.Colors.Darker40
+            Fill: =RGBA(135, 78, 181, 1)
+            Height: =1
+            OnSelect: =Select(Parent)
+            Width: =Parent.TemplateWidth
+            Y: =Parent.TemplateHeight - 1
+            ZIndex: =48
+
+    Rectangle_MS_ConfirmBulkBG_1 As rectangle:
+        BorderColor: =App.Theme.Colors.Darker40
+        Fill: =RGBA(116, 116, 116, 0.85)
+        Height: =Parent.Height
+        Visible: =var_MS_showConfirmBulk
+        Width: =Parent.Width
+        ZIndex: =8
+
+    bgRounded_MS_Confirm_1 As htmlViewer:
+        Height: =280
+        HtmlText: |-
+            ="<div style='border:1px gray;border-radius:8%;height:100%;width:100%;background-color:" & Char(35) & "FCFCFC'></div>"
+        Size: =24
+        Visible: =var_MS_showConfirmBulk
+        Width: =650
+        X: =(Parent.Width / 2) - (Self.Width / 2)
+        Y: =180
+        ZIndex: =9
+
+    lbl_MS_ConfirmText_1 As label:
+        Align: =Align.Center
+        BorderColor: =App.Theme.Colors.Darker40
+        Color: =RGBA(0, 0, 0, 1)
+        Font: =App.Theme.Font
+        FontWeight: =FontWeight.Semibold
+        Height: =120
+        Size: =22
+        Text: ="Deactivate all " & CountRows(col_MS_Selected) & " selected session(s)? Each will be set to inactive."
+        Visible: =var_MS_showConfirmBulk
+        Width: =600
+        X: =(Parent.Width / 2) - (Self.Width / 2)
+        Y: =200
+        ZIndex: =10
+
+    btn_MS_ConfirmBulkCancel_1 As button:
+        BorderColor: =App.Theme.Colors.Primary
+        BorderThickness: =0
+        Fill: =RGBA(128, 128, 128, 1)
+        Font: =App.Theme.Font
+        FontWeight: =FontWeight.Semibold
+        Height: =55
+        HoverFill: =ColorFade(Self.Fill, -20%)
+        OnSelect: =Set(var_MS_showConfirmBulk, false);
+        PressedFill: =App.Theme.Colors.Darker40
+        RadiusBottomLeft: =20
+        RadiusBottomRight: =20
+        RadiusTopLeft: =20
+        RadiusTopRight: =20
+        Size: =14
+        Text: ="CANCEL"
+        Visible: =var_MS_showConfirmBulk
+        Width: =250
+        X: =(Parent.Width / 2) - Self.Width - 15
+        Y: =360
+        ZIndex: =11
+
+    btn_MS_ConfirmBulkApply_1 As button:
+        BorderColor: =App.Theme.Colors.Primary
+        BorderThickness: =0
+        Color: =App.Theme.Colors.PrimaryForeground
+        Fill: =RGBA(184, 0, 0, 1)
+        Font: =App.Theme.Font
+        FontWeight: =FontWeight.Semibold
+        Height: =55
+        HoverFill: =ColorFade(Self.Fill, -20%)
+        OnSelect: |-
+            =// ============================================================
+            // Bulk deactivate: loop selected rows, Patch each one.
+            // ============================================================
+            Set(var_MS_loading, true);
+            ForAll(
+                col_MS_Selected As selRow,
+                Patch(
+                    MasterScheduleList,
+                    LookUp(MasterScheduleList, ID = selRow.ID),
+                    { sessionActive_text: "false" }
+                )
+            );
+            Refresh(MasterScheduleList);
+            ClearCollect(col_MS_Schedule, MasterScheduleList);
+            Clear(col_MS_Selected);
+            Set(var_MS_showConfirmBulk, false);
+            Set(var_MS_loading, false);
+            Notify("Selected sessions have been deactivated.", NotificationType.Success, 4000);
+        PressedFill: =App.Theme.Colors.Darker40
+        RadiusBottomLeft: =20
+        RadiusBottomRight: =20
+        RadiusTopLeft: =20
+        RadiusTopRight: =20
+        Size: =14
+        Text: ="YES, DEACTIVATE"
+        Visible: =var_MS_showConfirmBulk
+        Width: =250
+        X: =(Parent.Width / 2) + 15
+        Y: =360
+        ZIndex: =12
+
+    Rectangle_MS_BulkAddBG_1 As rectangle:
+        BorderColor: =App.Theme.Colors.Darker40
+        Fill: =RGBA(116, 116, 116, 0.9)
+        Height: =Parent.Height
+        Visible: =var_MS_showBulkAdd
+        Width: =Parent.Width
+        ZIndex: =13
+
+    bgRounded_MS_BulkAdd_1 As htmlViewer:
+        Height: =560
+        HtmlText: |-
+            ="<div style='border:1px gray;border-radius:4%;height:100%;width:100%;background-color:" & Char(35) & "FCFCFC'></div>"
+        Size: =24
+        Visible: =var_MS_showBulkAdd
+        Width: =900
+        X: =(Parent.Width / 2) - (Self.Width / 2)
+        Y: =70
+        ZIndex: =14
+
+    lbl_MS_BulkAddTitle_1 As label:
+        BorderColor: =App.Theme.Colors.Darker40
+        Color: =RGBA(0, 0, 0, 1)
+        Font: =App.Theme.Font
+        FontWeight: =FontWeight.Bold
+        Size: =22
+        Text: ="Bulk Add Sessions — paste one session per line"
+        Visible: =var_MS_showBulkAdd
+        Width: =860
+        X: =bgRounded_MS_BulkAdd_1.X + 20
+        Y: =90
+        ZIndex: =15
+
+    lbl_MS_BulkAddHelp_1 As label:
+        BorderColor: =App.Theme.Colors.Darker40
+        Color: =RGBA(184, 0, 0, 1)
+        Font: =App.Theme.Font
+        Height: =70
+        Size: =13
+        Text: |-
+            ="Column order per line (comma-separated): RoleName, ScenarioName, CombinedDateTime, RoleQTY, LocationCombined, TrainingStart, TrainingEnd, TrainingDate, StartTime, EndTime, Duration, DayOfWeek.  Capacity defaults to 18/18/0 and sessionActive to true. Title is auto-built."
+        Visible: =var_MS_showBulkAdd
+        Width: =860
+        X: =bgRounded_MS_BulkAdd_1.X + 20
+        Y: =130
+        ZIndex: =16
+
+    tb_MS_BulkPaste_1 As text:
+        AccessibleLabel: ="Paste CSV rows"
+        BorderColor: =RGBA(179, 179, 179, 1)
+        Color: =RGBA(0, 0, 0, 1)
+        Default: ="Text input"
+        FocusedBorderThickness: =4
+        Font: =Font.'Segoe UI'
+        Height: =280
+        HintText: |-
+            ="Outpatient Provider,Beneficiary Travel,Friday 12/04/2026 @ 2:30 PM - 3:30 PM,2,Building 20 - Room 210,12/04/2026 2:30:00 PM,12/04/2026 3:30:00 PM,12/04/2026,2:30 PM,3:30 PM,1 hours 0 minutes,Friday"
+        HoverBorderColor: =App.Theme.Colors.Darker40
+        Mode: =TextMode.MultiLine
+        Size: =13
+        Visible: =var_MS_showBulkAdd
+        Width: =860
+        X: =bgRounded_MS_BulkAdd_1.X + 20
+        Y: =205
+        ZIndex: =17
+
+    btn_MS_BulkAddCancel_1 As button:
+        BorderColor: =App.Theme.Colors.Primary
+        BorderThickness: =0
+        Fill: =RGBA(128, 128, 128, 1)
+        Font: =App.Theme.Font
+        FontWeight: =FontWeight.Semibold
+        Height: =55
+        HoverFill: =ColorFade(Self.Fill, -20%)
+        OnSelect: |-
+            =Set(var_MS_showBulkAdd, false);
+            Reset(tb_MS_BulkPaste_1);
+        PressedFill: =App.Theme.Colors.Darker40
+        RadiusBottomLeft: =20
+        RadiusBottomRight: =20
+        RadiusTopLeft: =20
+        RadiusTopRight: =20
+        Size: =14
+        Text: ="CANCEL"
+        Visible: =var_MS_showBulkAdd
+        Width: =250
+        X: =bgRounded_MS_BulkAdd_1.X + 20
+        Y: =510
+        ZIndex: =18
+
+    btn_MS_BulkAddApply_1 As button:
+        BorderColor: =App.Theme.Colors.Primary
+        BorderThickness: =0
+        Color: =App.Theme.Colors.PrimaryForeground
+        Fill: =RGBA(135, 78, 181, 1)
+        Font: =App.Theme.Font
+        FontWeight: =FontWeight.Semibold
+        Height: =55
+        HoverFill: =ColorFade(Self.Fill, -20%)
+        OnSelect: |-
+            =// ============================================================
+            // Parse pasted lines -> collection -> ForAll/Patch new items.
+            // Splits on line breaks, then each line on commas.
+            // ============================================================
+            Set(var_MS_loading, true);
+            ClearCollect(
+                col_MS_BulkParsed,
+                ForAll(
+                    Filter(
+                        Split(tb_MS_BulkPaste_1.Text, Char(10)) As rawLine,
+                        Len(Trim(rawLine.Value)) > 0
+                    ) As line,
+                    With(
+                        { parts: Split(Substitute(line.Value, Char(13), ""), ",") },
+                        {
+                            RoleName_text: Trim(Index(parts, 1).Value),
+                            ScenarioName_text: Trim(Index(parts, 2).Value),
+                            TrainingCombinedDateTime_text: Trim(Index(parts, 3).Value),
+                            RoleQTY_number: Value(Trim(Index(parts, 4).Value)),
+                            LocationCombined_text: Trim(Index(parts, 5).Value),
+                            TrainingStart_text: Trim(Index(parts, 6).Value),
+                            TrainingEnd_text: Trim(Index(parts, 7).Value),
+                            TrainingDate_text: Trim(Index(parts, 8).Value),
+                            TrainingStartTime_text: Trim(Index(parts, 9).Value),
+                            TrainingEndTime_text: Trim(Index(parts, 10).Value),
+                            TrainingDuration_text: Trim(Index(parts, 11).Value),
+                            TrainingDayOfWeek_text: Trim(Index(parts, 12).Value)
+                        }
+                    )
+                )
+            );
+            ForAll(
+                col_MS_BulkParsed As r,
+                Patch(
+                    MasterScheduleList,
+                    Defaults(MasterScheduleList),
+                    {
+                        RoleName_text: r.RoleName_text,
+                        ScenarioName_text: r.ScenarioName_text,
+                        TrainingCombinedDateTime_text: r.TrainingCombinedDateTime_text,
+                        sessionActive_text: "true",
+                        RoleQTY_number: r.RoleQTY_number,
+                        LocationBuildingName_text: Trim(First(Split(r.LocationCombined_text, " - ")).Value),
+                        LocationBuildingNumber_number: Value(Trim(Substitute(First(Split(r.LocationCombined_text, " - ")).Value, "Building ", ""))),
+                        LocationRoomName_text: Trim(Last(Split(r.LocationCombined_text, " - ")).Value),
+                        LocationRoomNumber_number: Value(Trim(Substitute(Last(Split(r.LocationCombined_text, " - ")).Value, "Room ", ""))),
+                        RoomCapacityMax_number: 18,
+                        RoomCapacityAvailable_number: 18,
+                        RoomCapacityTaken_number: 0,
+                        LocationCombined_text: r.LocationCombined_text,
+                        TrainingStart_text: r.TrainingStart_text,
+                        TrainingEnd_text: r.TrainingEnd_text,
+                        TrainingDate_text: r.TrainingDate_text,
+                        TrainingDate_date: r.TrainingDate_text,
+                        TrainingStartTime_text: r.TrainingStartTime_text,
+                        TrainingEndTime_text: r.TrainingEndTime_text,
+                        TrainingDuration_text: r.TrainingDuration_text,
+                        TrainingDayOfWeek_text: r.TrainingDayOfWeek_text,
+                        Title: r.RoleName_text & "  --- " & r.ScenarioName_text & " --- " & r.TrainingCombinedDateTime_text
+                    }
+                )
+            );
+            Refresh(MasterScheduleList);
+            ClearCollect(col_MS_Schedule, MasterScheduleList);
+            Set(var_MS_showBulkAdd, false);
+            Reset(tb_MS_BulkPaste_1);
+            Set(var_MS_loading, false);
+            Notify(CountRows(col_MS_BulkParsed) & " new session(s) added.", NotificationType.Success, 5000);
+        PressedFill: =App.Theme.Colors.Darker40
+        RadiusBottomLeft: =20
+        RadiusBottomRight: =20
+        RadiusTopLeft: =20
+        RadiusTopRight: =20
+        Size: =14
+        Text: ="ADD ALL PASTED ROWS"
+        Visible: =var_MS_showBulkAdd
+        Width: =300
+        X: =bgRounded_MS_BulkAdd_1.X + bgRounded_MS_BulkAdd_1.Width - Self.Width - 20
+        Y: =510
+        ZIndex: =19
+
+    Tabs_14 As Tabs:
+        Height: =112
+        X: =528
+        ZIndex: =20
+
+    Preloader_MS_1 As Preloader:
+        Height: =Parent.Height
+        Visible: =var_MS_loading
+        Width: =Parent.Width
+        ZIndex: =21
+
+    Button10_2 As modernButton:
+        BorderStyle: =""
+        Font: =""
+        Height: =33
+        OnSelect: |
+            =// ============================================================
+            // OnSelect: Add all 54 new training rows to MasterScheduleList
+            // Pattern: ForAll(...) over an inline Table() wrapped in a single Patch.
+            // Excludes SharePoint-managed columns: ID, Path, Item Type, RowNumber_number.
+            //
+            // NOTE on TrainingDate_date:
+            //   Written below as a TEXT string (e.g. "12/04/2026") to match your source.
+            //   If that column in SharePoint is a true DATE column, wrap the value in
+            //   DateValue(), e.g.:  TrainingDate_date: DateValue("12/04/2026")
+            //   A find/replace of  TrainingDate_date: "  ->  TrainingDate_date: DateValue("
+            //   (and add the closing paren) will convert them all at once.
+            // ============================================================
+            // ============================================================
+            // STEP 1 of 2: Load the 54 new rows into a local collection.
+            // ============================================================
+            ClearCollect(
+                col_testingAddedNewRows,
+                Table(
+                    {
+                        RoleName_text: "Outpatient Provider",
+                        ScenarioName_text: "Beneficiary Travel",
+                        TrainingCombinedDateTime_text: "Friday 12/04/2026 @ 2:30 PM - 3:30 PM",
+                        sessionActive_text: "true",
+                        RoleQTY_number: 2,
+                        LocationBuildingName_text: "Building 20",
+                        LocationBuildingNumber_number: 20,
+                        LocationRoomName_text: "Room 210",
+                        LocationRoomNumber_number: 210,
+                        RoomCapacityMax_number: 18,
+                        RoomCapacityAvailable_number: 18,
+                        RoomCapacityTaken_number: 0,
+                        LocationCombined_text: "Building 20 - Room 210",
+                        TrainingStart_text: "12/04/2026 2:30:00 PM",
+                        TrainingEnd_text: "12/04/2026 3:30:00 PM",
+                        TrainingDate_text: "12/04/2026",
+                        TrainingDate_date: "12/04/2026",
+                        TrainingStartTime_text: "2:30 PM",
+                        TrainingEndTime_text: "3:30 PM",
+                        TrainingDuration_text: "1 hours 0 minutes",
+                        TrainingDayOfWeek_text: "Friday",
+                        Title: "Outpatient Provider  --- Beneficiary Travel --- Friday 12/04/2026 @ 2:30 PM - 3:30 PM"
+                    },
+                    {
+                        RoleName_text: "Beneficiary Travel Staff",
+                        ScenarioName_text: "Beneficiary Travel",
+                        TrainingCombinedDateTime_text: "Friday 12/04/2026 @ 2:30 PM - 3:30 PM",
+                        sessionActive_text: "true",
+                        RoleQTY_number: 2,
+                        LocationBuildingName_text: "Building 20",
+                        LocationBuildingNumber_number: 20,
+                        LocationRoomName_text: "Room 210",
+                        LocationRoomNumber_number: 210,
+                        RoomCapacityMax_number: 18,
+                        RoomCapacityAvailable_number: 18,
+                        RoomCapacityTaken_number: 0,
+                        LocationCombined_text: "Building 20 - Room 210",
+                        TrainingStart_text: "12/04/2026 2:30:00 PM",
+                        TrainingEnd_text: "12/04/2026 3:30:00 PM",
+                        TrainingDate_text: "12/04/2026",
+                        TrainingDate_date: "12/04/2026",
+                        TrainingStartTime_text: "2:30 PM",
+                        TrainingEndTime_text: "3:30 PM",
+                        TrainingDuration_text: "1 hours 0 minutes",
+                        TrainingDayOfWeek_text: "Friday",
+                        Title: "Beneficiary Travel Staff  --- Beneficiary Travel --- Friday 12/04/2026 @ 2:30 PM - 3:30 PM"
+                    },
+                    {
+                        RoleName_text: "Social Worker or Case Manager",
+                        ScenarioName_text: "Care Coordination and Integrated Case Management",
+                        TrainingCombinedDateTime_text: "Tuesday 11/17/2026 @ 2:00 PM - 3:30 PM",
+                        sessionActive_text: "true",
+                        RoleQTY_number: 1,
+                        LocationBuildingName_text: "Building 20",
+                        LocationBuildingNumber_number: 20,
+                        LocationRoomName_text: "Room 210",
+                        LocationRoomNumber_number: 210,
+                        RoomCapacityMax_number: 18,
+                        RoomCapacityAvailable_number: 18,
+                        RoomCapacityTaken_number: 0,
+                        LocationCombined_text: "Building 20 - Room 210",
+                        TrainingStart_text: "11/17/2026 2:00:00 PM",
+                        TrainingEnd_text: "11/17/2026 3:30:00 PM",
+                        TrainingDate_text: "11/17/2026",
+                        TrainingDate_date: "11/17/2026",
+                        TrainingStartTime_text: "2:00 PM",
+                        TrainingEndTime_text: "3:30 PM",
+                        TrainingDuration_text: "1 hours 30 minutes",
+                        TrainingDayOfWeek_text: "Tuesday",
+                        Title: "Social Worker or Case Manager  --- Care Coordination and Integrated Case Management --- Tuesday 11/17/2026 @ 2:00 PM - 3:30 PM"
+                    },
+                    {
+                        RoleName_text: "Critical Care Nurse",
+                        ScenarioName_text: "Code Stroke",
+                        TrainingCombinedDateTime_text: "Wednesday 11/18/2026 @ 12:30 PM - 3:30 PM",
+                        sessionActive_text: "true",
+                        RoleQTY_number: 5,
+                        LocationBuildingName_text: "Building 20",
+                        LocationBuildingNumber_number: 20,
+                        LocationRoomName_text: "Room 209",
+                        LocationRoomNumber_number: 209,
+                        RoomCapacityMax_number: 18,
+                        RoomCapacityAvailable_number: 18,
+                        RoomCapacityTaken_number: 0,
+                        LocationCombined_text: "Building 20 - Room 209",
+                        TrainingStart_text: "11/18/2026 12:30:00 PM",
+                        TrainingEnd_text: "11/18/2026 3:30:00 PM",
+                        TrainingDate_text: "11/18/2026",
+                        TrainingDate_date: "11/18/2026",
+                        TrainingStartTime_text: "12:30 PM",
+                        TrainingEndTime_text: "3:30 PM",
+                        TrainingDuration_text: "3 hours 0 minutes",
+                        TrainingDayOfWeek_text: "Wednesday",
+                        Title: "Critical Care Nurse  --- Code Stroke --- Wednesday 11/18/2026 @ 12:30 PM - 3:30 PM"
+                    },
+                    {
+                        RoleName_text: "Neurologist",
+                        ScenarioName_text: "Code Stroke",
+                        TrainingCombinedDateTime_text: "Wednesday 11/18/2026 @ 12:30 PM - 3:30 PM",
+                        sessionActive_text: "true",
+                        RoleQTY_number: 5,
+                        LocationBuildingName_text: "Building 20",
+                        LocationBuildingNumber_number: 20,
+                        LocationRoomName_text: "Room 209",
+                        LocationRoomNumber_number: 209,
+                        RoomCapacityMax_number: 18,
+                        RoomCapacityAvailable_number: 18,
+                        RoomCapacityTaken_number: 0,
+                        LocationCombined_text: "Building 20 - Room 209",
+                        TrainingStart_text: "11/18/2026 12:30:00 PM",
+                        TrainingEnd_text: "11/18/2026 3:30:00 PM",
+                        TrainingDate_text: "11/18/2026",
+                        TrainingDate_date: "11/18/2026",
+                        TrainingStartTime_text: "12:30 PM",
+                        TrainingEndTime_text: "3:30 PM",
+                        TrainingDuration_text: "3 hours 0 minutes",
+                        TrainingDayOfWeek_text: "Wednesday",
+                        Title: "Neurologist  --- Code Stroke --- Wednesday 11/18/2026 @ 12:30 PM - 3:30 PM"
+                    },
+                    {
+                        RoleName_text: "Pharmacist",
+                        ScenarioName_text: "Code Stroke",
+                        TrainingCombinedDateTime_text: "Wednesday 11/18/2026 @ 12:30 PM - 3:30 PM",
+                        sessionActive_text: "true",
+                        RoleQTY_number: 5,
+                        LocationBuildingName_text: "Building 20",
+                        LocationBuildingNumber_number: 20,
+                        LocationRoomName_text: "Room 209",
+                        LocationRoomNumber_number: 209,
+                        RoomCapacityMax_number: 18,
+                        RoomCapacityAvailable_number: 18,
+                        RoomCapacityTaken_number: 0,
+                        LocationCombined_text: "Building 20 - Room 209",
+                        TrainingStart_text: "11/18/2026 12:30:00 PM",
+                        TrainingEnd_text: "11/18/2026 3:30:00 PM",
+                        TrainingDate_text: "11/18/2026",
+                        TrainingDate_date: "11/18/2026",
+                        TrainingStartTime_text: "12:30 PM",
+                        TrainingEndTime_text: "3:30 PM",
+                        TrainingDuration_text: "3 hours 0 minutes",
+                        TrainingDayOfWeek_text: "Wednesday",
+                        Title: "Pharmacist  --- Code Stroke --- Wednesday 11/18/2026 @ 12:30 PM - 3:30 PM"
+                    },
+                    {
+                        RoleName_text: "Hospitalist",
+                        ScenarioName_text: "Code Stroke",
+                        TrainingCombinedDateTime_text: "Wednesday 11/18/2026 @ 12:30 PM - 3:30 PM",
+                        sessionActive_text: "true",
+                        RoleQTY_number: 5,
+                        LocationBuildingName_text: "Building 20",
+                        LocationBuildingNumber_number: 20,
+                        LocationRoomName_text: "Room 209",
+                        LocationRoomNumber_number: 209,
+                        RoomCapacityMax_number: 18,
+                        RoomCapacityAvailable_number: 18,
+                        RoomCapacityTaken_number: 0,
+                        LocationCombined_text: "Building 20 - Room 209",
+                        TrainingStart_text: "11/18/2026 12:30:00 PM",
+                        TrainingEnd_text: "11/18/2026 3:30:00 PM",
+                        TrainingDate_text: "11/18/2026",
+                        TrainingDate_date: "11/18/2026",
+                        TrainingStartTime_text: "12:30 PM",
+                        TrainingEndTime_text: "3:30 PM",
+                        TrainingDuration_text: "3 hours 0 minutes",
+                        TrainingDayOfWeek_text: "Wednesday",
+                        Title: "Hospitalist  --- Code Stroke --- Wednesday 11/18/2026 @ 12:30 PM - 3:30 PM"
+                    },
+                    {
+                        RoleName_text: "Inpatient Nurse",
+                        ScenarioName_text: "Code Stroke",
+                        TrainingCombinedDateTime_text: "Wednesday 11/18/2026 @ 12:30 PM - 3:30 PM",
+                        sessionActive_text: "true",
+                        RoleQTY_number: 5,
+                        LocationBuildingName_text: "Building 20",
+                        LocationBuildingNumber_number: 20,
+                        LocationRoomName_text: "Room 209",
+                        LocationRoomNumber_number: 209,
+                        RoomCapacityMax_number: 18,
+                        RoomCapacityAvailable_number: 18,
+                        RoomCapacityTaken_number: 0,
+                        LocationCombined_text: "Building 20 - Room 209",
+                        TrainingStart_text: "11/18/2026 12:30:00 PM",
+                        TrainingEnd_text: "11/18/2026 3:30:00 PM",
+                        TrainingDate_text: "11/18/2026",
+                        TrainingDate_date: "11/18/2026",
+                        TrainingStartTime_text: "12:30 PM",
+                        TrainingEndTime_text: "3:30 PM",
+                        TrainingDuration_text: "3 hours 0 minutes",
+                        TrainingDayOfWeek_text: "Wednesday",
+                        Title: "Inpatient Nurse  --- Code Stroke --- Wednesday 11/18/2026 @ 12:30 PM - 3:30 PM"
+                    },
+                    {
+                        RoleName_text: "Diabetes Educator",
+                        ScenarioName_text: "Diabetes Self-Management Education and Support",
+                        TrainingCombinedDateTime_text: "Monday 10/26/2026 @ 8:30 AM - 10:00 AM",
+                        sessionActive_text: "true",
+                        RoleQTY_number: 2,
+                        LocationBuildingName_text: "Building 20",
+                        LocationBuildingNumber_number: 20,
+                        LocationRoomName_text: "Room 210",
+                        LocationRoomNumber_number: 210,
+                        RoomCapacityMax_number: 18,
+                        RoomCapacityAvailable_number: 18,
+                        RoomCapacityTaken_number: 0,
+                        LocationCombined_text: "Building 20 - Room 210",
+                        TrainingStart_text: "10/26/2026 8:30:00 AM",
+                        TrainingEnd_text: "10/26/2026 10:00:00 AM",
+                        TrainingDate_text: "10/26/2026",
+                        TrainingDate_date: "10/26/2026",
+                        TrainingStartTime_text: "8:30 AM",
+                        TrainingEndTime_text: "10:00 AM",
+                        TrainingDuration_text: "1 hours 30 minutes",
+                        TrainingDayOfWeek_text: "Monday",
+                        Title: "Diabetes Educator  --- Diabetes Self-Management Education and Support --- Monday 10/26/2026 @ 8:30 AM - 10:00 AM"
+                    },
+                    {
+                        RoleName_text: "Medical Support Assistant or Registration and Scheduling Clerk",
+                        ScenarioName_text: "Diabetes Self-Management Education and Support",
+                        TrainingCombinedDateTime_text: "Monday 10/26/2026 @ 8:30 AM - 10:00 AM",
+                        sessionActive_text: "true",
+                        RoleQTY_number: 2,
+                        LocationBuildingName_text: "Building 20",
+                        LocationBuildingNumber_number: 20,
+                        LocationRoomName_text: "Room 210",
+                        LocationRoomNumber_number: 210,
+                        RoomCapacityMax_number: 18,
+                        RoomCapacityAvailable_number: 18,
+                        RoomCapacityTaken_number: 0,
+                        LocationCombined_text: "Building 20 - Room 210",
+                        TrainingStart_text: "10/26/2026 8:30:00 AM",
+                        TrainingEnd_text: "10/26/2026 10:00:00 AM",
+                        TrainingDate_text: "10/26/2026",
+                        TrainingDate_date: "10/26/2026",
+                        TrainingStartTime_text: "8:30 AM",
+                        TrainingEndTime_text: "10:00 AM",
+                        TrainingDuration_text: "1 hours 30 minutes",
+                        TrainingDayOfWeek_text: "Monday",
+                        Title: "Medical Support Assistant or Registration and Scheduling Clerk  --- Diabetes Self-Management Education and Support --- Monday 10/26/2026 @ 8:30 AM - 10:00 AM"
+                    },
+                    {
+                        RoleName_text: "Occupational Health Provider",
+                        ScenarioName_text: "Employee Occupational Health",
+                        TrainingCombinedDateTime_text: "Tuesday 12/01/2026 @ 8:30 AM - 9:30 AM",
+                        sessionActive_text: "true",
+                        RoleQTY_number: 2,
+                        LocationBuildingName_text: "Building 20",
+                        LocationBuildingNumber_number: 20,
+                        LocationRoomName_text: "Room 210",
+                        LocationRoomNumber_number: 210,
+                        RoomCapacityMax_number: 18,
+                        RoomCapacityAvailable_number: 18,
+                        RoomCapacityTaken_number: 0,
+                        LocationCombined_text: "Building 20 - Room 210",
+                        TrainingStart_text: "12/01/2026 8:30:00 AM",
+                        TrainingEnd_text: "12/01/2026 9:30:00 AM",
+                        TrainingDate_text: "12/01/2026",
+                        TrainingDate_date: "12/01/2026",
+                        TrainingStartTime_text: "8:30 AM",
+                        TrainingEndTime_text: "9:30 AM",
+                        TrainingDuration_text: "1 hours 0 minutes",
+                        TrainingDayOfWeek_text: "Tuesday",
+                        Title: "Occupational Health Provider  --- Employee Occupational Health --- Tuesday 12/01/2026 @ 8:30 AM - 9:30 AM"
+                    },
+                    {
+                        RoleName_text: "Hybrid Medical Technician",
+                        ScenarioName_text: "Employee Occupational Health",
+                        TrainingCombinedDateTime_text: "Tuesday 12/01/2026 @ 8:30 AM - 9:30 AM",
+                        sessionActive_text: "true",
+                        RoleQTY_number: 2,
+                        LocationBuildingName_text: "Building 20",
+                        LocationBuildingNumber_number: 20,
+                        LocationRoomName_text: "Room 210",
+                        LocationRoomNumber_number: 210,
+                        RoomCapacityMax_number: 18,
+                        RoomCapacityAvailable_number: 18,
+                        RoomCapacityTaken_number: 0,
+                        LocationCombined_text: "Building 20 - Room 210",
+                        TrainingStart_text: "12/01/2026 8:30:00 AM",
+                        TrainingEnd_text: "12/01/2026 9:30:00 AM",
+                        TrainingDate_text: "12/01/2026",
+                        TrainingDate_date: "12/01/2026",
+                        TrainingStartTime_text: "8:30 AM",
+                        TrainingEndTime_text: "9:30 AM",
+                        TrainingDuration_text: "1 hours 0 minutes",
+                        TrainingDayOfWeek_text: "Tuesday",
+                        Title: "Hybrid Medical Technician  --- Employee Occupational Health --- Tuesday 12/01/2026 @ 8:30 AM - 9:30 AM"
+                    },
+                    {
+                        RoleName_text: "Health Informaiton Management Technician",
+                        ScenarioName_text: "Health Information Management Charge Services",
+                        TrainingCombinedDateTime_text: "Tuesday 12/08/2026 @ 11:00 AM - 12:30 PM",
+                        sessionActive_text: "true",
+                        RoleQTY_number: 4,
+                        LocationBuildingName_text: "Building 20",
+                        LocationBuildingNumber_number: 20,
+                        LocationRoomName_text: "Room 210",
+                        LocationRoomNumber_number: 210,
+                        RoomCapacityMax_number: 18,
+                        RoomCapacityAvailable_number: 18,
+                        RoomCapacityTaken_number: 0,
+                        LocationCombined_text: "Building 20 - Room 210",
+                        TrainingStart_text: "12/08/2026 11:00:00 AM",
+                        TrainingEnd_text: "12/08/2026 12:30:00 PM",
+                        TrainingDate_text: "12/08/2026",
+                        TrainingDate_date: "12/08/2026",
+                        TrainingStartTime_text: "11:00 AM",
+                        TrainingEndTime_text: "12:30 PM",
+                        TrainingDuration_text: "1 hours 30 minutes",
+                        TrainingDayOfWeek_text: "Tuesday",
+                        Title: "Health Informaiton Management Technician  --- Health Information Management Charge Services --- Tuesday 12/08/2026 @ 11:00 AM - 12:30 PM"
+                    },
+                    {
+                        RoleName_text: "Charge Services Team",
+                        ScenarioName_text: "Health Information Management Charge Services",
+                        TrainingCombinedDateTime_text: "Tuesday 12/08/2026 @ 11:00 AM - 12:30 PM",
+                        sessionActive_text: "true",
+                        RoleQTY_number: 4,
+                        LocationBuildingName_text: "Building 20",
+                        LocationBuildingNumber_number: 20,
+                        LocationRoomName_text: "Room 210",
+                        LocationRoomNumber_number: 210,
+                        RoomCapacityMax_number: 18,
+                        RoomCapacityAvailable_number: 18,
+                        RoomCapacityTaken_number: 0,
+                        LocationCombined_text: "Building 20 - Room 210",
+                        TrainingStart_text: "12/08/2026 11:00:00 AM",
+                        TrainingEnd_text: "12/08/2026 12:30:00 PM",
+                        TrainingDate_text: "12/08/2026",
+                        TrainingDate_date: "12/08/2026",
+                        TrainingStartTime_text: "11:00 AM",
+                        TrainingEndTime_text: "12:30 PM",
+                        TrainingDuration_text: "1 hours 30 minutes",
+                        TrainingDayOfWeek_text: "Tuesday",
+                        Title: "Charge Services Team  --- Health Information Management Charge Services --- Tuesday 12/08/2026 @ 11:00 AM - 12:30 PM"
+                    },
+                    {
+                        RoleName_text: "Health Information Management Coder",
+                        ScenarioName_text: "Health Information Management Charge Services",
+                        TrainingCombinedDateTime_text: "Tuesday 12/08/2026 @ 11:00 AM - 12:30 PM",
+                        sessionActive_text: "true",
+                        RoleQTY_number: 4,
+                        LocationBuildingName_text: "Building 20",
+                        LocationBuildingNumber_number: 20,
+                        LocationRoomName_text: "Room 210",
+                        LocationRoomNumber_number: 210,
+                        RoomCapacityMax_number: 18,
+                        RoomCapacityAvailable_number: 18,
+                        RoomCapacityTaken_number: 0,
+                        LocationCombined_text: "Building 20 - Room 210",
+                        TrainingStart_text: "12/08/2026 11:00:00 AM",
+                        TrainingEnd_text: "12/08/2026 12:30:00 PM",
+                        TrainingDate_text: "12/08/2026",
+                        TrainingDate_date: "12/08/2026",
+                        TrainingStartTime_text: "11:00 AM",
+                        TrainingEndTime_text: "12:30 PM",
+                        TrainingDuration_text: "1 hours 30 minutes",
+                        TrainingDayOfWeek_text: "Tuesday",
+                        Title: "Health Information Management Coder  --- Health Information Management Charge Services --- Tuesday 12/08/2026 @ 11:00 AM - 12:30 PM"
+                    },
+                    {
+                        RoleName_text: "Primary Care Provider",
+                        ScenarioName_text: "Health Information Management Charge Services",
+                        TrainingCombinedDateTime_text: "Tuesday 12/08/2026 @ 11:00 AM - 12:30 PM",
+                        sessionActive_text: "true",
+                        RoleQTY_number: 4,
+                        LocationBuildingName_text: "Building 20",
+                        LocationBuildingNumber_number: 20,
+                        LocationRoomName_text: "Room 210",
+                        LocationRoomNumber_number: 210,
+                        RoomCapacityMax_number: 18,
+                        RoomCapacityAvailable_number: 18,
+                        RoomCapacityTaken_number: 0,
+                        LocationCombined_text: "Building 20 - Room 210",
+                        TrainingStart_text: "12/08/2026 11:00:00 AM",
+                        TrainingEnd_text: "12/08/2026 12:30:00 PM",
+                        TrainingDate_text: "12/08/2026",
+                        TrainingDate_date: "12/08/2026",
+                        TrainingStartTime_text: "11:00 AM",
+                        TrainingEndTime_text: "12:30 PM",
+                        TrainingDuration_text: "1 hours 30 minutes",
+                        TrainingDayOfWeek_text: "Tuesday",
+                        Title: "Primary Care Provider  --- Health Information Management Charge Services --- Tuesday 12/08/2026 @ 11:00 AM - 12:30 PM"
+                    },
+                    {
+                        RoleName_text: "Health Promotion and Disease Prevention Clinician",
+                        ScenarioName_text: "Health Promotion and Disease Prevention",
+                        TrainingCombinedDateTime_text: "Tuesday 10/27/2026 @ 8:30 AM - 10:00 AM",
+                        sessionActive_text: "true",
+                        RoleQTY_number: 2,
+                        LocationBuildingName_text: "Building 20",
+                        LocationBuildingNumber_number: 20,
+                        LocationRoomName_text: "Room 210",
+                        LocationRoomNumber_number: 210,
+                        RoomCapacityMax_number: 18,
+                        RoomCapacityAvailable_number: 18,
+                        RoomCapacityTaken_number: 0,
+                        LocationCombined_text: "Building 20 - Room 210",
+                        TrainingStart_text: "10/27/2026 8:30:00 AM",
+                        TrainingEnd_text: "10/27/2026 10:00:00 AM",
+                        TrainingDate_text: "10/27/2026",
+                        TrainingDate_date: "10/27/2026",
+                        TrainingStartTime_text: "8:30 AM",
+                        TrainingEndTime_text: "10:00 AM",
+                        TrainingDuration_text: "1 hours 30 minutes",
+                        TrainingDayOfWeek_text: "Tuesday",
+                        Title: "Health Promotion and Disease Prevention Clinician  --- Health Promotion and Disease Prevention --- Tuesday 10/27/2026 @ 8:30 AM - 10:00 AM"
+                    },
+                    {
+                        RoleName_text: "Medical Support Assistant or Registration and Scheduling Clerk",
+                        ScenarioName_text: "Health Promotion and Disease Prevention",
+                        TrainingCombinedDateTime_text: "Tuesday 10/27/2026 @ 8:30 AM - 10:00 AM",
+                        sessionActive_text: "true",
+                        RoleQTY_number: 2,
+                        LocationBuildingName_text: "Building 20",
+                        LocationBuildingNumber_number: 20,
+                        LocationRoomName_text: "Room 210",
+                        LocationRoomNumber_number: 210,
+                        RoomCapacityMax_number: 18,
+                        RoomCapacityAvailable_number: 18,
+                        RoomCapacityTaken_number: 0,
+                        LocationCombined_text: "Building 20 - Room 210",
+                        TrainingStart_text: "10/27/2026 8:30:00 AM",
+                        TrainingEnd_text: "10/27/2026 10:00:00 AM",
+                        TrainingDate_text: "10/27/2026",
+                        TrainingDate_date: "10/27/2026",
+                        TrainingStartTime_text: "8:30 AM",
+                        TrainingEndTime_text: "10:00 AM",
+                        TrainingDuration_text: "1 hours 30 minutes",
+                        TrainingDayOfWeek_text: "Tuesday",
+                        Title: "Medical Support Assistant or Registration and Scheduling Clerk  --- Health Promotion and Disease Prevention --- Tuesday 10/27/2026 @ 8:30 AM - 10:00 AM"
+                    },
+                    {
+                        RoleName_text: "Research Coordinator",
+                        ScenarioName_text: "Infection Control Worklist",
+                        TrainingCombinedDateTime_text: "Tuesday 10/27/2026 @ 2:00 PM - 4:00 PM",
+                        sessionActive_text: "true",
+                        RoleQTY_number: 4,
+                        LocationBuildingName_text: "Building 20",
+                        LocationBuildingNumber_number: 20,
+                        LocationRoomName_text: "Room 204",
+                        LocationRoomNumber_number: 204,
+                        RoomCapacityMax_number: 18,
+                        RoomCapacityAvailable_number: 18,
+                        RoomCapacityTaken_number: 0,
+                        LocationCombined_text: "Building 20 - Room 204",
+                        TrainingStart_text: "10/27/2026 2:00:00 PM",
+                        TrainingEnd_text: "10/27/2026 4:00:00 PM",
+                        TrainingDate_text: "10/27/2026",
+                        TrainingDate_date: "10/27/2026",
+                        TrainingStartTime_text: "2:00 PM",
+                        TrainingEndTime_text: "4:00 PM",
+                        TrainingDuration_text: "2 hours 0 minutes",
+                        TrainingDayOfWeek_text: "Tuesday",
+                        Title: "Research Coordinator  --- Infection Control Worklist --- Tuesday 10/27/2026 @ 2:00 PM - 4:00 PM"
+                    },
+                    {
+                        RoleName_text: "Research Coordinator",
+                        ScenarioName_text: "Infection Control Worklist",
+                        TrainingCombinedDateTime_text: "Thursday 11/19/2026 @ 11:00 AM - 1:00 PM",
+                        sessionActive_text: "true",
+                        RoleQTY_number: 4,
+                        LocationBuildingName_text: "Building 20",
+                        LocationBuildingNumber_number: 20,
+                        LocationRoomName_text: "Room 209",
+                        LocationRoomNumber_number: 209,
+                        RoomCapacityMax_number: 18,
+                        RoomCapacityAvailable_number: 18,
+                        RoomCapacityTaken_number: 0,
+                        LocationCombined_text: "Building 20 - Room 209",
+                        TrainingStart_text: "11/19/2026 11:00:00 AM",
+                        TrainingEnd_text: "11/19/2026 1:00:00 PM",
+                        TrainingDate_text: "11/19/2026",
+                        TrainingDate_date: "11/19/2026",
+                        TrainingStartTime_text: "11:00 AM",
+                        TrainingEndTime_text: "1:00 PM",
+                        TrainingDuration_text: "2 hours 0 minutes",
+                        TrainingDayOfWeek_text: "Thursday",
+                        Title: "Research Coordinator  --- Infection Control Worklist --- Thursday 11/19/2026 @ 11:00 AM - 1:00 PM"
+                    },
+                    {
+                        RoleName_text: "Research Coordinator",
+                        ScenarioName_text: "Infection Control Worklist",
+                        TrainingCombinedDateTime_text: "Monday 11/30/2026 @ 1:30 PM - 3:30 PM",
+                        sessionActive_text: "true",
+                        RoleQTY_number: 4,
+                        LocationBuildingName_text: "Building 20",
+                        LocationBuildingNumber_number: 20,
+                        LocationRoomName_text: "Room 205",
+                        LocationRoomNumber_number: 205,
+                        RoomCapacityMax_number: 18,
+                        RoomCapacityAvailable_number: 18,
+                        RoomCapacityTaken_number: 0,
+                        LocationCombined_text: "Building 20 - Room 205",
+                        TrainingStart_text: "11/30/2026 1:30:00 PM",
+                        TrainingEnd_text: "11/30/2026 3:30:00 PM",
+                        TrainingDate_text: "11/30/2026",
+                        TrainingDate_date: "11/30/2026",
+                        TrainingStartTime_text: "1:30 PM",
+                        TrainingEndTime_text: "3:30 PM",
+                        TrainingDuration_text: "2 hours 0 minutes",
+                        TrainingDayOfWeek_text: "Monday",
+                        Title: "Research Coordinator  --- Infection Control Worklist --- Monday 11/30/2026 @ 1:30 PM - 3:30 PM"
+                    },
+                    {
+                        RoleName_text: "Research Coordinator",
+                        ScenarioName_text: "Infection Control Worklist",
+                        TrainingCombinedDateTime_text: "Tuesday 12/01/2026 @ 1:30 PM - 3:30 PM",
+                        sessionActive_text: "true",
+                        RoleQTY_number: 4,
+                        LocationBuildingName_text: "Building 20",
+                        LocationBuildingNumber_number: 20,
+                        LocationRoomName_text: "Room 209",
+                        LocationRoomNumber_number: 209,
+                        RoomCapacityMax_number: 18,
+                        RoomCapacityAvailable_number: 18,
+                        RoomCapacityTaken_number: 0,
+                        LocationCombined_text: "Building 20 - Room 209",
+                        TrainingStart_text: "12/01/2026 1:30:00 PM",
+                        TrainingEnd_text: "12/01/2026 3:30:00 PM",
+                        TrainingDate_text: "12/01/2026",
+                        TrainingDate_date: "12/01/2026",
+                        TrainingStartTime_text: "1:30 PM",
+                        TrainingEndTime_text: "3:30 PM",
+                        TrainingDuration_text: "2 hours 0 minutes",
+                        TrainingDayOfWeek_text: "Tuesday",
+                        Title: "Research Coordinator  --- Infection Control Worklist --- Tuesday 12/01/2026 @ 1:30 PM - 3:30 PM"
+                    },
+                    {
+                        RoleName_text: "Radiology Technologist",
+                        ScenarioName_text: "Magnetic Resonance Imaging",
+                        TrainingCombinedDateTime_text: "Wednesday 12/09/2026 @ 2:00 PM - 3:30 PM",
+                        sessionActive_text: "true",
+                        RoleQTY_number: 3,
+                        LocationBuildingName_text: "Building 20",
+                        LocationBuildingNumber_number: 20,
+                        LocationRoomName_text: "Room 210",
+                        LocationRoomNumber_number: 210,
+                        RoomCapacityMax_number: 18,
+                        RoomCapacityAvailable_number: 18,
+                        RoomCapacityTaken_number: 0,
+                        LocationCombined_text: "Building 20 - Room 210",
+                        TrainingStart_text: "12/09/2026 2:00:00 PM",
+                        TrainingEnd_text: "12/09/2026 3:30:00 PM",
+                        TrainingDate_text: "12/09/2026",
+                        TrainingDate_date: "12/09/2026",
+                        TrainingStartTime_text: "2:00 PM",
+                        TrainingEndTime_text: "3:30 PM",
+                        TrainingDuration_text: "1 hours 30 minutes",
+                        TrainingDayOfWeek_text: "Wednesday",
+                        Title: "Radiology Technologist  --- Magnetic Resonance Imaging --- Wednesday 12/09/2026 @ 2:00 PM - 3:30 PM"
+                    },
+                    {
+                        RoleName_text: "Radiologist",
+                        ScenarioName_text: "Magnetic Resonance Imaging",
+                        TrainingCombinedDateTime_text: "Wednesday 12/09/2026 @ 2:00 PM - 3:30 PM",
+                        sessionActive_text: "true",
+                        RoleQTY_number: 3,
+                        LocationBuildingName_text: "Building 20",
+                        LocationBuildingNumber_number: 20,
+                        LocationRoomName_text: "Room 210",
+                        LocationRoomNumber_number: 210,
+                        RoomCapacityMax_number: 18,
+                        RoomCapacityAvailable_number: 18,
+                        RoomCapacityTaken_number: 0,
+                        LocationCombined_text: "Building 20 - Room 210",
+                        TrainingStart_text: "12/09/2026 2:00:00 PM",
+                        TrainingEnd_text: "12/09/2026 3:30:00 PM",
+                        TrainingDate_text: "12/09/2026",
+                        TrainingDate_date: "12/09/2026",
+                        TrainingStartTime_text: "2:00 PM",
+                        TrainingEndTime_text: "3:30 PM",
+                        TrainingDuration_text: "1 hours 30 minutes",
+                        TrainingDayOfWeek_text: "Wednesday",
+                        Title: "Radiologist  --- Magnetic Resonance Imaging --- Wednesday 12/09/2026 @ 2:00 PM - 3:30 PM"
+                    },
+                    {
+                        RoleName_text: "Radiology Clerk",
+                        ScenarioName_text: "Magnetic Resonance Imaging",
+                        TrainingCombinedDateTime_text: "Wednesday 12/09/2026 @ 2:00 PM - 3:30 PM",
+                        sessionActive_text: "true",
+                        RoleQTY_number: 3,
+                        LocationBuildingName_text: "Building 20",
+                        LocationBuildingNumber_number: 20,
+                        LocationRoomName_text: "Room 210",
+                        LocationRoomNumber_number: 210,
+                        RoomCapacityMax_number: 18,
+                        RoomCapacityAvailable_number: 18,
+                        RoomCapacityTaken_number: 0,
+                        LocationCombined_text: "Building 20 - Room 210",
+                        TrainingStart_text: "12/09/2026 2:00:00 PM",
+                        TrainingEnd_text: "12/09/2026 3:30:00 PM",
+                        TrainingDate_text: "12/09/2026",
+                        TrainingDate_date: "12/09/2026",
+                        TrainingStartTime_text: "2:00 PM",
+                        TrainingEndTime_text: "3:30 PM",
+                        TrainingDuration_text: "1 hours 30 minutes",
+                        TrainingDayOfWeek_text: "Wednesday",
+                        Title: "Radiology Clerk  --- Magnetic Resonance Imaging --- Wednesday 12/09/2026 @ 2:00 PM - 3:30 PM"
+                    },
+                    {
+                        RoleName_text: "Outpatient Nurse",
+                        ScenarioName_text: "Mass Vaccination",
+                        TrainingCombinedDateTime_text: "Monday 10/26/2026 @ 8:30 AM - 9:30 AM",
+                        sessionActive_text: "true",
+                        RoleQTY_number: 2,
+                        LocationBuildingName_text: "Building 20",
+                        LocationBuildingNumber_number: 20,
+                        LocationRoomName_text: "Room 209",
+                        LocationRoomNumber_number: 209,
+                        RoomCapacityMax_number: 18,
+                        RoomCapacityAvailable_number: 18,
+                        RoomCapacityTaken_number: 0,
+                        LocationCombined_text: "Building 20 - Room 209",
+                        TrainingStart_text: "10/26/2026 8:30:00 AM",
+                        TrainingEnd_text: "10/26/2026 9:30:00 AM",
+                        TrainingDate_text: "10/26/2026",
+                        TrainingDate_date: "10/26/2026",
+                        TrainingStartTime_text: "8:30 AM",
+                        TrainingEndTime_text: "9:30 AM",
+                        TrainingDuration_text: "1 hours 0 minutes",
+                        TrainingDayOfWeek_text: "Monday",
+                        Title: "Outpatient Nurse  --- Mass Vaccination --- Monday 10/26/2026 @ 8:30 AM - 9:30 AM"
+                    },
+                    {
+                        RoleName_text: "Medical Support Assistant or Registration and Scheduling Clerk",
+                        ScenarioName_text: "Mass Vaccination",
+                        TrainingCombinedDateTime_text: "Monday 10/26/2026 @ 8:30 AM - 9:30 AM",
+                        sessionActive_text: "true",
+                        RoleQTY_number: 2,
+                        LocationBuildingName_text: "Building 20",
+                        LocationBuildingNumber_number: 20,
+                        LocationRoomName_text: "Room 209",
+                        LocationRoomNumber_number: 209,
+                        RoomCapacityMax_number: 18,
+                        RoomCapacityAvailable_number: 18,
+                        RoomCapacityTaken_number: 0,
+                        LocationCombined_text: "Building 20 - Room 209",
+                        TrainingStart_text: "10/26/2026 8:30:00 AM",
+                        TrainingEnd_text: "10/26/2026 9:30:00 AM",
+                        TrainingDate_text: "10/26/2026",
+                        TrainingDate_date: "10/26/2026",
+                        TrainingStartTime_text: "8:30 AM",
+                        TrainingEndTime_text: "9:30 AM",
+                        TrainingDuration_text: "1 hours 0 minutes",
+                        TrainingDayOfWeek_text: "Monday",
+                        Title: "Medical Support Assistant or Registration and Scheduling Clerk  --- Mass Vaccination --- Monday 10/26/2026 @ 8:30 AM - 9:30 AM"
+                    },
+                    {
+                        RoleName_text: "Medical Support Assistant or Registration and Scheduling Clerk",
+                        ScenarioName_text: "MOVE Weight Management",
+                        TrainingCombinedDateTime_text: "Wednesday 11/18/2026 @ 2:30 PM - 4:00 PM",
+                        sessionActive_text: "true",
+                        RoleQTY_number: 2,
+                        LocationBuildingName_text: "Building 20",
+                        LocationBuildingNumber_number: 20,
+                        LocationRoomName_text: "Room 210",
+                        LocationRoomNumber_number: 210,
+                        RoomCapacityMax_number: 18,
+                        RoomCapacityAvailable_number: 18,
+                        RoomCapacityTaken_number: 0,
+                        LocationCombined_text: "Building 20 - Room 210",
+                        TrainingStart_text: "11/18/2026 2:30:00 PM",
+                        TrainingEnd_text: "11/18/2026 4:00:00 PM",
+                        TrainingDate_text: "11/18/2026",
+                        TrainingDate_date: "11/18/2026",
+                        TrainingStartTime_text: "2:30 PM",
+                        TrainingEndTime_text: "4:00 PM",
+                        TrainingDuration_text: "1 hours 30 minutes",
+                        TrainingDayOfWeek_text: "Wednesday",
+                        Title: "Medical Support Assistant or Registration and Scheduling Clerk  --- MOVE Weight Management --- Wednesday 11/18/2026 @ 2:30 PM - 4:00 PM"
+                    },
+                    {
+                        RoleName_text: "Dietitian or MOVE! Staff",
+                        ScenarioName_text: "MOVE Weight Management",
+                        TrainingCombinedDateTime_text: "Wednesday 11/18/2026 @ 2:30 PM - 4:00 PM",
+                        sessionActive_text: "true",
+                        RoleQTY_number: 2,
+                        LocationBuildingName_text: "Building 20",
+                        LocationBuildingNumber_number: 20,
+                        LocationRoomName_text: "Room 210",
+                        LocationRoomNumber_number: 210,
+                        RoomCapacityMax_number: 18,
+                        RoomCapacityAvailable_number: 18,
+                        RoomCapacityTaken_number: 0,
+                        LocationCombined_text: "Building 20 - Room 210",
+                        TrainingStart_text: "11/18/2026 2:30:00 PM",
+                        TrainingEnd_text: "11/18/2026 4:00:00 PM",
+                        TrainingDate_text: "11/18/2026",
+                        TrainingDate_date: "11/18/2026",
+                        TrainingStartTime_text: "2:30 PM",
+                        TrainingEndTime_text: "4:00 PM",
+                        TrainingDuration_text: "1 hours 30 minutes",
+                        TrainingDayOfWeek_text: "Wednesday",
+                        Title: "Dietitian or MOVE! Staff  --- MOVE Weight Management --- Wednesday 11/18/2026 @ 2:30 PM - 4:00 PM"
+                    },
+                    {
+                        RoleName_text: "Social Worker",
+                        ScenarioName_text: "Oncology Office Visit",
+                        TrainingCombinedDateTime_text: "Tuesday 11/17/2026 @ 2:00 PM - 4:00 PM",
+                        sessionActive_text: "true",
+                        RoleQTY_number: 4,
+                        LocationBuildingName_text: "Building 20",
+                        LocationBuildingNumber_number: 20,
+                        LocationRoomName_text: "Room 209",
+                        LocationRoomNumber_number: 209,
+                        RoomCapacityMax_number: 18,
+                        RoomCapacityAvailable_number: 18,
+                        RoomCapacityTaken_number: 0,
+                        LocationCombined_text: "Building 20 - Room 209",
+                        TrainingStart_text: "11/17/2026 2:00:00 PM",
+                        TrainingEnd_text: "11/17/2026 4:00:00 PM",
+                        TrainingDate_text: "11/17/2026",
+                        TrainingDate_date: "11/17/2026",
+                        TrainingStartTime_text: "2:00 PM",
+                        TrainingEndTime_text: "4:00 PM",
+                        TrainingDuration_text: "2 hours 0 minutes",
+                        TrainingDayOfWeek_text: "Tuesday",
+                        Title: "Social Worker  --- Oncology Office Visit --- Tuesday 11/17/2026 @ 2:00 PM - 4:00 PM"
+                    },
+                    {
+                        RoleName_text: "Social Worker",
+                        ScenarioName_text: "Oncology Office Visit",
+                        TrainingCombinedDateTime_text: "Friday 11/20/2026 @ 12:30 PM - 2:30 PM",
+                        sessionActive_text: "true",
+                        RoleQTY_number: 4,
+                        LocationBuildingName_text: "Building 20",
+                        LocationBuildingNumber_number: 20,
+                        LocationRoomName_text: "Room 209",
+                        LocationRoomNumber_number: 209,
+                        RoomCapacityMax_number: 18,
+                        RoomCapacityAvailable_number: 18,
+                        RoomCapacityTaken_number: 0,
+                        LocationCombined_text: "Building 20 - Room 209",
+                        TrainingStart_text: "11/20/2026 12:30:00 PM",
+                        TrainingEnd_text: "11/20/2026 2:30:00 PM",
+                        TrainingDate_text: "11/20/2026",
+                        TrainingDate_date: "11/20/2026",
+                        TrainingStartTime_text: "12:30 PM",
+                        TrainingEndTime_text: "2:30 PM",
+                        TrainingDuration_text: "2 hours 0 minutes",
+                        TrainingDayOfWeek_text: "Friday",
+                        Title: "Social Worker  --- Oncology Office Visit --- Friday 11/20/2026 @ 12:30 PM - 2:30 PM"
+                    },
+                    {
+                        RoleName_text: "Outpatient Nurse",
+                        ScenarioName_text: "Outpatient Nurse Immunization Visit",
+                        TrainingCombinedDateTime_text: "Tuesday 10/27/2026 @ 3:00 PM - 4:00 PM",
+                        sessionActive_text: "true",
+                        RoleQTY_number: 2,
+                        LocationBuildingName_text: "Building 20",
+                        LocationBuildingNumber_number: 20,
+                        LocationRoomName_text: "Room 210",
+                        LocationRoomNumber_number: 210,
+                        RoomCapacityMax_number: 18,
+                        RoomCapacityAvailable_number: 18,
+                        RoomCapacityTaken_number: 0,
+                        LocationCombined_text: "Building 20 - Room 210",
+                        TrainingStart_text: "10/27/2026 3:00:00 PM",
+                        TrainingEnd_text: "10/27/2026 4:00:00 PM",
+                        TrainingDate_text: "10/27/2026",
+                        TrainingDate_date: "10/27/2026",
+                        TrainingStartTime_text: "3:00 PM",
+                        TrainingEndTime_text: "4:00 PM",
+                        TrainingDuration_text: "1 hours 0 minutes",
+                        TrainingDayOfWeek_text: "Tuesday",
+                        Title: "Outpatient Nurse  --- Outpatient Nurse Immunization Visit --- Tuesday 10/27/2026 @ 3:00 PM - 4:00 PM"
+                    },
+                    {
+                        RoleName_text: "Medical Support Assistant or Registration and Scheduling Clerk",
+                        ScenarioName_text: "Outpatient Nurse Immunization Visit",
+                        TrainingCombinedDateTime_text: "Tuesday 10/27/2026 @ 3:00 PM - 4:00 PM",
+                        sessionActive_text: "true",
+                        RoleQTY_number: 2,
+                        LocationBuildingName_text: "Building 20",
+                        LocationBuildingNumber_number: 20,
+                        LocationRoomName_text: "Room 210",
+                        LocationRoomNumber_number: 210,
+                        RoomCapacityMax_number: 18,
+                        RoomCapacityAvailable_number: 18,
+                        RoomCapacityTaken_number: 0,
+                        LocationCombined_text: "Building 20 - Room 210",
+                        TrainingStart_text: "10/27/2026 3:00:00 PM",
+                        TrainingEnd_text: "10/27/2026 4:00:00 PM",
+                        TrainingDate_text: "10/27/2026",
+                        TrainingDate_date: "10/27/2026",
+                        TrainingStartTime_text: "3:00 PM",
+                        TrainingEndTime_text: "4:00 PM",
+                        TrainingDuration_text: "1 hours 0 minutes",
+                        TrainingDayOfWeek_text: "Tuesday",
+                        Title: "Medical Support Assistant or Registration and Scheduling Clerk  --- Outpatient Nurse Immunization Visit --- Tuesday 10/27/2026 @ 3:00 PM - 4:00 PM"
+                    },
+                    {
+                        RoleName_text: "Urology Provider",
+                        ScenarioName_text: "Outpatient Urology Procedure",
+                        TrainingCombinedDateTime_text: "Friday 12/04/2026 @ 11:00 AM - 12:30 PM",
+                        sessionActive_text: "true",
+                        RoleQTY_number: 5,
+                        LocationBuildingName_text: "Building 20",
+                        LocationBuildingNumber_number: 20,
+                        LocationRoomName_text: "Room 210",
+                        LocationRoomNumber_number: 210,
+                        RoomCapacityMax_number: 18,
+                        RoomCapacityAvailable_number: 18,
+                        RoomCapacityTaken_number: 0,
+                        LocationCombined_text: "Building 20 - Room 210",
+                        TrainingStart_text: "12/04/2026 11:00:00 AM",
+                        TrainingEnd_text: "12/04/2026 12:30:00 PM",
+                        TrainingDate_text: "12/04/2026",
+                        TrainingDate_date: "12/04/2026",
+                        TrainingStartTime_text: "11:00 AM",
+                        TrainingEndTime_text: "12:30 PM",
+                        TrainingDuration_text: "1 hours 30 minutes",
+                        TrainingDayOfWeek_text: "Friday",
+                        Title: "Urology Provider  --- Outpatient Urology Procedure --- Friday 12/04/2026 @ 11:00 AM - 12:30 PM"
+                    },
+                    {
+                        RoleName_text: "Medical Support Assistant or Registration and Scheduling Clerk",
+                        ScenarioName_text: "Outpatient Urology Procedure",
+                        TrainingCombinedDateTime_text: "Friday 12/04/2026 @ 11:00 AM - 12:30 PM",
+                        sessionActive_text: "true",
+                        RoleQTY_number: 5,
+                        LocationBuildingName_text: "Building 20",
+                        LocationBuildingNumber_number: 20,
+                        LocationRoomName_text: "Room 210",
+                        LocationRoomNumber_number: 210,
+                        RoomCapacityMax_number: 18,
+                        RoomCapacityAvailable_number: 18,
+                        RoomCapacityTaken_number: 0,
+                        LocationCombined_text: "Building 20 - Room 210",
+                        TrainingStart_text: "12/04/2026 11:00:00 AM",
+                        TrainingEnd_text: "12/04/2026 12:30:00 PM",
+                        TrainingDate_text: "12/04/2026",
+                        TrainingDate_date: "12/04/2026",
+                        TrainingStartTime_text: "11:00 AM",
+                        TrainingEndTime_text: "12:30 PM",
+                        TrainingDuration_text: "1 hours 30 minutes",
+                        TrainingDayOfWeek_text: "Friday",
+                        Title: "Medical Support Assistant or Registration and Scheduling Clerk  --- Outpatient Urology Procedure --- Friday 12/04/2026 @ 11:00 AM - 12:30 PM"
+                    },
+                    {
+                        RoleName_text: "Health Information Management Coder",
+                        ScenarioName_text: "Outpatient Urology Procedure",
+                        TrainingCombinedDateTime_text: "Friday 12/04/2026 @ 11:00 AM - 12:30 PM",
+                        sessionActive_text: "true",
+                        RoleQTY_number: 5,
+                        LocationBuildingName_text: "Building 20",
+                        LocationBuildingNumber_number: 20,
+                        LocationRoomName_text: "Room 210",
+                        LocationRoomNumber_number: 210,
+                        RoomCapacityMax_number: 18,
+                        RoomCapacityAvailable_number: 18,
+                        RoomCapacityTaken_number: 0,
+                        LocationCombined_text: "Building 20 - Room 210",
+                        TrainingStart_text: "12/04/2026 11:00:00 AM",
+                        TrainingEnd_text: "12/04/2026 12:30:00 PM",
+                        TrainingDate_text: "12/04/2026",
+                        TrainingDate_date: "12/04/2026",
+                        TrainingStartTime_text: "11:00 AM",
+                        TrainingEndTime_text: "12:30 PM",
+                        TrainingDuration_text: "1 hours 30 minutes",
+                        TrainingDayOfWeek_text: "Friday",
+                        Title: "Health Information Management Coder  --- Outpatient Urology Procedure --- Friday 12/04/2026 @ 11:00 AM - 12:30 PM"
+                    },
+                    {
+                        RoleName_text: "Charge Services Team",
+                        ScenarioName_text: "Outpatient Urology Procedure",
+                        TrainingCombinedDateTime_text: "Friday 12/04/2026 @ 11:00 AM - 12:30 PM",
+                        sessionActive_text: "true",
+                        RoleQTY_number: 5,
+                        LocationBuildingName_text: "Building 20",
+                        LocationBuildingNumber_number: 20,
+                        LocationRoomName_text: "Room 210",
+                        LocationRoomNumber_number: 210,
+                        RoomCapacityMax_number: 18,
+                        RoomCapacityAvailable_number: 18,
+                        RoomCapacityTaken_number: 0,
+                        LocationCombined_text: "Building 20 - Room 210",
+                        TrainingStart_text: "12/04/2026 11:00:00 AM",
+                        TrainingEnd_text: "12/04/2026 12:30:00 PM",
+                        TrainingDate_text: "12/04/2026",
+                        TrainingDate_date: "12/04/2026",
+                        TrainingStartTime_text: "11:00 AM",
+                        TrainingEndTime_text: "12:30 PM",
+                        TrainingDuration_text: "1 hours 30 minutes",
+                        TrainingDayOfWeek_text: "Friday",
+                        Title: "Charge Services Team  --- Outpatient Urology Procedure --- Friday 12/04/2026 @ 11:00 AM - 12:30 PM"
+                    },
+                    {
+                        RoleName_text: "Outpatient Nurse",
+                        ScenarioName_text: "Outpatient Urology Procedure",
+                        TrainingCombinedDateTime_text: "Friday 12/04/2026 @ 11:00 AM - 12:30 PM",
+                        sessionActive_text: "true",
+                        RoleQTY_number: 5,
+                        LocationBuildingName_text: "Building 20",
+                        LocationBuildingNumber_number: 20,
+                        LocationRoomName_text: "Room 210",
+                        LocationRoomNumber_number: 210,
+                        RoomCapacityMax_number: 18,
+                        RoomCapacityAvailable_number: 18,
+                        RoomCapacityTaken_number: 0,
+                        LocationCombined_text: "Building 20 - Room 210",
+                        TrainingStart_text: "12/04/2026 11:00:00 AM",
+                        TrainingEnd_text: "12/04/2026 12:30:00 PM",
+                        TrainingDate_text: "12/04/2026",
+                        TrainingDate_date: "12/04/2026",
+                        TrainingStartTime_text: "11:00 AM",
+                        TrainingEndTime_text: "12:30 PM",
+                        TrainingDuration_text: "1 hours 30 minutes",
+                        TrainingDayOfWeek_text: "Friday",
+                        Title: "Outpatient Nurse  --- Outpatient Urology Procedure --- Friday 12/04/2026 @ 11:00 AM - 12:30 PM"
+                    },
+                    {
+                        RoleName_text: "Social Worker",
+                        ScenarioName_text: "Primary Care with Social Work and Diabetes Education",
+                        TrainingCombinedDateTime_text: "Tuesday 12/01/2026 @ 12:30 PM - 3:00 PM",
+                        sessionActive_text: "true",
+                        RoleQTY_number: 5,
+                        LocationBuildingName_text: "Building 20",
+                        LocationBuildingNumber_number: 20,
+                        LocationRoomName_text: "Room 210",
+                        LocationRoomNumber_number: 210,
+                        RoomCapacityMax_number: 18,
+                        RoomCapacityAvailable_number: 18,
+                        RoomCapacityTaken_number: 0,
+                        LocationCombined_text: "Building 20 - Room 210",
+                        TrainingStart_text: "12/01/2026 12:30:00 PM",
+                        TrainingEnd_text: "12/01/2026 3:00:00 PM",
+                        TrainingDate_text: "12/01/2026",
+                        TrainingDate_date: "12/01/2026",
+                        TrainingStartTime_text: "12:30 PM",
+                        TrainingEndTime_text: "3:00 PM",
+                        TrainingDuration_text: "2 hours 30 minutes",
+                        TrainingDayOfWeek_text: "Tuesday",
+                        Title: "Social Worker  --- Primary Care with Social Work and Diabetes Education --- Tuesday 12/01/2026 @ 12:30 PM - 3:00 PM"
+                    },
+                    {
+                        RoleName_text: "Outpatient Nurse",
+                        ScenarioName_text: "Primary Care with Social Work and Diabetes Education",
+                        TrainingCombinedDateTime_text: "Tuesday 12/01/2026 @ 12:30 PM - 3:00 PM",
+                        sessionActive_text: "true",
+                        RoleQTY_number: 5,
+                        LocationBuildingName_text: "Building 20",
+                        LocationBuildingNumber_number: 20,
+                        LocationRoomName_text: "Room 210",
+                        LocationRoomNumber_number: 210,
+                        RoomCapacityMax_number: 18,
+                        RoomCapacityAvailable_number: 18,
+                        RoomCapacityTaken_number: 0,
+                        LocationCombined_text: "Building 20 - Room 210",
+                        TrainingStart_text: "12/01/2026 12:30:00 PM",
+                        TrainingEnd_text: "12/01/2026 3:00:00 PM",
+                        TrainingDate_text: "12/01/2026",
+                        TrainingDate_date: "12/01/2026",
+                        TrainingStartTime_text: "12:30 PM",
+                        TrainingEndTime_text: "3:00 PM",
+                        TrainingDuration_text: "2 hours 30 minutes",
+                        TrainingDayOfWeek_text: "Tuesday",
+                        Title: "Outpatient Nurse  --- Primary Care with Social Work and Diabetes Education --- Tuesday 12/01/2026 @ 12:30 PM - 3:00 PM"
+                    },
+                    {
+                        RoleName_text: "Medical Support Assistant or Registration and Scheduling Clerk",
+                        ScenarioName_text: "Primary Care with Social Work and Diabetes Education",
+                        TrainingCombinedDateTime_text: "Tuesday 12/01/2026 @ 12:30 PM - 3:00 PM",
+                        sessionActive_text: "true",
+                        RoleQTY_number: 5,
+                        LocationBuildingName_text: "Building 20",
+                        LocationBuildingNumber_number: 20,
+                        LocationRoomName_text: "Room 210",
+                        LocationRoomNumber_number: 210,
+                        RoomCapacityMax_number: 18,
+                        RoomCapacityAvailable_number: 18,
+                        RoomCapacityTaken_number: 0,
+                        LocationCombined_text: "Building 20 - Room 210",
+                        TrainingStart_text: "12/01/2026 12:30:00 PM",
+                        TrainingEnd_text: "12/01/2026 3:00:00 PM",
+                        TrainingDate_text: "12/01/2026",
+                        TrainingDate_date: "12/01/2026",
+                        TrainingStartTime_text: "12:30 PM",
+                        TrainingEndTime_text: "3:00 PM",
+                        TrainingDuration_text: "2 hours 30 minutes",
+                        TrainingDayOfWeek_text: "Tuesday",
+                        Title: "Medical Support Assistant or Registration and Scheduling Clerk  --- Primary Care with Social Work and Diabetes Education --- Tuesday 12/01/2026 @ 12:30 PM - 3:00 PM"
+                    },
+                    {
+                        RoleName_text: "Diabetes Educator",
+                        ScenarioName_text: "Primary Care with Social Work and Diabetes Education",
+                        TrainingCombinedDateTime_text: "Tuesday 12/01/2026 @ 12:30 PM - 3:00 PM",
+                        sessionActive_text: "true",
+                        RoleQTY_number: 5,
+                        LocationBuildingName_text: "Building 20",
+                        LocationBuildingNumber_number: 20,
+                        LocationRoomName_text: "Room 210",
+                        LocationRoomNumber_number: 210,
+                        RoomCapacityMax_number: 18,
+                        RoomCapacityAvailable_number: 18,
+                        RoomCapacityTaken_number: 0,
+                        LocationCombined_text: "Building 20 - Room 210",
+                        TrainingStart_text: "12/01/2026 12:30:00 PM",
+                        TrainingEnd_text: "12/01/2026 3:00:00 PM",
+                        TrainingDate_text: "12/01/2026",
+                        TrainingDate_date: "12/01/2026",
+                        TrainingStartTime_text: "12:30 PM",
+                        TrainingEndTime_text: "3:00 PM",
+                        TrainingDuration_text: "2 hours 30 minutes",
+                        TrainingDayOfWeek_text: "Tuesday",
+                        Title: "Diabetes Educator  --- Primary Care with Social Work and Diabetes Education --- Tuesday 12/01/2026 @ 12:30 PM - 3:00 PM"
+                    },
+                    {
+                        RoleName_text: "Primary Care Provider",
+                        ScenarioName_text: "Primary Care with Social Work and Diabetes Education",
+                        TrainingCombinedDateTime_text: "Tuesday 12/01/2026 @ 12:30 PM - 3:00 PM",
+                        sessionActive_text: "true",
+                        RoleQTY_number: 5,
+                        LocationBuildingName_text: "Building 20",
+                        LocationBuildingNumber_number: 20,
+                        LocationRoomName_text: "Room 210",
+                        LocationRoomNumber_number: 210,
+                        RoomCapacityMax_number: 18,
+                        RoomCapacityAvailable_number: 18,
+                        RoomCapacityTaken_number: 0,
+                        LocationCombined_text: "Building 20 - Room 210",
+                        TrainingStart_text: "12/01/2026 12:30:00 PM",
+                        TrainingEnd_text: "12/01/2026 3:00:00 PM",
+                        TrainingDate_text: "12/01/2026",
+                        TrainingDate_date: "12/01/2026",
+                        TrainingStartTime_text: "12:30 PM",
+                        TrainingEndTime_text: "3:00 PM",
+                        TrainingDuration_text: "2 hours 30 minutes",
+                        TrainingDayOfWeek_text: "Tuesday",
+                        Title: "Primary Care Provider  --- Primary Care with Social Work and Diabetes Education --- Tuesday 12/01/2026 @ 12:30 PM - 3:00 PM"
+                    },
+                    {
+                        RoleName_text: "Medical Support Assistant or Registration and Scheduling Clerk",
+                        ScenarioName_text: "Referral Coordination",
+                        TrainingCombinedDateTime_text: "Friday 12/04/2026 @ 1:00 PM - 2:00 PM",
+                        sessionActive_text: "true",
+                        RoleQTY_number: 2,
+                        LocationBuildingName_text: "Building 20",
+                        LocationBuildingNumber_number: 20,
+                        LocationRoomName_text: "Room 210",
+                        LocationRoomNumber_number: 210,
+                        RoomCapacityMax_number: 18,
+                        RoomCapacityAvailable_number: 18,
+                        RoomCapacityTaken_number: 0,
+                        LocationCombined_text: "Building 20 - Room 210",
+                        TrainingStart_text: "12/04/2026 1:00:00 PM",
+                        TrainingEnd_text: "12/04/2026 2:00:00 PM",
+                        TrainingDate_text: "12/04/2026",
+                        TrainingDate_date: "12/04/2026",
+                        TrainingStartTime_text: "1:00 PM",
+                        TrainingEndTime_text: "2:00 PM",
+                        TrainingDuration_text: "1 hours 0 minutes",
+                        TrainingDayOfWeek_text: "Friday",
+                        Title: "Medical Support Assistant or Registration and Scheduling Clerk  --- Referral Coordination --- Friday 12/04/2026 @ 1:00 PM - 2:00 PM"
+                    },
+                    {
+                        RoleName_text: "Referral Coordination Team Nurse or Receiving Clinician",
+                        ScenarioName_text: "Referral Coordination",
+                        TrainingCombinedDateTime_text: "Friday 12/04/2026 @ 1:00 PM - 2:00 PM",
+                        sessionActive_text: "true",
+                        RoleQTY_number: 2,
+                        LocationBuildingName_text: "Building 20",
+                        LocationBuildingNumber_number: 20,
+                        LocationRoomName_text: "Room 210",
+                        LocationRoomNumber_number: 210,
+                        RoomCapacityMax_number: 18,
+                        RoomCapacityAvailable_number: 18,
+                        RoomCapacityTaken_number: 0,
+                        LocationCombined_text: "Building 20 - Room 210",
+                        TrainingStart_text: "12/04/2026 1:00:00 PM",
+                        TrainingEnd_text: "12/04/2026 2:00:00 PM",
+                        TrainingDate_text: "12/04/2026",
+                        TrainingDate_date: "12/04/2026",
+                        TrainingStartTime_text: "1:00 PM",
+                        TrainingEndTime_text: "2:00 PM",
+                        TrainingDuration_text: "1 hours 0 minutes",
+                        TrainingDayOfWeek_text: "Friday",
+                        Title: "Referral Coordination Team Nurse or Receiving Clinician  --- Referral Coordination --- Friday 12/04/2026 @ 1:00 PM - 2:00 PM"
+                    },
+                    {
+                        RoleName_text: "Post Anesthesia Care Unit (PACU) Nurse",
+                        ScenarioName_text: "Surgery to Admission with Inpatient Therapy",
+                        TrainingCombinedDateTime_text: "Wednesday 11/18/2026 @ 8:30 AM - 12:00 PM",
+                        sessionActive_text: "true",
+                        RoleQTY_number: 9,
+                        LocationBuildingName_text: "Building 20",
+                        LocationBuildingNumber_number: 20,
+                        LocationRoomName_text: "Room 209",
+                        LocationRoomNumber_number: 209,
+                        RoomCapacityMax_number: 18,
+                        RoomCapacityAvailable_number: 18,
+                        RoomCapacityTaken_number: 0,
+                        LocationCombined_text: "Building 20 - Room 209",
+                        TrainingStart_text: "11/18/2026 8:30:00 AM",
+                        TrainingEnd_text: "11/18/2026 12:00:00 PM",
+                        TrainingDate_text: "11/18/2026",
+                        TrainingDate_date: "11/18/2026",
+                        TrainingStartTime_text: "8:30 AM",
+                        TrainingEndTime_text: "12:00 PM",
+                        TrainingDuration_text: "3 hours 30 minutes",
+                        TrainingDayOfWeek_text: "Wednesday",
+                        Title: "Post Anesthesia Care Unit (PACU) Nurse  --- Surgery to Admission with Inpatient Therapy --- Wednesday 11/18/2026 @ 8:30 AM - 12:00 PM"
+                    },
+                    {
+                        RoleName_text: "Inpatient Nurse",
+                        ScenarioName_text: "Surgery to Admission with Inpatient Therapy",
+                        TrainingCombinedDateTime_text: "Wednesday 11/18/2026 @ 8:30 AM - 12:00 PM",
+                        sessionActive_text: "true",
+                        RoleQTY_number: 9,
+                        LocationBuildingName_text: "Building 20",
+                        LocationBuildingNumber_number: 20,
+                        LocationRoomName_text: "Room 209",
+                        LocationRoomNumber_number: 209,
+                        RoomCapacityMax_number: 18,
+                        RoomCapacityAvailable_number: 18,
+                        RoomCapacityTaken_number: 0,
+                        LocationCombined_text: "Building 20 - Room 209",
+                        TrainingStart_text: "11/18/2026 8:30:00 AM",
+                        TrainingEnd_text: "11/18/2026 12:00:00 PM",
+                        TrainingDate_text: "11/18/2026",
+                        TrainingDate_date: "11/18/2026",
+                        TrainingStartTime_text: "8:30 AM",
+                        TrainingEndTime_text: "12:00 PM",
+                        TrainingDuration_text: "3 hours 30 minutes",
+                        TrainingDayOfWeek_text: "Wednesday",
+                        Title: "Inpatient Nurse  --- Surgery to Admission with Inpatient Therapy --- Wednesday 11/18/2026 @ 8:30 AM - 12:00 PM"
+                    },
+                    {
+                        RoleName_text: "Medical Support Assistant or Registration and Scheduling Clerk",
+                        ScenarioName_text: "Surgery to Admission with Inpatient Therapy",
+                        TrainingCombinedDateTime_text: "Wednesday 11/18/2026 @ 8:30 AM - 12:00 PM",
+                        sessionActive_text: "true",
+                        RoleQTY_number: 9,
+                        LocationBuildingName_text: "Building 20",
+                        LocationBuildingNumber_number: 20,
+                        LocationRoomName_text: "Room 209",
+                        LocationRoomNumber_number: 209,
+                        RoomCapacityMax_number: 18,
+                        RoomCapacityAvailable_number: 18,
+                        RoomCapacityTaken_number: 0,
+                        LocationCombined_text: "Building 20 - Room 209",
+                        TrainingStart_text: "11/18/2026 8:30:00 AM",
+                        TrainingEnd_text: "11/18/2026 12:00:00 PM",
+                        TrainingDate_text: "11/18/2026",
+                        TrainingDate_date: "11/18/2026",
+                        TrainingStartTime_text: "8:30 AM",
+                        TrainingEndTime_text: "12:00 PM",
+                        TrainingDuration_text: "3 hours 30 minutes",
+                        TrainingDayOfWeek_text: "Wednesday",
+                        Title: "Medical Support Assistant or Registration and Scheduling Clerk  --- Surgery to Admission with Inpatient Therapy --- Wednesday 11/18/2026 @ 8:30 AM - 12:00 PM"
+                    },
+                    {
+                        RoleName_text: "Discharge Planner",
+                        ScenarioName_text: "Surgery to Admission with Inpatient Therapy",
+                        TrainingCombinedDateTime_text: "Wednesday 11/18/2026 @ 8:30 AM - 12:00 PM",
+                        sessionActive_text: "true",
+                        RoleQTY_number: 9,
+                        LocationBuildingName_text: "Building 20",
+                        LocationBuildingNumber_number: 20,
+                        LocationRoomName_text: "Room 209",
+                        LocationRoomNumber_number: 209,
+                        RoomCapacityMax_number: 18,
+                        RoomCapacityAvailable_number: 18,
+                        RoomCapacityTaken_number: 0,
+                        LocationCombined_text: "Building 20 - Room 209",
+                        TrainingStart_text: "11/18/2026 8:30:00 AM",
+                        TrainingEnd_text: "11/18/2026 12:00:00 PM",
+                        TrainingDate_text: "11/18/2026",
+                        TrainingDate_date: "11/18/2026",
+                        TrainingStartTime_text: "8:30 AM",
+                        TrainingEndTime_text: "12:00 PM",
+                        TrainingDuration_text: "3 hours 30 minutes",
+                        TrainingDayOfWeek_text: "Wednesday",
+                        Title: "Discharge Planner  --- Surgery to Admission with Inpatient Therapy --- Wednesday 11/18/2026 @ 8:30 AM - 12:00 PM"
+                    },
+                    {
+                        RoleName_text: "Physical Therapist, Occupational Therapist, or Kinesiotherapist",
+                        ScenarioName_text: "Surgery to Admission with Inpatient Therapy",
+                        TrainingCombinedDateTime_text: "Wednesday 11/18/2026 @ 8:30 AM - 12:00 PM",
+                        sessionActive_text: "true",
+                        RoleQTY_number: 9,
+                        LocationBuildingName_text: "Building 20",
+                        LocationBuildingNumber_number: 20,
+                        LocationRoomName_text: "Room 209",
+                        LocationRoomNumber_number: 209,
+                        RoomCapacityMax_number: 18,
+                        RoomCapacityAvailable_number: 18,
+                        RoomCapacityTaken_number: 0,
+                        LocationCombined_text: "Building 20 - Room 209",
+                        TrainingStart_text: "11/18/2026 8:30:00 AM",
+                        TrainingEnd_text: "11/18/2026 12:00:00 PM",
+                        TrainingDate_text: "11/18/2026",
+                        TrainingDate_date: "11/18/2026",
+                        TrainingStartTime_text: "8:30 AM",
+                        TrainingEndTime_text: "12:00 PM",
+                        TrainingDuration_text: "3 hours 30 minutes",
+                        TrainingDayOfWeek_text: "Wednesday",
+                        Title: "Physical Therapist, Occupational Therapist, or Kinesiotherapist  --- Surgery to Admission with Inpatient Therapy --- Wednesday 11/18/2026 @ 8:30 AM - 12:00 PM"
+                    },
+                    {
+                        RoleName_text: "Pharmacist",
+                        ScenarioName_text: "Surgery to Admission with Inpatient Therapy",
+                        TrainingCombinedDateTime_text: "Wednesday 11/18/2026 @ 8:30 AM - 12:00 PM",
+                        sessionActive_text: "true",
+                        RoleQTY_number: 9,
+                        LocationBuildingName_text: "Building 20",
+                        LocationBuildingNumber_number: 20,
+                        LocationRoomName_text: "Room 209",
+                        LocationRoomNumber_number: 209,
+                        RoomCapacityMax_number: 18,
+                        RoomCapacityAvailable_number: 18,
+                        RoomCapacityTaken_number: 0,
+                        LocationCombined_text: "Building 20 - Room 209",
+                        TrainingStart_text: "11/18/2026 8:30:00 AM",
+                        TrainingEnd_text: "11/18/2026 12:00:00 PM",
+                        TrainingDate_text: "11/18/2026",
+                        TrainingDate_date: "11/18/2026",
+                        TrainingStartTime_text: "8:30 AM",
+                        TrainingEndTime_text: "12:00 PM",
+                        TrainingDuration_text: "3 hours 30 minutes",
+                        TrainingDayOfWeek_text: "Wednesday",
+                        Title: "Pharmacist  --- Surgery to Admission with Inpatient Therapy --- Wednesday 11/18/2026 @ 8:30 AM - 12:00 PM"
+                    },
+                    {
+                        RoleName_text: "Inpatient Nursing Assistant or Patient Care Technician",
+                        ScenarioName_text: "Surgery to Admission with Inpatient Therapy",
+                        TrainingCombinedDateTime_text: "Wednesday 11/18/2026 @ 8:30 AM - 12:00 PM",
+                        sessionActive_text: "true",
+                        RoleQTY_number: 9,
+                        LocationBuildingName_text: "Building 20",
+                        LocationBuildingNumber_number: 20,
+                        LocationRoomName_text: "Room 209",
+                        LocationRoomNumber_number: 209,
+                        RoomCapacityMax_number: 18,
+                        RoomCapacityAvailable_number: 18,
+                        RoomCapacityTaken_number: 0,
+                        LocationCombined_text: "Building 20 - Room 209",
+                        TrainingStart_text: "11/18/2026 8:30:00 AM",
+                        TrainingEnd_text: "11/18/2026 12:00:00 PM",
+                        TrainingDate_text: "11/18/2026",
+                        TrainingDate_date: "11/18/2026",
+                        TrainingStartTime_text: "8:30 AM",
+                        TrainingEndTime_text: "12:00 PM",
+                        TrainingDuration_text: "3 hours 30 minutes",
+                        TrainingDayOfWeek_text: "Wednesday",
+                        Title: "Inpatient Nursing Assistant or Patient Care Technician  --- Surgery to Admission with Inpatient Therapy --- Wednesday 11/18/2026 @ 8:30 AM - 12:00 PM"
+                    },
+                    {
+                        RoleName_text: "Unit Clerk",
+                        ScenarioName_text: "Surgery to Admission with Inpatient Therapy",
+                        TrainingCombinedDateTime_text: "Wednesday 11/18/2026 @ 8:30 AM - 12:00 PM",
+                        sessionActive_text: "true",
+                        RoleQTY_number: 9,
+                        LocationBuildingName_text: "Building 20",
+                        LocationBuildingNumber_number: 20,
+                        LocationRoomName_text: "Room 209",
+                        LocationRoomNumber_number: 209,
+                        RoomCapacityMax_number: 18,
+                        RoomCapacityAvailable_number: 18,
+                        RoomCapacityTaken_number: 0,
+                        LocationCombined_text: "Building 20 - Room 209",
+                        TrainingStart_text: "11/18/2026 8:30:00 AM",
+                        TrainingEnd_text: "11/18/2026 12:00:00 PM",
+                        TrainingDate_text: "11/18/2026",
+                        TrainingDate_date: "11/18/2026",
+                        TrainingStartTime_text: "8:30 AM",
+                        TrainingEndTime_text: "12:00 PM",
+                        TrainingDuration_text: "3 hours 30 minutes",
+                        TrainingDayOfWeek_text: "Wednesday",
+                        Title: "Unit Clerk  --- Surgery to Admission with Inpatient Therapy --- Wednesday 11/18/2026 @ 8:30 AM - 12:00 PM"
+                    },
+                    {
+                        RoleName_text: "Orthopedic Surgeon",
+                        ScenarioName_text: "Surgery to Admission with Inpatient Therapy",
+                        TrainingCombinedDateTime_text: "Wednesday 11/18/2026 @ 8:30 AM - 12:00 PM",
+                        sessionActive_text: "true",
+                        RoleQTY_number: 9,
+                        LocationBuildingName_text: "Building 20",
+                        LocationBuildingNumber_number: 20,
+                        LocationRoomName_text: "Room 209",
+                        LocationRoomNumber_number: 209,
+                        RoomCapacityMax_number: 18,
+                        RoomCapacityAvailable_number: 18,
+                        RoomCapacityTaken_number: 0,
+                        LocationCombined_text: "Building 20 - Room 209",
+                        TrainingStart_text: "11/18/2026 8:30:00 AM",
+                        TrainingEnd_text: "11/18/2026 12:00:00 PM",
+                        TrainingDate_text: "11/18/2026",
+                        TrainingDate_date: "11/18/2026",
+                        TrainingStartTime_text: "8:30 AM",
+                        TrainingEndTime_text: "12:00 PM",
+                        TrainingDuration_text: "3 hours 30 minutes",
+                        TrainingDayOfWeek_text: "Wednesday",
+                        Title: "Orthopedic Surgeon  --- Surgery to Admission with Inpatient Therapy --- Wednesday 11/18/2026 @ 8:30 AM - 12:00 PM"
+                    }
+                )
+            );
+            /*
+            // ============================================================
+            // TESTING - STEP 2 of 2: Proof-of-concept. Patches ONLY the
+            // first row of the collection (no ForAll loop). Run this once,
+            // confirm a single new item lands in MasterScheduleList with all
+            // columns populated correctly, then DELETE this block and
+            // un-comment the real "STEP 2 of 2" ForAll block further below.
+            // ============================================================
+            Patch(
+                MasterScheduleList,
+                Defaults(MasterScheduleList),
+                {
+                    RoleName_text: First(col_testingAddedNewRows).RoleName_text,
+                    ScenarioName_text: First(col_testingAddedNewRows).ScenarioName_text,
+                    TrainingCombinedDateTime_text: First(col_testingAddedNewRows).TrainingCombinedDateTime_text,
+                    sessionActive_text: First(col_testingAddedNewRows).sessionActive_text,
+                    RoleQTY_number: First(col_testingAddedNewRows).RoleQTY_number,
+                    LocationBuildingName_text: First(col_testingAddedNewRows).LocationBuildingName_text,
+                    LocationBuildingNumber_number: First(col_testingAddedNewRows).LocationBuildingNumber_number,
+                    LocationRoomName_text: First(col_testingAddedNewRows).LocationRoomName_text,
+                    LocationRoomNumber_number: First(col_testingAddedNewRows).LocationRoomNumber_number,
+                    RoomCapacityMax_number: First(col_testingAddedNewRows).RoomCapacityMax_number,
+                    RoomCapacityAvailable_number: First(col_testingAddedNewRows).RoomCapacityAvailable_number,
+                    RoomCapacityTaken_number: First(col_testingAddedNewRows).RoomCapacityTaken_number,
+                    LocationCombined_text: First(col_testingAddedNewRows).LocationCombined_text,
+                    TrainingStart_text: First(col_testingAddedNewRows).TrainingStart_text,
+                    TrainingEnd_text: First(col_testingAddedNewRows).TrainingEnd_text,
+                    TrainingDate_text: First(col_testingAddedNewRows).TrainingDate_text,
+                    TrainingDate_date: First(col_testingAddedNewRows).TrainingDate_date,
+                    // wrap in DateValue() if this is a true Date column
+            TrainingStartTime_text: First(col_testingAddedNewRows).TrainingStartTime_text,
+                    TrainingEndTime_text: First(col_testingAddedNewRows).TrainingEndTime_text,
+                    TrainingDuration_text: First(col_testingAddedNewRows).TrainingDuration_text,
+                    TrainingDayOfWeek_text: First(col_testingAddedNewRows).TrainingDayOfWeek_text,
+                    Title: First(col_testingAddedNewRows).Title,
+                    StudentEmail_text: Blank(),
+                    CareTeam1_StudentEmail_text: Blank(),
+                    CareTeam2_StudentEmail_text: Blank(),
+                    CareTeam3_StudentEmail_text: Blank(),
+                    CareTeam4_StudentEmail_text: Blank(),
+                    CareTeam5_StudentEmail_text: Blank(),
+                    CareTeam6_StudentEmail_text: Blank(),
+                    CareTeam7_StudentEmail_text: Blank(),
+                    CareTeam8_StudentEmail_text: Blank(),
+                    CareTeam9_StudentEmail_text: Blank(),
+                    CareTeam10_StudentEmail_text: Blank(),
+                    CareTeam10_StudentEmail_text2: Blank(),
+                    scenarioDescription_multitext: If(
+                        LookUp(
+                //MasterScheduleList,
+                            col_nationalEHRMLearningLabSessions,
+                            ThisRecord.Title = First(col_testingAddedNewRows).ScenarioName_text,
+                //ThisRecord.ScenarioName_text = var_reservationScenario,
+            //ThisRecord.RoleName_text & " --- " & ThisRecord.ScenarioName_text & " --- " & ThisRecord.TrainingCombinedDateTime_text
+                            ThisRecord.Description
+                        ) = Blank(),
+                        Blank(),
+                        LookUp(
+                //MasterScheduleList,
+                            col_nationalEHRMLearningLabSessions,
+                            ThisRecord.Title = First(col_testingAddedNewRows).ScenarioName_text,
+                //ThisRecord.ScenarioName_text = var_reservationScenario,
+            //ThisRecord.RoleName_text & " --- " & ThisRecord.ScenarioName_text & " --- " & ThisRecord.TrainingCombinedDateTime_text
+                            ThisRecord.Description
+                        )
+                    )
+                }
+            );
+            */// ============================================================
+            // STEP 2 of 2 (REAL / COMMENTED OUT DURING TESTING):
+            // Loop the collection and Patch each row as a NEW item. The
+            // Patch is INSIDE ForAll, so each iteration patches a single
+            // record via Defaults(). Un-comment this whole block (remove the
+            // leading "// " from each line) once the test above succeeds,
+            // and delete the TESTING block above.
+            // ============================================================
+            ForAll(
+                col_testingAddedNewRows As thisRow,
+                Patch(
+                    MasterScheduleList,
+                    Defaults(MasterScheduleList),
+                    {
+                        // Empty/system-blank columns are set explicitly to Blank().
+                        RoleName_text: thisRow.RoleName_text,
+                        ScenarioName_text: thisRow.ScenarioName_text,
+                        TrainingCombinedDateTime_text: thisRow.TrainingCombinedDateTime_text,
+                        sessionActive_text: thisRow.sessionActive_text,
+                        RoleQTY_number: thisRow.RoleQTY_number,
+                        LocationBuildingName_text: thisRow.LocationBuildingName_text,
+                        LocationBuildingNumber_number: thisRow.LocationBuildingNumber_number,
+                        LocationRoomName_text: thisRow.LocationRoomName_text,
+                        LocationRoomNumber_number: thisRow.LocationRoomNumber_number,
+                        RoomCapacityMax_number: thisRow.RoomCapacityMax_number,
+                        RoomCapacityAvailable_number: thisRow.RoomCapacityAvailable_number,
+                        RoomCapacityTaken_number: thisRow.RoomCapacityTaken_number,
+                        LocationCombined_text: thisRow.LocationCombined_text,
+                        TrainingStart_text: thisRow.TrainingStart_text,
+                        TrainingEnd_text: thisRow.TrainingEnd_text,
+                        TrainingDate_text: thisRow.TrainingDate_text,
+                        TrainingDate_date: thisRow.TrainingDate_date,
+                        // wrap in DateValue() if this is a true Date column
+            TrainingStartTime_text: thisRow.TrainingStartTime_text,
+                        TrainingEndTime_text: thisRow.TrainingEndTime_text,
+                        TrainingDuration_text: thisRow.TrainingDuration_text,
+                        TrainingDayOfWeek_text: thisRow.TrainingDayOfWeek_text,
+                        Title: thisRow.Title,
+                        StudentEmail_text: Blank(),
+                        CareTeam1_StudentEmail_text: Blank(),
+                        CareTeam2_StudentEmail_text: Blank(),
+                        CareTeam3_StudentEmail_text: Blank(),
+                        CareTeam4_StudentEmail_text: Blank(),
+                        CareTeam5_StudentEmail_text: Blank(),
+                        CareTeam6_StudentEmail_text: Blank(),
+                        CareTeam7_StudentEmail_text: Blank(),
+                        CareTeam8_StudentEmail_text: Blank(),
+                        CareTeam9_StudentEmail_text: Blank(),
+                        CareTeam10_StudentEmail_text: Blank(),
+                        CareTeam10_StudentEmail_text2: Blank(),
+                        scenarioDescription_multitext: If(
+                            LookUp(
+                //MasterScheduleList,
+                                col_nationalEHRMLearningLabSessions,
+                                ThisRecord.Title = First(col_testingAddedNewRows).ScenarioName_text,
+                //ThisRecord.ScenarioName_text = var_reservationScenario,
+            //ThisRecord.RoleName_text & " --- " & ThisRecord.ScenarioName_text & " --- " & ThisRecord.TrainingCombinedDateTime_text
+                                ThisRecord.Description
+                            ) = Blank(),
+                            Blank(),
+                            LookUp(
+                //MasterScheduleList,
+                                col_nationalEHRMLearningLabSessions,
+                                ThisRecord.Title = First(col_testingAddedNewRows).ScenarioName_text,
+                //ThisRecord.ScenarioName_text = var_reservationScenario,
+            //ThisRecord.RoleName_text & " --- " & ThisRecord.ScenarioName_text & " --- " & ThisRecord.TrainingCombinedDateTime_text
+                                ThisRecord.Description
+                            )
+                        )
+                    }
+                )
+            );
+            // Optional: confirmation + refresh (uncomment if desired)
+            // Notify("Added 54 new training sessions to MasterScheduleList.", NotificationType.Success);
+            // Refresh(MasterScheduleList);
+        Size: =12
+        Text: ="patch(MasterScheduleList,ForAll(NewRows))"
+        Width: =200
+        X: =718
+        Y: =114
+        ZIndex: =22
+
+    Button13_2 As modernButton:
+        BorderStyle: =""
+        Font: =""
+        Height: =33
+        OnSelect: |-
+            =ClearCollect(
+                col_testingAddedNewRows,
+                Blank()
+            );
+        Size: =12
+        Text: ="ClearCollect(col_testingAddedNewRows, ForAllNewRows)"
+        Width: =200
+        X: =926
+        Y: =114
+        ZIndex: =23
+
+    Rectangle_MS_FormBG_1 As rectangle:
+        BorderColor: =App.Theme.Colors.Darker40
+        Fill: =RGBA(116, 116, 116, 0.9)
+        Height: =Parent.Height
+        Visible: =var_MS_showAddEdit
+        Width: =Parent.Width
+        ZIndex: =24
+
+    bgRounded_MS_Form_1 As htmlViewer:
+        Fill: =RGBA(255, 255, 255, 1)
+        Height: =520
+        HtmlText: |-
+            ="<div style='border:1px gray;border-radius:4%;height:100%;width:100%;background-color:" & Char(35) & "FCFCFC'></div>"
+        Size: =24
+        Visible: =var_MS_showAddEdit
+        Width: =760
+        X: =(Parent.Width / 2) - (Self.Width / 2)
+        Y: =80
+        ZIndex: =25
+
+    lbl_MS_FormTitle_1 As label:
+        BorderColor: =App.Theme.Colors.Darker40
+        Color: =RGBA(0, 0, 0, 1)
+        Font: =App.Theme.Font
+        FontWeight: =FontWeight.Bold
+        Height: =45
+        Size: =24
+        Text: =If(var_MS_mode = "Edit", "Edit Session", "Add New Session")
+        Visible: =var_MS_showAddEdit
+        Width: =700
+        X: =bgRounded_MS_Form_1.X + 30
+        Y: =100
+        ZIndex: =26
+
+    form_MS_Edit_1 As form:
+        BorderColor: =App.Theme.Colors.Darker40
+        DataSource: ='Desk Reservations'
+        DefaultMode: =If(var_MS_mode = "Edit", FormMode.Edit, FormMode.New)
+        Fill: =RGBA(214, 221, 224, 1)
+        Height: =340
+        Item: |-
+            =LookUp(
+                gal_MS_Schedule_1.AllItems,
+                ThisRecord.ID = ID
+            )
+        NumberOfColumns: =2
+        OnFailure: |-
+            =Notify("Save failed: " & form_MS_Edit_1.Error, NotificationType.Error, 8000);
+        OnSuccess: |-
+            =Refresh(MasterScheduleList);
+            ClearCollect(col_MS_Schedule, MasterScheduleList);
+            Set(var_MS_showAddEdit, false);
+            Notify("Session saved (ID: " & Self.LastSubmit.ID & ").", NotificationType.Success, 4000);
+        Visible: =var_MS_showAddEdit
+        Width: =760
+        X: =188
+        Y: =145
+        ZIndex: =27
+
+        "'Reserved By_DataCard2' As typedDataCard.comboBoxEditCard":
+            BorderColor: =App.Theme.Colors.Darker40
+            BorderStyle: =BorderStyle.Solid
+            DataField: ="ReservedBy"
+            Default: =ThisItem.'Reserved By'
+            DisplayMode: =Parent.DisplayMode
+            DisplayName: =DataSourceInfo([@'Desk Reservations'],DataSourceInfo.DisplayName,ReservedBy)
+            Fill: =RGBA(0, 0, 0, 0)
+            Height: =50
+            Required: =false
+            Update: =DataCardValue33.Selected
+            Width: =380
+            X: =0
+            Y: =0
+            ZIndex: =18
+
+            DataCardKey38 As label:
+                AutoHeight: =true
+                Color: =App.Theme.Colors.Darker30
+                DisabledColor: =RGBA(166, 166, 166, 1)
+                Font: =App.Theme.Font
+                Height: =48
+                Size: =21
+                Text: =Parent.DisplayName
+                Width: =Parent.Width - 60
+                Wrap: =false
+                Y: =95
+                ZIndex: =1
+
+            DataCardValue33 As combobox:
+                BorderColor: =If(IsBlank(Parent.Error), Parent.BorderColor, Color.Red)
+                ChevronBackground: =App.Theme.Colors.Primary
+                ChevronDisabledBackground: =RGBA(166, 166, 166, 1)
+                ChevronDisabledFill: =RGBA(244, 244, 244, 1)
+                ChevronFill: =App.Theme.Colors.PrimaryForeground
+                ChevronHoverBackground: =App.Theme.Colors.Darker10
+                ChevronHoverFill: =App.Theme.Colors.PrimaryForeground
+                DefaultSelectedItems: =Parent.Default
+                DisabledBorderColor: =RGBA(166, 166, 166, 1)
+                DisabledColor: =RGBA(166, 166, 166, 1)
+                DisabledFill: =RGBA(244, 244, 244, 1)
+                DisplayMode: =Parent.DisplayMode
+                Font: =App.Theme.Font
+                Height: =70
+                HoverColor: =RGBA(0, 0, 0, 1)
+                HoverFill: =App.Theme.Colors.Lighter70
+                Items: =Choices([@'Desk Reservations'].ReservedBy)
+                PaddingLeft: =If(Self.DisplayMode = DisplayMode.Edit, 5, 0)
+                PressedColor: =App.Theme.Colors.PrimaryForeground
+                PressedFill: =App.Theme.Colors.Darker30
+                SelectionColor: =App.Theme.Colors.PrimaryForeground
+                SelectionFill: =App.Theme.Colors.Primary
+                SelectMultiple: =false
+                Size: =21
+                Tooltip: =Parent.DisplayName
+                Width: =Parent.Width - 60
+                X: =30
+                Y: =DataCardKey38.Y + DataCardKey38.Height + 5
+                ZIndex: =2
+
+            ErrorMessage38 As label:
+                AutoHeight: =true
+                Color: =RGBA(168, 0, 0, 1)
+                DisabledColor: =RGBA(166, 166, 166, 1)
+                Font: =App.Theme.Font
+                FontWeight: =FontWeight.Semibold
+                Height: =10
+                Live: =Live.Assertive
+                PaddingBottom: =0
+                PaddingLeft: =0
+                PaddingRight: =0
+                PaddingTop: =0
+                Size: =24
+                Text: =Parent.Error
+                Visible: =Parent.DisplayMode=DisplayMode.Edit
+                Width: =Parent.Width - 60
+                X: =30
+                Y: =DataCardValue33.Y + DataCardValue33.Height
+                ZIndex: =3
+
+            StarVisible38 As label:
+                Align: =Align.Center
+                Color: =App.Theme.Colors.Darker30
+                DisabledColor: =RGBA(166, 166, 166, 1)
+                Font: =App.Theme.Font
+                Height: =DataCardKey38.Height
+                Size: =21
+                Text: ="*"
+                Visible: =And(Parent.Required, Parent.DisplayMode=DisplayMode.Edit)
+                Width: =30
+                Wrap: =false
+                Y: =DataCardKey38.Y
+                ZIndex: =4
+
+        "'Check Out From_DataCard2' As typedDataCard.dateTimeEditCard":
+            BorderColor: =App.Theme.Colors.Darker40
+            BorderStyle: =BorderStyle.Solid
+            DataField: ="CheckOutFrom"
+            Default: =ThisItem.'Check Out From'
+            DisplayMode: =Parent.DisplayMode
+            DisplayName: =DataSourceInfo([@'Desk Reservations'],DataSourceInfo.DisplayName,CheckOutFrom)
+            Fill: =RGBA(0, 0, 0, 0)
+            Height: =50
+            Required: =false
+            Update: =If(Not IsBlank(DateValue5.SelectedDate), DateTime(Year(DateValue5.SelectedDate), Month(DateValue5.SelectedDate), Day(DateValue5.SelectedDate), Value(HourValue5.Selected.Value), Value(MinuteValue5.Selected.Value), 0))
+            Width: =380
+            X: =1
+            Y: =0
+            ZIndex: =18
+
+            DataCardKey39 As label:
+                AutoHeight: =true
+                Color: =App.Theme.Colors.Darker30
+                DisabledColor: =RGBA(166, 166, 166, 1)
+                Font: =App.Theme.Font
+                Height: =48
+                Size: =21
+                Text: =Parent.DisplayName
+                Width: =Parent.Width - 60
+                Wrap: =false
+                X: =30
+                Y: =10
+                ZIndex: =1
+
+            DateValue5 As datepicker:
+                BorderColor: =If(IsBlank(Parent.Error), Parent.BorderColor, Color.Red)
+                CalendarHeaderFill: =App.Theme.Colors.Primary
+                Color: =RGBA(0, 0, 0, 1)
+                DefaultDate: =Parent.Default
+                DisabledBorderColor: =RGBA(166, 166, 166, 1)
+                DisabledColor: =RGBA(166, 166, 166, 1)
+                DisabledFill: =RGBA(244, 244, 244, 1)
+                DisplayMode: =Parent.DisplayMode
+                EndYear: =Year(Today())+100
+                Font: =App.Theme.Font
+                Height: =70
+                HoverDateFill: =App.Theme.Colors.Lighter70
+                IconBackground: =App.Theme.Colors.Primary
+                IconFill: =App.Theme.Colors.PrimaryForeground
+                IsEditable: =true
+                PaddingBottom: =0
+                PaddingLeft: =If(Self.DisplayMode = DisplayMode.Edit, 5, 0)
+                SelectedDateFill: =App.Theme.Colors.Primary
+                Size: =24
+                StartYear: =1899
+                Tooltip: =Parent.DisplayName
+                Width: =(Parent.Width - 60) / 2
+                X: =30
+                Y: =DataCardKey39.Y + DataCardKey39.Height + 5
+                ZIndex: =2
+
+            HourValue5 As dropdown:
+                BorderColor: =If(IsBlank(Parent.Error), Parent.BorderColor, Color.Red)
+                ChevronBackground: =App.Theme.Colors.Primary
+                ChevronDisabledBackground: =RGBA(166, 166, 166, 1)
+                ChevronDisabledFill: =RGBA(244, 244, 244, 1)
+                ChevronFill: =App.Theme.Colors.PrimaryForeground
+                ChevronHoverBackground: =App.Theme.Colors.Darker10
+                ChevronHoverFill: =App.Theme.Colors.PrimaryForeground
+                Default: =Text(Hour(Parent.Default),"00")
+                DisabledBorderColor: =RGBA(166, 166, 166, 1)
+                DisabledColor: =RGBA(166, 166, 166, 1)
+                DisabledFill: =RGBA(244, 244, 244, 1)
+                DisplayMode: =Parent.DisplayMode
+                Font: =App.Theme.Font
+                Height: =DateValue5.Height
+                HoverColor: =RGBA(0, 0, 0, 1)
+                HoverFill: =App.Theme.Colors.Lighter70
+                Items: =["00","01","02","03","04","05","06","07","08","09","10","11","12","13","14","15","16","17","18","19","20","21","22","23"]
+                PaddingBottom: =5
+                PaddingLeft: =If(Self.DisplayMode = DisplayMode.Edit, 5, 0)
+                PaddingRight: =5
+                PaddingTop: =5
+                PressedColor: =App.Theme.Colors.PrimaryForeground
+                PressedFill: =App.Theme.Colors.Darker30
+                SelectionColor: =App.Theme.Colors.PrimaryForeground
+                SelectionFill: =App.Theme.Colors.Primary
+                Size: =21
+                Tooltip: =Parent.DisplayName
+                Width: =DateValue5.Width / 2 - 10
+                X: =DateValue5.X + DateValue5.Width + 10
+                Y: =DateValue5.Y
+                ZIndex: =3
+
+            Separator3 As label:
+                Align: =Align.Center
+                BorderColor: =App.Theme.Colors.Darker40
+                Color: =RGBA(0, 0, 0, 1)
+                DisabledColor: =RGBA(166, 166, 166, 1)
+                Font: =App.Theme.Font
+                FontWeight: =FontWeight.Bold
+                Height: =HourValue5.Height
+                PaddingBottom: =0
+                PaddingLeft: =0
+                PaddingRight: =0
+                PaddingTop: =0
+                Size: =21
+                Text: |-
+                    =":"
+                Width: =10
+                Wrap: =false
+                X: =HourValue5.X + HourValue5.Width
+                Y: =HourValue5.Y
+                ZIndex: =4
+
+            MinuteValue5 As dropdown:
+                BorderColor: =If(IsBlank(Parent.Error), Parent.BorderColor, Color.Red)
+                ChevronBackground: =App.Theme.Colors.Primary
+                ChevronDisabledBackground: =RGBA(166, 166, 166, 1)
+                ChevronDisabledFill: =RGBA(244, 244, 244, 1)
+                ChevronFill: =App.Theme.Colors.PrimaryForeground
+                ChevronHoverBackground: =App.Theme.Colors.Darker10
+                ChevronHoverFill: =App.Theme.Colors.PrimaryForeground
+                Default: =Text(Minute(Parent.Default),"00")
+                DisabledBorderColor: =RGBA(166, 166, 166, 1)
+                DisabledColor: =RGBA(166, 166, 166, 1)
+                DisabledFill: =RGBA(244, 244, 244, 1)
+                DisplayMode: =Parent.DisplayMode
+                Font: =App.Theme.Font
+                Height: =HourValue5.Height
+                HoverColor: =RGBA(0, 0, 0, 1)
+                HoverFill: =App.Theme.Colors.Lighter70
+                Items: =["00","01","02","03","04","05","06","07","08","09","10","11","12","13","14","15","16","17","18","19","20","21","22","23","24","25","26","27","28","29","30","31","32","33","34","35","36","37","38","39","40","41","42","43","44","45","46","47","48","49","50","51","52","53","54","55","56","57","58","59"]
+                PaddingBottom: =5
+                PaddingLeft: =If(Self.DisplayMode = DisplayMode.Edit, 5, 0)
+                PaddingRight: =5
+                PaddingTop: =5
+                PressedColor: =App.Theme.Colors.PrimaryForeground
+                PressedFill: =App.Theme.Colors.Darker30
+                SelectionColor: =App.Theme.Colors.PrimaryForeground
+                SelectionFill: =App.Theme.Colors.Primary
+                Size: =21
+                Tooltip: =Parent.DisplayName
+                Width: =HourValue5.Width
+                X: =HourValue5.X + HourValue5.Width + Separator3.Width
+                Y: =HourValue5.Y
+                ZIndex: =5
+
+            ErrorMessage39 As label:
+                AutoHeight: =true
+                Color: =RGBA(168, 0, 0, 1)
+                DisabledColor: =RGBA(166, 166, 166, 1)
+                Font: =App.Theme.Font
+                FontWeight: =FontWeight.Semibold
+                Height: =10
+                Live: =Live.Assertive
+                PaddingBottom: =0
+                PaddingLeft: =0
+                PaddingRight: =0
+                PaddingTop: =0
+                Size: =24
+                Text: =Parent.Error
+                Visible: =Parent.DisplayMode=DisplayMode.Edit
+                Width: =Parent.Width - 60
+                X: =30
+                Y: =HourValue5.Y + HourValue5.Height
+                ZIndex: =6
+
+            StarVisible39 As label:
+                Align: =Align.Center
+                Color: =App.Theme.Colors.Darker30
+                DisabledColor: =RGBA(166, 166, 166, 1)
+                Font: =App.Theme.Font
+                Height: =DataCardKey39.Height
+                Size: =21
+                Text: ="*"
+                Visible: =And(Parent.Required, Parent.DisplayMode=DisplayMode.Edit)
+                Width: =30
+                Wrap: =false
+                Y: =DataCardKey39.Y
+                ZIndex: =7
+
+        "'Check Out To_DataCard2' As typedDataCard.dateTimeEditCard":
+            BorderColor: =App.Theme.Colors.Darker40
+            BorderStyle: =BorderStyle.Solid
+            DataField: ="CheckOutTo"
+            Default: =ThisItem.'Check Out To'
+            DisplayMode: =Parent.DisplayMode
+            DisplayName: =DataSourceInfo([@'Desk Reservations'],DataSourceInfo.DisplayName,CheckOutTo)
+            Fill: =RGBA(0, 0, 0, 0)
+            Height: =50
+            Required: =false
+            Update: =If(Not IsBlank(DateValue6.SelectedDate), DateTime(Year(DateValue6.SelectedDate), Month(DateValue6.SelectedDate), Day(DateValue6.SelectedDate), Value(HourValue6.Selected.Value), Value(MinuteValue6.Selected.Value), 0))
+            Width: =380
+            X: =0
+            Y: =1
+            ZIndex: =18
+
+            DataCardKey40 As label:
+                AutoHeight: =true
+                Color: =App.Theme.Colors.Darker30
+                DisabledColor: =RGBA(166, 166, 166, 1)
+                Font: =App.Theme.Font
+                Height: =48
+                Size: =21
+                Text: =Parent.DisplayName
+                Width: =Parent.Width - 60
+                Wrap: =false
+                X: =30
+                Y: =10
+                ZIndex: =1
+
+            DateValue6 As datepicker:
+                BorderColor: =If(IsBlank(Parent.Error), Parent.BorderColor, Color.Red)
+                CalendarHeaderFill: =App.Theme.Colors.Primary
+                Color: =RGBA(0, 0, 0, 1)
+                DefaultDate: =Parent.Default
+                DisabledBorderColor: =RGBA(166, 166, 166, 1)
+                DisabledColor: =RGBA(166, 166, 166, 1)
+                DisabledFill: =RGBA(244, 244, 244, 1)
+                DisplayMode: =Parent.DisplayMode
+                EndYear: =Year(Today())+100
+                Font: =App.Theme.Font
+                Height: =70
+                HoverDateFill: =App.Theme.Colors.Lighter70
+                IconBackground: =App.Theme.Colors.Primary
+                IconFill: =App.Theme.Colors.PrimaryForeground
+                IsEditable: =true
+                PaddingBottom: =0
+                PaddingLeft: =If(Self.DisplayMode = DisplayMode.Edit, 5, 0)
+                SelectedDateFill: =App.Theme.Colors.Primary
+                Size: =24
+                StartYear: =1899
+                Tooltip: =Parent.DisplayName
+                Width: =(Parent.Width - 60) / 2
+                X: =30
+                Y: =DataCardKey40.Y + DataCardKey40.Height + 5
+                ZIndex: =2
+
+            HourValue6 As dropdown:
+                BorderColor: =If(IsBlank(Parent.Error), Parent.BorderColor, Color.Red)
+                ChevronBackground: =App.Theme.Colors.Primary
+                ChevronDisabledBackground: =RGBA(166, 166, 166, 1)
+                ChevronDisabledFill: =RGBA(244, 244, 244, 1)
+                ChevronFill: =App.Theme.Colors.PrimaryForeground
+                ChevronHoverBackground: =App.Theme.Colors.Darker10
+                ChevronHoverFill: =App.Theme.Colors.PrimaryForeground
+                Default: =Text(Hour(Parent.Default),"00")
+                DisabledBorderColor: =RGBA(166, 166, 166, 1)
+                DisabledColor: =RGBA(166, 166, 166, 1)
+                DisabledFill: =RGBA(244, 244, 244, 1)
+                DisplayMode: =Parent.DisplayMode
+                Font: =App.Theme.Font
+                Height: =DateValue6.Height
+                HoverColor: =RGBA(0, 0, 0, 1)
+                HoverFill: =App.Theme.Colors.Lighter70
+                Items: =["00","01","02","03","04","05","06","07","08","09","10","11","12","13","14","15","16","17","18","19","20","21","22","23"]
+                PaddingBottom: =5
+                PaddingLeft: =If(Self.DisplayMode = DisplayMode.Edit, 5, 0)
+                PaddingRight: =5
+                PaddingTop: =5
+                PressedColor: =App.Theme.Colors.PrimaryForeground
+                PressedFill: =App.Theme.Colors.Darker30
+                SelectionColor: =App.Theme.Colors.PrimaryForeground
+                SelectionFill: =App.Theme.Colors.Primary
+                Size: =21
+                Tooltip: =Parent.DisplayName
+                Width: =DateValue6.Width / 2 - 10
+                X: =DateValue6.X + DateValue6.Width + 10
+                Y: =DateValue6.Y
+                ZIndex: =3
+
+            Separator5 As label:
+                Align: =Align.Center
+                BorderColor: =App.Theme.Colors.Darker40
+                Color: =RGBA(0, 0, 0, 1)
+                DisabledColor: =RGBA(166, 166, 166, 1)
+                Font: =App.Theme.Font
+                FontWeight: =FontWeight.Bold
+                Height: =HourValue6.Height
+                PaddingBottom: =0
+                PaddingLeft: =0
+                PaddingRight: =0
+                PaddingTop: =0
+                Size: =21
+                Text: |-
+                    =":"
+                Width: =10
+                Wrap: =false
+                X: =HourValue6.X + HourValue6.Width
+                Y: =HourValue6.Y
+                ZIndex: =4
+
+            MinuteValue6 As dropdown:
+                BorderColor: =If(IsBlank(Parent.Error), Parent.BorderColor, Color.Red)
+                ChevronBackground: =App.Theme.Colors.Primary
+                ChevronDisabledBackground: =RGBA(166, 166, 166, 1)
+                ChevronDisabledFill: =RGBA(244, 244, 244, 1)
+                ChevronFill: =App.Theme.Colors.PrimaryForeground
+                ChevronHoverBackground: =App.Theme.Colors.Darker10
+                ChevronHoverFill: =App.Theme.Colors.PrimaryForeground
+                Default: =Text(Minute(Parent.Default),"00")
+                DisabledBorderColor: =RGBA(166, 166, 166, 1)
+                DisabledColor: =RGBA(166, 166, 166, 1)
+                DisabledFill: =RGBA(244, 244, 244, 1)
+                DisplayMode: =Parent.DisplayMode
+                Font: =App.Theme.Font
+                Height: =HourValue6.Height
+                HoverColor: =RGBA(0, 0, 0, 1)
+                HoverFill: =App.Theme.Colors.Lighter70
+                Items: =["00","01","02","03","04","05","06","07","08","09","10","11","12","13","14","15","16","17","18","19","20","21","22","23","24","25","26","27","28","29","30","31","32","33","34","35","36","37","38","39","40","41","42","43","44","45","46","47","48","49","50","51","52","53","54","55","56","57","58","59"]
+                PaddingBottom: =5
+                PaddingLeft: =If(Self.DisplayMode = DisplayMode.Edit, 5, 0)
+                PaddingRight: =5
+                PaddingTop: =5
+                PressedColor: =App.Theme.Colors.PrimaryForeground
+                PressedFill: =App.Theme.Colors.Darker30
+                SelectionColor: =App.Theme.Colors.PrimaryForeground
+                SelectionFill: =App.Theme.Colors.Primary
+                Size: =21
+                Tooltip: =Parent.DisplayName
+                Width: =HourValue6.Width
+                X: =HourValue6.X + HourValue6.Width + Separator5.Width
+                Y: =HourValue6.Y
+                ZIndex: =5
+
+            ErrorMessage40 As label:
+                AutoHeight: =true
+                Color: =RGBA(168, 0, 0, 1)
+                DisabledColor: =RGBA(166, 166, 166, 1)
+                Font: =App.Theme.Font
+                FontWeight: =FontWeight.Semibold
+                Height: =10
+                Live: =Live.Assertive
+                PaddingBottom: =0
+                PaddingLeft: =0
+                PaddingRight: =0
+                PaddingTop: =0
+                Size: =24
+                Text: =Parent.Error
+                Visible: =Parent.DisplayMode=DisplayMode.Edit
+                Width: =Parent.Width - 60
+                X: =30
+                Y: =HourValue6.Y + HourValue6.Height
+                ZIndex: =6
+
+            StarVisible40 As label:
+                Align: =Align.Center
+                Color: =App.Theme.Colors.Darker30
+                DisabledColor: =RGBA(166, 166, 166, 1)
+                Font: =App.Theme.Font
+                Height: =DataCardKey40.Height
+                Size: =21
+                Text: ="*"
+                Visible: =And(Parent.Required, Parent.DisplayMode=DisplayMode.Edit)
+                Width: =30
+                Wrap: =false
+                Y: =DataCardKey40.Y
+                ZIndex: =7
+
+        DeskText_DataCard1 As typedDataCard.textualEditCard:
+            BorderColor: =App.Theme.Colors.Darker40
+            BorderStyle: =BorderStyle.Solid
+            DataField: ="EHRMTrainingDate"
+            Default: =ThisItem.DeskText
+            DisplayMode: =Parent.DisplayMode
+            DisplayName: =DataSourceInfo([@'Desk Reservations'],DataSourceInfo.DisplayName,EHRMTrainingDate)
+            Fill: =RGBA(0, 0, 0, 0)
+            Height: =50
+            MaxLength: =DataSourceInfo([@'Desk Reservations'], DataSourceInfo.MaxLength, EHRMTrainingDate)
+            Required: =false
+            Update: =DataCardValue34.Text
+            Width: =380
+            X: =1
+            Y: =1
+            ZIndex: =18
+
+            DataCardKey41 As label:
+                AutoHeight: =true
+                Color: =App.Theme.Colors.Darker30
+                DisabledColor: =RGBA(166, 166, 166, 1)
+                Font: =App.Theme.Font
+                Height: =48
+                Size: =21
+                Text: =Parent.DisplayName
+                Width: =Parent.Width - 60
+                Wrap: =false
+                X: =30
+                Y: =10
+                ZIndex: =1
+
+            DataCardValue34 As text:
+                BorderColor: =If(IsBlank(Parent.Error), Parent.BorderColor, Color.Red)
+                BorderThickness: =2
+                Color: =RGBA(0, 0, 0, 1)
+                Default: =Parent.Default
+                DelayOutput: =true
+                DisabledBorderColor: =RGBA(166, 166, 166, 1)
+                DisabledColor: =RGBA(166, 166, 166, 1)
+                DisabledFill: =RGBA(244, 244, 244, 1)
+                DisplayMode: =Parent.DisplayMode
+                FocusedBorderThickness: =4
+                Font: =App.Theme.Font
+                Height: =70
+                HoverBorderColor: =App.Theme.Colors.Darker40
+                HoverColor: =RGBA(0, 0, 0, 1)
+                HoverFill: =App.Theme.Colors.Lighter70
+                MaxLength: =Parent.MaxLength
+                PaddingLeft: =5
+                RadiusBottomLeft: =0
+                RadiusBottomRight: =0
+                RadiusTopLeft: =0
+                RadiusTopRight: =0
+                Size: =21
+                Tooltip: =Parent.DisplayName
+                Width: =Parent.Width - 60
+                X: =30
+                Y: =DataCardKey41.Y + DataCardKey41.Height + 5
+                ZIndex: =2
+
+            ErrorMessage43 As label:
+                AutoHeight: =true
+                Color: =RGBA(168, 0, 0, 1)
+                DisabledColor: =RGBA(166, 166, 166, 1)
+                Font: =App.Theme.Font
+                FontWeight: =FontWeight.Semibold
+                Height: =10
+                Live: =Live.Assertive
+                PaddingBottom: =0
+                PaddingLeft: =0
+                PaddingRight: =0
+                PaddingTop: =0
+                Size: =24
+                Text: =Parent.Error
+                Visible: =Parent.DisplayMode=DisplayMode.Edit
+                Width: =Parent.Width - 60
+                X: =30
+                Y: =DataCardValue34.Y + DataCardValue34.Height
+                ZIndex: =3
+
+            StarVisible43 As label:
+                Align: =Align.Center
+                Color: =App.Theme.Colors.Darker30
+                DisabledColor: =RGBA(166, 166, 166, 1)
+                Font: =App.Theme.Font
+                Height: =DataCardKey41.Height
+                Size: =21
+                Text: ="*"
+                Visible: =And(Parent.Required, Parent.DisplayMode=DisplayMode.Edit)
+                Width: =30
+                Wrap: =false
+                Y: =DataCardKey41.Y
+                ZIndex: =4
+
+        Description_DataCard1 As typedDataCard.textualEditCard:
+            BorderColor: =App.Theme.Colors.Darker40
+            BorderStyle: =BorderStyle.Solid
+            DataField: ="Description"
+            Default: =ThisItem.Description
+            DisplayMode: =Parent.DisplayMode
+            DisplayName: =DataSourceInfo([@'Desk Reservations'],DataSourceInfo.DisplayName,Description)
+            Fill: =RGBA(0, 0, 0, 0)
+            Height: =50
+            MaxLength: =DataSourceInfo([@'Desk Reservations'], DataSourceInfo.MaxLength, Description)
+            Required: =false
+            Update: =DataCardValue37.Text
+            Width: =380
+            X: =0
+            Y: =2
+            ZIndex: =18
+
+            DataCardKey44 As label:
+                AutoHeight: =true
+                Color: =App.Theme.Colors.Darker30
+                DisabledColor: =RGBA(166, 166, 166, 1)
+                Font: =App.Theme.Font
+                Height: =48
+                Size: =21
+                Text: =Parent.DisplayName
+                Width: =Parent.Width - 60
+                Wrap: =false
+                X: =30
+                Y: =10
+                ZIndex: =1
+
+            DataCardValue37 As text:
+                BorderColor: =If(IsBlank(Parent.Error), Parent.BorderColor, Color.Red)
+                BorderThickness: =2
+                Color: =RGBA(0, 0, 0, 1)
+                Default: =Parent.Default
+                DelayOutput: =true
+                DisabledBorderColor: =RGBA(166, 166, 166, 1)
+                DisabledColor: =RGBA(166, 166, 166, 1)
+                DisabledFill: =RGBA(244, 244, 244, 1)
+                DisplayMode: =Parent.DisplayMode
+                FocusedBorderThickness: =4
+                Font: =App.Theme.Font
+                Height: =70
+                HoverBorderColor: =App.Theme.Colors.Darker40
+                HoverColor: =RGBA(0, 0, 0, 1)
+                HoverFill: =App.Theme.Colors.Lighter70
+                MaxLength: =Parent.MaxLength
+                PaddingLeft: =5
+                RadiusBottomLeft: =0
+                RadiusBottomRight: =0
+                RadiusTopLeft: =0
+                RadiusTopRight: =0
+                Size: =21
+                Tooltip: =Parent.DisplayName
+                Width: =Parent.Width - 60
+                X: =30
+                Y: =DataCardKey44.Y + DataCardKey44.Height + 5
+                ZIndex: =2
+
+            ErrorMessage44 As label:
+                AutoHeight: =true
+                Color: =RGBA(168, 0, 0, 1)
+                DisabledColor: =RGBA(166, 166, 166, 1)
+                Font: =App.Theme.Font
+                FontWeight: =FontWeight.Semibold
+                Height: =10
+                Live: =Live.Assertive
+                PaddingBottom: =0
+                PaddingLeft: =0
+                PaddingRight: =0
+                PaddingTop: =0
+                Size: =24
+                Text: =Parent.Error
+                Visible: =Parent.DisplayMode=DisplayMode.Edit
+                Width: =Parent.Width - 60
+                X: =30
+                Y: =DataCardValue37.Y + DataCardValue37.Height
+                ZIndex: =3
+
+            StarVisible44 As label:
+                Align: =Align.Center
+                Color: =App.Theme.Colors.Darker30
+                DisabledColor: =RGBA(166, 166, 166, 1)
+                Font: =App.Theme.Font
+                Height: =DataCardKey44.Height
+                Size: =21
+                Text: ="*"
+                Visible: =And(Parent.Required, Parent.DisplayMode=DisplayMode.Edit)
+                Width: =30
+                Wrap: =false
+                Y: =DataCardKey44.Y
+                ZIndex: =4
+
+        RoomReservation_DataCard2 As typedDataCard.toggleEditCard:
+            BorderColor: =App.Theme.Colors.Darker40
+            BorderStyle: =BorderStyle.Solid
+            DataField: ="RoomReservation"
+            Default: =ThisItem.RoomReservation
+            DisplayMode: =Parent.DisplayMode
+            DisplayName: =DataSourceInfo([@'Desk Reservations'],DataSourceInfo.DisplayName,RoomReservation)
+            Fill: =RGBA(0, 0, 0, 0)
+            Height: =50
+            Required: =false
+            Update: =DataCardValue38.Value
+            Width: =380
+            X: =1
+            Y: =2
+            ZIndex: =18
+
+            DataCardKey45 As label:
+                AutoHeight: =true
+                Color: =App.Theme.Colors.Darker30
+                DisabledColor: =RGBA(166, 166, 166, 1)
+                Font: =App.Theme.Font
+                Height: =48
+                Size: =21
+                Text: =Parent.DisplayName
+                Width: =Parent.Width - 60
+                Wrap: =false
+                X: =30
+                Y: =10
+                ZIndex: =1
+
+            DataCardValue38 As toggleSwitch:
+                BorderColor: =If(IsBlank(Parent.Error), Parent.BorderColor, Color.Red)
+                Color: =RGBA(0, 0, 0, 1)
+                Default: =Parent.Default
+                DisplayMode: =Parent.DisplayMode
+                FalseFill: =RGBA(128, 130, 133, 1)
+                Font: =App.Theme.Font
+                HandleFill: =RGBA(255, 255, 255, 1)
+                Height: =49
+                Size: =21
+                Tooltip: =Parent.DisplayName
+                TrueFill: =App.Theme.Colors.Primary
+                Width: =154
+                X: =30
+                Y: =DataCardKey45.Y + DataCardKey45.Height + 5
+                ZIndex: =2
+
+            ErrorMessage45 As label:
+                AutoHeight: =true
+                Color: =RGBA(168, 0, 0, 1)
+                DisabledColor: =RGBA(166, 166, 166, 1)
+                Font: =App.Theme.Font
+                FontWeight: =FontWeight.Semibold
+                Height: =10
+                Live: =Live.Assertive
+                PaddingBottom: =0
+                PaddingLeft: =0
+                PaddingRight: =0
+                PaddingTop: =0
+                Size: =24
+                Text: =Parent.Error
+                Visible: =Parent.DisplayMode=DisplayMode.Edit
+                Width: =Parent.Width - 60
+                X: =30
+                Y: =DataCardValue38.Y + DataCardValue38.Height
+                ZIndex: =3
+
+            StarVisible45 As label:
+                Align: =Align.Center
+                Color: =App.Theme.Colors.Darker30
+                DisabledColor: =RGBA(166, 166, 166, 1)
+                Font: =App.Theme.Font
+                Height: =DataCardKey45.Height
+                Size: =21
+                Text: ="*"
+                Visible: =And(Parent.Required, Parent.DisplayMode=DisplayMode.Edit)
+                Width: =30
+                Wrap: =false
+                Y: =DataCardKey45.Y
+                ZIndex: =4
+
+        Manager_DataCard2 As typedDataCard.comboBoxEditCard:
+            BorderColor: =App.Theme.Colors.Darker40
+            BorderStyle: =BorderStyle.Solid
+            DataField: ="Manager"
+            Default: =ThisItem.Manager
+            DisplayMode: =Parent.DisplayMode
+            DisplayName: =DataSourceInfo([@'Desk Reservations'],DataSourceInfo.DisplayName,Manager)
+            Fill: =RGBA(0, 0, 0, 0)
+            Height: =50
+            Required: =false
+            Update: =DataCardValue39.Selected
+            Width: =380
+            X: =0
+            Y: =3
+            ZIndex: =18
+
+            DataCardKey46 As label:
+                AutoHeight: =true
+                Color: =App.Theme.Colors.Darker30
+                DisabledColor: =RGBA(166, 166, 166, 1)
+                Font: =App.Theme.Font
+                Height: =48
+                Size: =21
+                Text: =Parent.DisplayName
+                Width: =Parent.Width - 60
+                Wrap: =false
+                X: =30
+                Y: =10
+                ZIndex: =1
+
+            DataCardValue39 As combobox:
+                BorderColor: =If(IsBlank(Parent.Error), Parent.BorderColor, Color.Red)
+                ChevronBackground: =App.Theme.Colors.Primary
+                ChevronDisabledBackground: =RGBA(166, 166, 166, 1)
+                ChevronDisabledFill: =RGBA(244, 244, 244, 1)
+                ChevronFill: =App.Theme.Colors.PrimaryForeground
+                ChevronHoverBackground: =App.Theme.Colors.Darker10
+                ChevronHoverFill: =App.Theme.Colors.PrimaryForeground
+                DefaultSelectedItems: =Parent.Default
+                DisabledBorderColor: =RGBA(166, 166, 166, 1)
+                DisabledColor: =RGBA(166, 166, 166, 1)
+                DisabledFill: =RGBA(244, 244, 244, 1)
+                DisplayMode: =Parent.DisplayMode
+                Font: =App.Theme.Font
+                Height: =70
+                HoverColor: =RGBA(0, 0, 0, 1)
+                HoverFill: =App.Theme.Colors.Lighter70
+                Items: =Choices([@'Desk Reservations'].Manager)
+                PaddingLeft: =If(Self.DisplayMode = DisplayMode.Edit, 5, 0)
+                PressedColor: =App.Theme.Colors.PrimaryForeground
+                PressedFill: =App.Theme.Colors.Darker30
+                SelectionColor: =App.Theme.Colors.PrimaryForeground
+                SelectionFill: =App.Theme.Colors.Primary
+                SelectMultiple: =false
+                Size: =21
+                Tooltip: =Parent.DisplayName
+                Width: =Parent.Width - 60
+                X: =30
+                Y: =DataCardKey46.Y + DataCardKey46.Height + 5
+                ZIndex: =2
+
+            ErrorMessage46 As label:
+                AutoHeight: =true
+                Color: =RGBA(168, 0, 0, 1)
+                DisabledColor: =RGBA(166, 166, 166, 1)
+                Font: =App.Theme.Font
+                FontWeight: =FontWeight.Semibold
+                Height: =10
+                Live: =Live.Assertive
+                PaddingBottom: =0
+                PaddingLeft: =0
+                PaddingRight: =0
+                PaddingTop: =0
+                Size: =24
+                Text: =Parent.Error
+                Visible: =Parent.DisplayMode=DisplayMode.Edit
+                Width: =Parent.Width - 60
+                X: =30
+                Y: =DataCardValue39.Y + DataCardValue39.Height
+                ZIndex: =3
+
+            StarVisible46 As label:
+                Align: =Align.Center
+                Color: =App.Theme.Colors.Darker30
+                DisabledColor: =RGBA(166, 166, 166, 1)
+                Font: =App.Theme.Font
+                Height: =DataCardKey46.Height
+                Size: =21
+                Text: ="*"
+                Visible: =And(Parent.Required, Parent.DisplayMode=DisplayMode.Edit)
+                Width: =30
+                Wrap: =false
+                Y: =DataCardKey46.Y
+                ZIndex: =4
+
+    btn_MS_FormCancel_1 As button:
+        BorderColor: =App.Theme.Colors.Primary
+        BorderThickness: =0
+        Fill: =RGBA(128, 128, 128, 1)
+        Font: =App.Theme.Font
+        FontWeight: =FontWeight.Semibold
+        Height: =55
+        HoverFill: =ColorFade(Self.Fill, -20%)
+        OnSelect: |-
+            =ResetForm(form_MS_Edit_1);
+            Set(var_MS_showAddEdit, false);
+            Set(var_MS_itemToEdit, Blank());
+        PressedFill: =App.Theme.Colors.Darker40
+        RadiusBottomLeft: =20
+        RadiusBottomRight: =20
+        RadiusTopLeft: =20
+        RadiusTopRight: =20
+        Size: =14
+        Text: ="CANCEL"
+        Visible: =var_MS_showAddEdit
+        Width: =250
+        X: =bgRounded_MS_Form_1.X + 30
+        Y: =510
+        ZIndex: =28
+
+    btn_MS_FormSubmit_1 As button:
+        BorderColor: =App.Theme.Colors.Primary
+        BorderThickness: =0
+        Color: =App.Theme.Colors.PrimaryForeground
+        Fill: =RGBA(135, 78, 181, 1)
+        Font: =App.Theme.Font
+        FontWeight: =FontWeight.Semibold
+        Height: =55
+        HoverFill: =ColorFade(Self.Fill, -20%)
+        OnSelect: =SubmitForm(form_MS_Edit_1);
+        PressedFill: =App.Theme.Colors.Darker40
+        RadiusBottomLeft: =20
+        RadiusBottomRight: =20
+        RadiusTopLeft: =20
+        RadiusTopRight: =20
+        Size: =14
+        Text: ="SAVE SESSION"
+        Visible: =var_MS_showAddEdit
+        Width: =250
+        X: =bgRounded_MS_Form_1.X + bgRounded_MS_Form_1.Width - Self.Width - 30
+        Y: =510
+        ZIndex: =29
+

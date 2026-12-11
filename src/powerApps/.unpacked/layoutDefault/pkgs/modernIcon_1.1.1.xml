@@ -12,7 +12,7 @@
   <content><![CDATA[]]></content>
   <properties>
     <!-- Icon-specific custom properties -->
-    <property name="Icon" localizedName="##icon_Icon##" datatype="String" defaultValue="&quot;Add&quot;" isExpr="true" direction="in" showInFloatie="true" showInCommandBar="true">
+    <property name="Icon" localizedName="##icon_Icon##" datatype="String" defaultValue="&quot;Add&quot;" isExpr="true" direction="in" showInFloatie="true">
       <title>Icon</title>
       <appMagic:category>data</appMagic:category>
       <appMagic:displayName>##icon_Icon_DisplayName##</appMagic:displayName>
@@ -86,7 +86,6 @@
     <!-- General section -->
     <appMagic:section type="GeneralSection">
       <appMagic:property name="Icon" displayType="FluentIcon" />
-      <appMagic:property name="AccessibleLabel" />
     </appMagic:section>
     <!-- Behavior section -->
     <appMagic:section type="BehaviorSection">
@@ -113,9 +112,9 @@
     </appMagic:section>
     <!-- Style and Theme section -->
     <appMagic:section type="StyleAndThemeSection">
-      <appMagic:property name="IconColor" showInFloatie="true" showInCommandBar="true" />
+      <appMagic:property name="IconColor" showInFloatie="true" />
       <appMagic:property name="IconStyle" />
-      <appMagic:property name="Fill" showInFloatie="true" showInCommandBar="true" />
+      <appMagic:property name="Fill" showInFloatie="true" />
       <appMagic:propertyGroup name="Border">
         <appMagic:property name="BorderStyle" />
         <appMagic:property name="BorderThickness" />

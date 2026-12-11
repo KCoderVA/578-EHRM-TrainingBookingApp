@@ -11,7 +11,7 @@ Screens:
     Properties:
       Fill: =RGBA(236, 236, 236, 1)
       Height: =Max(App.Height, App.DesignHeight)
-      OnVisible: |-
+      OnVisible: |
         =If(
             varPopUp_ClassPicker = 0 || IsBlankOrError(varPopUp_ClassPicker),
                 Concurrent(
@@ -91,7 +91,35 @@ Screens:
         Set(varStudentProfile, First(Office365Users.SearchUserV2({searchTerm: DataCardValue3.Selected.Email}).value));
         Set(varStudentMgrMail, Office365Users.ManagerV2(DataCardValue3.Selected.Email).userPrincipalName);
         //Set(varStudentMgrProfile, First(Office365Users.SearchUserV2({searchTerm: Office365Users.ManagerV2(DataCardValue3.Selected.Email).userPrincipalName}).value));
-        Set(varStudentMgrProfile, IfError(Office365Users.ManagerV2(varTargetEntraID), Blank()));
+        If(
+            (IsBlankOrError(varStudentMgrProfile) && IsBlankOrError(varStudentMgrMail)),
+                Set(
+                    varStudentMgrMail,
+                    Office365Users.ManagerV2(varTargetEmail).mail
+                );
+                Set(
+                    varStudentMgrProfile,
+                    //First(Office365Users.SearchUserV2({searchTerm:(Office365Users.ManagerV2(varTargetEntraID).userPrincipalName)}).value)
+                    Office365Users.Manager(varTargetEmail)
+                ),
+            (IsBlankOrError(varStudentMgrProfile) && !IsBlankOrError(varStudentMgrMail)),
+                Set(
+                    varStudentMgrProfile,
+                    First(Office365Users.SearchUserV2({searchTerm:(varStudentMgrMail)}).value)
+                ),
+            (!IsBlankOrError(varStudentMgrProfile) && !IsBlankOrError(varStudentMgrMail)),
+                Blank()
+        );
+        Set(selectedManager, Blank());
+        Set(selectedManager, Office365Users.Manager(varTargetEntraID));
+
+        Set(var_PopUp_SuperUser, false);
+        Set(var_PopUp_OVERBOOKED, false);
+
+        //If(
+        //    !IsBlank(DataCardValue7.Selected.mail), //!IsBlank(DataCardValue7.Selected.Mail),
+        //    Reset(tbSearch) && Set(selectedManager, Blank())
+        //)
       Width: =Max(App.Width, App.DesignWidth)
     Children:
       - Rectangle2_11:
@@ -141,9 +169,9 @@ Screens:
             BorderThickness: =5
             DisplayMode: |-
               =If(
-                  DropdownCanvas1.Selected.Value = Blank() || IsBlank(var_MeetingCategory),
+                  (DropdownCanvas1.Selected.Value = Blank() && IsBlank(var_MeetingCategory)),
                       DisplayMode.Disabled,
-                  DropdownCanvas1.Selected.Value <> Blank() && var_MeetingCategory <> Blank(),
+                  (DropdownCanvas1.Selected.Value <> Blank() || var_MeetingCategory <> Blank()),
                       DisplayMode.Edit,
                   DisplayMode.Disabled
               )
@@ -187,7 +215,8 @@ Screens:
             HoverColor: =RGBA(255, 255, 255, 1)
             HoverFill: =RGBA(9, 33, 98, 1)
             OnSelect: |-
-              =/*
+              =Set(selectedManager, Blank());
+              /*
               Reset(tbFloorDesk);
               Reset(tbNameDesk);
               Reset(toggleActive);
@@ -224,7 +253,7 @@ Screens:
             Y: =Image2_12.Y + Image2_12.Height
           Children:
             - Reserved By_DataCard1:
-                Control: TypedDataCard@1.0.7
+                Control: TypedDataCard@1.0.8
                 Variant: ClassicComboBoxEdit
                 Properties:
                   DataField: ="ReservedBy"
@@ -474,7 +503,25 @@ Screens:
                           Set(varStudentProfile, First(Office365Users.SearchUserV2({searchTerm: Self.Selected.Email}).value));
                           Set(varStudentMgrMail, Office365Users.ManagerV2(varStudentProfile.Id).userPrincipalName);
                           //Set(varStudentMgrProfile, First(Office365Users.SearchUserV2({searchTerm: varStudentMgrMail}).value));
-                          Set(varStudentMgrProfile, IfError(Office365Users.ManagerV2(varStudentProfile.Id), Blank()));
+                          If(
+                              (IsBlankOrError(varStudentMgrProfile) && IsBlankOrError(varStudentMgrMail)),
+                                  Set(
+                                      varStudentMgrMail,
+                                      Office365Users.ManagerV2(varTargetEmail).mail
+                                  );
+                                  Set(
+                                      varStudentMgrProfile,
+                                      //First(Office365Users.SearchUserV2({searchTerm:(Office365Users.ManagerV2(varTargetEntraID).userPrincipalName)}).value)
+                                      Office365Users.Manager(varTargetEmail)
+                                  ),
+                              (IsBlankOrError(varStudentMgrProfile) && !IsBlankOrError(varStudentMgrMail)),
+                                  Set(
+                                      varStudentMgrProfile,
+                                      First(Office365Users.SearchUserV2({searchTerm:(varStudentMgrMail)}).value)
+                                  ),
+                              (!IsBlankOrError(varStudentMgrProfile) && !IsBlankOrError(varStudentMgrMail)),
+                                  Blank()
+                          );
 
                           Reset(DataCardValue7);
                           Reset(DataCardValue8);
@@ -499,13 +546,40 @@ Screens:
                               Set(user_IsSuperUser, false)
                           );
                           Set(var_Service, DataCardValue8.Text);
-                          Set(var_ManagerEmail, DataCardValue7.Selected.Email);
+                          Set(var_ManagerEmail, DataCardValue7.Selected.mail); //DataCardValue7.Selected.Email);
                         OnSelect: |-
                           =Set(var_Attendees, Self.Selected.Email);
                           Set(_selectedUser, First(Office365Users.SearchUserV2({searchTerm: Self.Selected.Email}).value));
                           Set(varStudentProfile, First(Office365Users.SearchUserV2({searchTerm: Self.Selected.Email}).value));
                           Set(varStudentMgrMail, Office365Users.ManagerV2(varStudentProfile.Id).userPrincipalName);
-                          Set(varStudentMgrProfile, First(Office365Users.SearchUserV2({searchTerm: varStudentMgrMail}).value));
+                          /*Set(varStudentMgrProfile, First(Office365Users.SearchUserV2({searchTerm: varStudentMgrMail}).value));
+                          Set(
+                              varStudentMgrProfile,
+                              If(
+                                  IsBlankOrError(varStudentMgrMail),
+                                      Office365Users.ManagerV2(varTargetEntraID),
+                                      First(Office365Users.SearchUserV2({searchTerm:(Office365Users.ManagerV2(varTargetEntraID).userPrincipalName)}).value)
+                              )
+                          );*/
+                          If(
+                              (IsBlankOrError(varStudentMgrProfile) && IsBlankOrError(varStudentMgrMail)),
+                                  Set(
+                                      varStudentMgrMail,
+                                      Office365Users.ManagerV2(varTargetEmail).mail
+                                  );
+                                  Set(
+                                      varStudentMgrProfile,
+                                      //First(Office365Users.SearchUserV2({searchTerm:(Office365Users.ManagerV2(varTargetEntraID).userPrincipalName)}).value)
+                                      Office365Users.Manager(varTargetEmail)
+                                  ),
+                              (IsBlankOrError(varStudentMgrProfile) && !IsBlankOrError(varStudentMgrMail)),
+                                  Set(
+                                      varStudentMgrProfile,
+                                      First(Office365Users.SearchUserV2({searchTerm:(varStudentMgrMail)}).value)
+                                  ),
+                              (!IsBlankOrError(varStudentMgrProfile) && !IsBlankOrError(varStudentMgrMail)),
+                                  Blank()
+                          );
                           Reset(DataCardValue7);
                           Reset(DataCardValue8);
                           Reset(DropdownCanvas1);
@@ -529,7 +603,7 @@ Screens:
                               Set(user_IsSuperUser, false)
                           );
                           Set(var_Service, DataCardValue8.Text);
-                          Set(var_ManagerEmail, DataCardValue7.Selected.Email);
+                          Set(var_ManagerEmail, DataCardValue7.Selected.mail); //DataCardValue7.Selected.Email);
                         PaddingBottom: =5
                         PaddingLeft: =If(Self.DisplayMode = DisplayMode.Edit, 5, 0)
                         PaddingRight: =5
@@ -542,7 +616,7 @@ Screens:
                         X: =35
                         Y: =DataCardKey3.Y + DataCardKey3.Height + 5
             - Manager_DataCard1:
-                Control: TypedDataCard@1.0.7
+                Control: TypedDataCard@1.0.8
                 Variant: ClassicComboBoxEdit
                 Properties:
                   DataField: ="Manager"
@@ -555,6 +629,328 @@ Screens:
                   X: =1
                   Y: =0
                 Children:
+                  - tbSearch:
+                      Control: Classic/TextInput@2.3.2
+                      Properties:
+                        AccessibleLabel: ="Enter a person's name to search for"
+                        BorderColor: =RGBA(179, 179, 179, 1)
+                        BorderThickness: =0
+                        Clear: =true
+                        Color: =If(!IsBlankOrError(Self.Text),RGBA(0, 18, 107, 1),Color.White)
+                        Default: |-
+                          =If(
+                              !IsBlank(selectedManager.Mail),
+                              selectedManager.Mail,
+                              ""
+                          )
+                          //Concatenate(selectedPerson.DisplayName, " (", selectedPerson.Mail, ")")
+                        Fill: =If(IsBlankOrError(Self.Text),Color.White, Color.LightGray)
+                        Font: =Font.'Segoe UI'
+                        FontWeight: =FontWeight.Bold
+                        Height: =DataCardValue7.Height
+                        HintText: =" . . . Start typing an employee name or email address to search"
+                        HoverBorderColor: =RGBA(0, 18, 107, 1)
+                        HoverFill: =Self.Fill
+                        Italic: =true
+                        PaddingLeft: =7
+                        PressedBorderColor: =Self.BorderColor
+                        RadiusBottomLeft: =0
+                        RadiusBottomRight: =0
+                        RadiusTopLeft: =0
+                        RadiusTopRight: =0
+                        Size: |-
+                          =If(
+                              IsBlank(selectedManager.Mail),
+                              12,
+                              18
+                          )
+                        TabIndex: =2
+                        Underline: =//!IsBlank(selectedPerson.DisplayName)
+                        Visible: =false //var_searchForManager
+                        Width: =DataCardValue7.Width
+                        X: =DataCardValue7.X
+                        Y: =DataCardValue7.Y
+                  - DataCardValue3_1:
+                      Control: Classic/ComboBox@2.4.0
+                      Properties:
+                        DefaultSelectedItems: |-
+                          =With(
+                              {
+                                  // Step 1: Get the manager profile based on the email of the user selected in the first dropdown.
+                                  targetProfile:
+                                      If(
+                                          !IsBlank(varStudentMgrProfile),
+                                          varStudentMgrProfile,
+                                          First(
+                                              Office365Users.SearchUserV2({searchTerm:(Office365Users.Manager(varTargetEntraID).Mail), top:(1)}).value
+                                          )
+                                      )
+                              },
+                              // Step 2: If a manager is found, build the record in the format your combobox expects.
+                              If(
+                                  !IsBlank(targetProfile),
+                                  /*{
+                                      Claims: "i:0#.f|membership|" & First(Office365Users.SearchUserV2({searchTerm:(varStudentMgrMail), top:(1)}).value).UserPrincipalName,
+                                      DisplayName: First(Office365Users.SearchUserV2({searchTerm:(varStudentMgrMail), top:(1)}).value).DisplayName,
+                                      Email: First(Office365Users.SearchUserV2({searchTerm:(varStudentMgrMail), top:(1)}).value).Mail,
+                                      Department: First(Office365Users.SearchUserV2({searchTerm:(varStudentMgrMail), top:(1)}).value).Department,
+                                      JobTitle: First(Office365Users.SearchUserV2({searchTerm:(varStudentMgrMail), top:(1)}).value).JobTitle,
+                                      Picture: Blank()
+                                  }*/
+                                  {
+                                      Claims: "i:0#.f|membership|" & First(Office365Users.SearchUserV2({searchTerm:(targetProfile.UserPrincipalName), top:(1)}).value).UserPrincipalName,
+                                      DisplayName: First(Office365Users.SearchUserV2({searchTerm:(targetProfile.UserPrincipalName), top:(1)}).value).DisplayName,
+                                      Email: First(Office365Users.SearchUserV2({searchTerm:(targetProfile.UserPrincipalName), top:(1)}).value).Mail,
+                                      Department: First(Office365Users.SearchUserV2({searchTerm:(targetProfile.UserPrincipalName), top:(1)}).value).Department,
+                                      JobTitle: First(Office365Users.SearchUserV2({searchTerm:(targetProfile.UserPrincipalName), top:(1)}).value).JobTitle,
+                                      Id: First(Office365Users.SearchUserV2({searchTerm:(targetProfile.UserPrincipalName), top:(1)}).value).Id,
+                                      Picture:
+                                          If(
+                                              Office365Users.UserPhotoMetadata(targetProfile.Id).HasPhoto = true, //Office365Users.UserPhotoMetadata(varTargetEntraID).HasPhoto = true,
+                                                  Office365Users.UserPhoto(targetProfile.Id),
+                                              Office365Users.UserPhotoMetadata(targetProfile.Id).HasPhoto = false,
+                                                  icon_silhouetteExecutives,
+                                              Blank()
+                                          )
+                                  },
+                                  IsBlank(targetProfile),
+                                  {
+                                      Claims: "i:0#.f|membership|" & First(Office365Users.SearchUserV2({searchTerm:(Office365Users.Manager(varTargetEntraID).Mail), top:(25)}).value).UserPrincipalName,
+                                      DisplayName: First(Office365Users.SearchUserV2({searchTerm:(Office365Users.Manager(varTargetEntraID).Mail), top:(25)}).value).DisplayName,
+                                      Email: First(Office365Users.SearchUserV2({searchTerm:(Office365Users.Manager(varTargetEntraID).Mail), top:(25)}).value).Mail,
+                                      Department: First(Office365Users.SearchUserV2({searchTerm:(Office365Users.Manager(varTargetEntraID).Mail), top:(25)}).value).Department,
+                                      JobTitle: First(Office365Users.SearchUserV2({searchTerm:(Office365Users.Manager(varTargetEntraID).Mail), top:(25)}).value).JobTitle,
+                                      Id: First(Office365Users.SearchUserV2({searchTerm:(Office365Users.Manager(varTargetEntraID).Mail), top:(25)}).value).Id,
+                                      Picture: 
+                                          If(
+                                              Office365Users.UserPhotoMetadata(Office365Users.Manager(varTargetEntraID).Mail).HasPhoto = true,
+                                                  Office365Users.UserPhoto(Office365Users.Manager(varTargetEntraID).Mail),
+                                              Office365Users.UserPhotoMetadata(Office365Users.Manager(varTargetEntraID).Mail).HasPhoto = false,
+                                                  icon_silhouetteExecutives,
+                                              Blank()
+                                          )
+                                  }
+                              )
+                          )
+                        DisplayFields: =["Email"]
+                        DisplayMode: =Parent.DisplayMode
+                        FontWeight: =FontWeight.Bold
+                        Height: =45
+                        InputTextPlaceholder: ="Find people..."
+                        Items: |-
+                          =//Office365Users.SearchUser({searchTerm: Self.SearchText, top: 25}),
+                          //////ATTN KYLE!  AS OF 09/23/2026:  Testing alternative formula
+                          /*  
+                          If(
+                              IsBlank(Trim(Self.SelectedItems)),
+                              Office365Users.SearchUser(
+                                  {
+                                      searchTerm: Trim(Self.SearchText),
+                                      top: 40
+                                  }
+                              )
+                          )
+                          */
+                          ////////////////
+                          With(
+                              {
+                                  // Step 1: Get the manager profile based on the email of the user selected in the first dropdown.
+                                  targetProfile:
+                                      If(
+                                          (IsBlankOrError(Self.SearchText) || Self.SearchText = "" || Self.SearchText = Blank()) = false,
+                                              Office365Users.Manager(varTargetEntraID),
+                                          //Blank()
+                                          (IsBlankOrError(varStudentMgrProfile.Id) || varStudentMgrProfile.Id = "" || varStudentMgrProfile.Id = Blank()) = false,
+                                              First(
+                                                  Office365Users.SearchUserV2(
+                                                      {
+                                                          searchTerm: ( Self.SearchText ),
+                                                          top: (100)
+                                                      }
+                                                  ).value
+                                              )
+                                          /*,(!IsBlankOrError(Self.SearchText) || Self.SearchText <> "" || Self.SearchText <> Blank()) = false,
+                                              Search(
+                                                  Office365Users.SearchUserV2(),
+                                                  Self.SearchText,
+                                                  Mail,DisplayName,Surname,GivenName
+                                              )*/
+                                      )
+                                      //If(!IsBlank(varTargetEmail), First(Office365Users.SearchUserV2({searchTerm:(varTargetEmail), top:(1)}).value), Office365Users.SearchUserV2({searchTerm:(varTargetEmail), top:(50)}))
+                              },
+                              // Step 2: If a manager is found, build the record in the format your combobox expects.
+                              If(
+                                  !IsBlank(targetProfile),
+                                  {
+                                      Claims: "i:0#.f|membership|" & First(
+                                          Office365Users.SearchUserV2(
+                                              {
+                                                  searchTerm: varStudentMgrMail,
+                                                  top: (1)
+                                              }
+                                          ).value
+                                      ).UserPrincipalName,
+                                      DisplayName: First(
+                                          Office365Users.SearchUserV2(
+                                              {
+                                                  searchTerm: varStudentMgrMail,
+                                                  top: (1)
+                                              }
+                                          ).value
+                                      ).DisplayName,
+                                      Email: First(
+                                          Office365Users.SearchUserV2(
+                                              {
+                                                  searchTerm: varStudentMgrMail,
+                                                  top: (1)
+                                              }
+                                          ).value
+                                      ).Mail,
+                                      Department: First(
+                                          Office365Users.SearchUserV2(
+                                              {
+                                                  searchTerm: varStudentMgrMail,
+                                                  top: (1)
+                                              }
+                                          ).value
+                                      ).Department,
+                                      JobTitle: First(
+                                          Office365Users.SearchUserV2(
+                                              {
+                                                  searchTerm: varStudentMgrMail,
+                                                  top: (1)
+                                              }
+                                          ).value
+                                      ).JobTitle,
+                                      Picture: If(
+                                          Office365Users.UserPhotoMetadata(varStudentMgrProfile.Id).HasPhoto = true,
+                                          Office365Users.UserPhoto(varStudentMgrProfile.Id),
+                                          Office365Users.UserPhotoMetadata(varStudentMgrProfile.Id).HasPhoto = false,
+                                          icon_silhouetteExecutives,
+                                          Blank()
+                                      )
+                                  },
+                                  IsBlank(targetProfile) && (DataCardValue3_1.SearchText = Blank() || IsBlankOrError(DataCardValue3_1.SearchText) || DataCardValue3_1.SearchText = ""),
+                                  {
+                                      Claims: "i:0#.f|membership|" & First(
+                                          Office365Users.SearchUserV2(
+                                              {
+                                                  searchTerm: (Office365Users.Manager(varTargetEntraID).UserPrincipalName),
+                                                  top: (50)
+                                              }
+                                          ).value
+                                      ).UserPrincipalName,
+                                      DisplayName: First(
+                                          Office365Users.SearchUserV2(
+                                              {
+                                                  searchTerm: (Office365Users.Manager(varTargetEntraID).UserPrincipalName),
+                                                  top: (50)
+                                              }
+                                          ).value
+                                      ).DisplayName,
+                                      Email: First(
+                                          Office365Users.SearchUserV2(
+                                              {
+                                                  searchTerm: (Office365Users.Manager(varTargetEntraID).UserPrincipalName),
+                                                  top: (50)
+                                              }
+                                          ).value
+                                      ).Mail,
+                                      Department: First(
+                                          Office365Users.SearchUserV2(
+                                              {
+                                                  searchTerm: (Office365Users.Manager(varTargetEntraID).UserPrincipalName),
+                                                  top: (50)
+                                              }
+                                          ).value
+                                      ).Department,
+                                      JobTitle: First(
+                                          Office365Users.SearchUserV2(
+                                              {
+                                                  searchTerm: (Office365Users.Manager(varTargetEntraID).UserPrincipalName),
+                                                  top: (50)
+                                              }
+                                          ).value
+                                      ).JobTitle,
+                                      Picture: If(
+                                          Office365Users.UserPhotoMetadata(Office365Users.Manager(varTargetEntraID).Id).HasPhoto = true,
+                                          Office365Users.UserPhoto(Office365Users.Manager(varTargetEntraID).Id),
+                                          Office365Users.UserPhotoMetadata(Office365Users.Manager(varTargetEntraID).Id).HasPhoto = false,
+                                          icon_silhouetteExecutives,
+                                          Blank()
+                                      )
+                                  }
+                              )
+                          )
+                        OnChange: |-
+                          =Set(varStudentMgrMail, Office365Users.ManagerV2(varStudentProfile.Id).userPrincipalName);
+                          //Set(varStudentMgrProfile, First(Office365Users.SearchUserV2({searchTerm: varStudentMgrMail}).value));
+                          If(
+                              (IsBlankOrError(varStudentMgrProfile) && IsBlankOrError(varStudentMgrMail)),
+                                  Set(
+                                      varStudentMgrMail,
+                                      Office365Users.ManagerV2(varTargetEmail).mail
+                                  );
+                                  Set(
+                                      varStudentMgrProfile,
+                                      //First(Office365Users.SearchUserV2({searchTerm:(Office365Users.ManagerV2(varTargetEntraID).userPrincipalName)}).value)
+                                      Office365Users.Manager(varTargetEmail)
+                                  ),
+                              (IsBlankOrError(varStudentMgrProfile) && !IsBlankOrError(varStudentMgrMail)),
+                                  Set(
+                                      varStudentMgrProfile,
+                                      First(Office365Users.SearchUserV2({searchTerm:(varStudentMgrMail)}).value)
+                                  ),
+                              (!IsBlankOrError(varStudentMgrProfile) && !IsBlankOrError(varStudentMgrMail)),
+                                  Blank()
+                          );
+
+
+                          Set(var_ManagerEmail, DataCardValue7.Selected.Email); //DataCardValue7.Selected.Email);
+                        OnSelect: |-
+                          =Set(varStudentMgrMail, Office365Users.ManagerV2(varStudentProfile.Id).userPrincipalName);
+                          /*Set(varStudentMgrProfile, First(Office365Users.SearchUserV2({searchTerm: varStudentMgrMail}).value));
+                          Set(
+                              varStudentMgrProfile,
+                              If(
+                                  IsBlankOrError(varStudentMgrMail),
+                                      Office365Users.ManagerV2(varTargetEntraID),
+                                      First(Office365Users.SearchUserV2({searchTerm:(Office365Users.ManagerV2(varTargetEntraID).userPrincipalName)}).value)
+                              )
+                          );*/
+                          If(
+                              (IsBlankOrError(varStudentMgrProfile) && IsBlankOrError(varStudentMgrMail)),
+                                  Set(
+                                      varStudentMgrMail,
+                                      Office365Users.ManagerV2(varTargetEmail).mail
+                                  );
+                                  Set(
+                                      varStudentMgrProfile,
+                                      //First(Office365Users.SearchUserV2({searchTerm:(Office365Users.ManagerV2(varTargetEntraID).userPrincipalName)}).value)
+                                      Office365Users.Manager(varTargetEmail)
+                                  ),
+                              (IsBlankOrError(varStudentMgrProfile) && !IsBlankOrError(varStudentMgrMail)),
+                                  Set(
+                                      varStudentMgrProfile,
+                                      First(Office365Users.SearchUserV2({searchTerm:(varStudentMgrMail)}).value)
+                                  ),
+                              (!IsBlankOrError(varStudentMgrProfile) && !IsBlankOrError(varStudentMgrMail)),
+                                  Blank()
+                          );
+
+                          Set(var_Service, DataCardValue8.Text);
+                          Set(var_ManagerEmail, DataCardValue7.Selected.Email); //DataCardValue7.Selected.Email);
+                        PaddingBottom: =5
+                        PaddingLeft: =If(Self.DisplayMode = DisplayMode.Edit, 5, 0)
+                        PaddingRight: =5
+                        PaddingTop: =5
+                        SearchFields: =["Email"]
+                        SelectMultiple: =false
+                        Size: =14
+                        Tooltip: =Parent.DisplayName
+                        Width: =237
+                        X: =305
+                        Y: =43
                   - DataCardKey9:
                       Control: Label@2.5.1
                       MetadataKey: FieldName
@@ -578,38 +974,415 @@ Screens:
                       Control: Classic/ComboBox@2.4.0
                       MetadataKey: FieldValue
                       Properties:
+                        AccessibleLabel: ="Supervisor"
                         BorderColor: =If(IsBlank(Parent.Error), Parent.BorderColor, Color.Red)
                         DefaultSelectedItems: |-
-                          =With(
+                          =DataCardValue3_1.Selected
+                          /*
+                          With(
                               {
                                   // Step 1: Get the manager profile based on the email of the user selected in the first dropdown.
-                                  managerProfile: Office365Users.ManagerV2(varTargetEntraID)
+                                  targetProfile:
+                                      If(
+                                          !IsBlank(varStudentMgrProfile),
+                                          varStudentMgrProfile,
+                                          First(
+                                              Office365Users.SearchUserV2({searchTerm:(Office365Users.Manager(varTargetEntraID).Mail), top:(1)}).value
+                                          )
+                                      )
                               },
                               // Step 2: If a manager is found, build the record in the format your combobox expects.
                               If(
-                                  !IsBlank(managerProfile.id),
+                                  !IsBlank(targetProfile),
+                          */
+                                  /*{
+                                      Claims: "i:0#.f|membership|" & First(Office365Users.SearchUserV2({searchTerm:(varStudentMgrMail), top:(1)}).value).UserPrincipalName,
+                                      DisplayName: First(Office365Users.SearchUserV2({searchTerm:(varStudentMgrMail), top:(1)}).value).DisplayName,
+                                      Email: First(Office365Users.SearchUserV2({searchTerm:(varStudentMgrMail), top:(1)}).value).Mail,
+                                      Department: First(Office365Users.SearchUserV2({searchTerm:(varStudentMgrMail), top:(1)}).value).Department,
+                                      JobTitle: First(Office365Users.SearchUserV2({searchTerm:(varStudentMgrMail), top:(1)}).value).JobTitle,
+                                      Picture: Blank()
+                                  }*/
+                          /*        {
+                                      Claims: "i:0#.f|membership|" & First(Office365Users.SearchUserV2({searchTerm:(targetProfile.UserPrincipalName), top:(1)}).value).UserPrincipalName,
+                                      DisplayName: First(Office365Users.SearchUserV2({searchTerm:(targetProfile.UserPrincipalName), top:(1)}).value).DisplayName,
+                                      Email: First(Office365Users.SearchUserV2({searchTerm:(targetProfile.UserPrincipalName), top:(1)}).value).Mail,
+                                      Department: First(Office365Users.SearchUserV2({searchTerm:(targetProfile.UserPrincipalName), top:(1)}).value).Department,
+                                      JobTitle: First(Office365Users.SearchUserV2({searchTerm:(targetProfile.UserPrincipalName), top:(1)}).value).JobTitle,
+                                      Id: First(Office365Users.SearchUserV2({searchTerm:(targetProfile.UserPrincipalName), top:(1)}).value).Id,
+                                      Picture:
+                                          If(
+                                              Office365Users.UserPhotoMetadata(targetProfile.Id).HasPhoto = true, //Office365Users.UserPhotoMetadata(varTargetEntraID).HasPhoto = true,
+                                                  Office365Users.UserPhoto(targetProfile.Id),
+                                              Office365Users.UserPhotoMetadata(targetProfile.Id).HasPhoto = false,
+                                                  icon_silhouetteExecutives,
+                                              Blank()
+                                          )
+                                  },
+                                  IsBlank(targetProfile),
                                   {
-                                      Claims: "i:0#.f|membership|" & managerProfile.mail,
-                                      DisplayName: managerProfile.displayName,
-                                      Email: managerProfile.mail
+                                      Claims: "i:0#.f|membership|" & First(Office365Users.SearchUserV2({searchTerm:(Office365Users.Manager(varTargetEntraID).Mail), top:(25)}).value).UserPrincipalName,
+                                      DisplayName: First(Office365Users.SearchUserV2({searchTerm:(Office365Users.Manager(varTargetEntraID).Mail), top:(25)}).value).DisplayName,
+                                      Email: First(Office365Users.SearchUserV2({searchTerm:(Office365Users.Manager(varTargetEntraID).Mail), top:(25)}).value).Mail,
+                                      Department: First(Office365Users.SearchUserV2({searchTerm:(Office365Users.Manager(varTargetEntraID).Mail), top:(25)}).value).Department,
+                                      JobTitle: First(Office365Users.SearchUserV2({searchTerm:(Office365Users.Manager(varTargetEntraID).Mail), top:(25)}).value).JobTitle,
+                                      Id: First(Office365Users.SearchUserV2({searchTerm:(Office365Users.Manager(varTargetEntraID).Mail), top:(25)}).value).Id,
+                                      Picture: 
+                                          If(
+                                              Office365Users.UserPhotoMetadata(Office365Users.Manager(varTargetEntraID).Mail).HasPhoto = true,
+                                                  Office365Users.UserPhoto(Office365Users.Manager(varTargetEntraID).Mail),
+                                              Office365Users.UserPhotoMetadata(Office365Users.Manager(varTargetEntraID).Mail).HasPhoto = false,
+                                                  icon_silhouetteExecutives,
+                                              Blank()
+                                          )
                                   }
                               )
                           )
+                          */
                         DisplayFields: =["Email"]
                         DisplayMode: =Parent.DisplayMode
                         FontWeight: =FontWeight.Bold
                         Height: =DataCardValue3.Height
                         InputTextPlaceholder: ="Last Name, First Name "
                         Items: |-
-                          =ForAll(
-                              Office365Users.SearchUserV2({searchTerm: DataCardValue3.SearchText, top: 25}).value,
-                              {
-                                  //Claims: "i:0#.f|membership|" & UserPrincipalName,
-                                  //DisplayName: DisplayName,
-                                  Email: UserPrincipalName
-                                  //ID: Id
-                              }
+                          =DataCardValue3_1.Selected
+                          //Office365Users.SearchUser({searchTerm: Self.SearchText, top: 25}),
+                          //////ATTN KYLE!  AS OF 09/23/2026:  Testing alternative formula
+                          /*  
+                          If(
+                              IsBlank(Trim(Self.SelectedItems)),
+                              Office365Users.SearchUser(
+                                  {
+                                      searchTerm: Trim(Self.SearchText),
+                                      top: 40
+                                  }
+                              )
                           )
+                          */
+                          ////////////////
+                          /*With(
+                              {
+                                  // Step 1: Get the manager profile based on the email of the user selected in the first dropdown.
+                                  targetProfile: If(
+                                      IsBlankOrError(Self.SearchText) || Self.SearchText = "" || Self.SearchText = Blank(),
+                                      Office365Users.Manager(varTargetEntraID),
+                                      Blank()
+                                      //Office365Users.SearchUserV2(
+                                      //    {
+                                      //        searchTerm: ( Self.SearchText ),
+                                      //        top: (100)
+                                      //    }
+                                      //)
+                                  )
+                                      //If(!IsBlank(varTargetEmail), First(Office365Users.SearchUserV2({searchTerm:(varTargetEmail), top:(1)}).value), Office365Users.SearchUserV2({searchTerm:(varTargetEmail), top:(50)}))
+                              },
+                              // Step 2: If a manager is found, build the record in the format your combobox expects.
+                              If(
+                                  !IsBlank(targetProfile),
+                                  {
+                                      Claims: "i:0#.f|membership|" & First(
+                                          Office365Users.SearchUserV2(
+                                              {
+                                                  searchTerm: varStudentMgrMail,
+                                                  top: (1)
+                                              }
+                                          ).value
+                                      ).UserPrincipalName,
+                                      DisplayName: First(
+                                          Office365Users.SearchUserV2(
+                                              {
+                                                  searchTerm: varStudentMgrMail,
+                                                  top: (1)
+                                              }
+                                          ).value
+                                      ).DisplayName,
+                                      Email: First(
+                                          Office365Users.SearchUserV2(
+                                              {
+                                                  searchTerm: varStudentMgrMail,
+                                                  top: (1)
+                                              }
+                                          ).value
+                                      ).Mail,
+                                      Department: First(
+                                          Office365Users.SearchUserV2(
+                                              {
+                                                  searchTerm: varStudentMgrMail,
+                                                  top: (1)
+                                              }
+                                          ).value
+                                      ).Department,
+                                      JobTitle: First(
+                                          Office365Users.SearchUserV2(
+                                              {
+                                                  searchTerm: varStudentMgrMail,
+                                                  top: (1)
+                                              }
+                                          ).value
+                                      ).JobTitle,
+                                      Id: First(
+                                          Office365Users.SearchUserV2(
+                                              {
+                                                  searchTerm: varStudentMgrMail,
+                                                  top: (1)
+                                              }
+                                          ).value
+                                      ).Id,
+                                      Picture: If(
+                                          Office365Users.UserPhotoMetadata(varStudentMgrProfile.Id).HasPhoto = true,
+                                          Office365Users.UserPhoto(varStudentMgrProfile.Id),
+                                          Office365Users.UserPhotoMetadata(varStudentMgrProfile.Id).HasPhoto = false,
+                                          icon_silhouetteExecutives,
+                                          Blank()
+                                      )
+                                  },
+                                  IsBlank(targetProfile) && (DataCardValue3_1.SearchText = Blank() || IsBlankOrError(DataCardValue3_1.SearchText) || DataCardValue3_1.SearchText = ""),
+                                  {
+                                      Claims: "i:0#.f|membership|" & First(
+                                          Office365Users.SearchUserV2(
+                                              {
+                                                  searchTerm: (Office365Users.Manager(varTargetEntraID).UserPrincipalName),
+                                                  top: (50)
+                                              }
+                                          ).value
+                                      ).UserPrincipalName,
+                                      DisplayName: First(
+                                          Office365Users.SearchUserV2(
+                                              {
+                                                  searchTerm: (Office365Users.Manager(varTargetEntraID).UserPrincipalName),
+                                                  top: (50)
+                                              }
+                                          ).value
+                                      ).DisplayName,
+                                      Email: First(
+                                          Office365Users.SearchUserV2(
+                                              {
+                                                  searchTerm: (Office365Users.Manager(varTargetEntraID).UserPrincipalName),
+                                                  top: (50)
+                                              }
+                                          ).value
+                                      ).Mail,
+                                      Department: First(
+                                          Office365Users.SearchUserV2(
+                                              {
+                                                  searchTerm: (Office365Users.Manager(varTargetEntraID).UserPrincipalName),
+                                                  top: (50)
+                                              }
+                                          ).value
+                                      ).Department,
+                                      JobTitle: First(
+                                          Office365Users.SearchUserV2(
+                                              {
+                                                  searchTerm: (Office365Users.Manager(varTargetEntraID).UserPrincipalName),
+                                                  top: (50)
+                                              }
+                                          ).value
+                                      ).JobTitle,
+                                      Id: First(
+                                          Office365Users.SearchUserV2(
+                                              {
+                                                  searchTerm: (Office365Users.Manager(varTargetEntraID).UserPrincipalName),
+                                                  top: (50)
+                                              }
+                                          ).value
+                                      ).Id,
+                                      Picture:
+                                          If(
+                                              Office365Users.UserPhotoMetadata(Office365Users.Manager(varTargetEntraID).Id).HasPhoto = true,
+                                                  Office365Users.UserPhoto(Office365Users.Manager(varTargetEntraID).Id),
+                                              Office365Users.UserPhotoMetadata(Office365Users.Manager(varTargetEntraID).Id).HasPhoto = false,
+                                                  icon_silhouetteExecutives,
+                                              Blank()
+                                          )
+                                  }
+                              )
+                          )*/
+                        NoSelectionText: =//varStudentMgrProfile.Mail
+                        OnChange: |-
+                          =Set(var_searchForManager, Blank());
+                          If(
+                              (IsBlankOrError(varStudentMgrProfile) && IsBlankOrError(varStudentMgrMail)),
+                                  Set(
+                                      varStudentMgrMail,
+                                      First(Office365Users.SearchUserV2({searchTerm:(Office365Users.ManagerV2(varTargetEmail).mail)}).value).Mail
+                                  );
+                                  Set(
+                                      varStudentMgrProfile,
+                                      First(Office365Users.SearchUserV2({searchTerm:(Office365Users.ManagerV2(varTargetEmail).mail)}).value)
+                                  );
+                                  Set(
+                                      selectedManager,
+                                      First(Office365Users.SearchUserV2({searchTerm:(Office365Users.ManagerV2(varTargetEmail).mail)}).value)
+                                  );
+                                  Set(
+                                      var_ManagerEmail,
+                                      First(Office365Users.SearchUserV2({searchTerm:(Office365Users.ManagerV2(varTargetEmail).mail)}).value).Mail
+                                  ),
+                              (IsBlankOrError(varStudentMgrProfile) && !IsBlankOrError(varStudentMgrMail)),
+                                  Set(
+                                      varStudentMgrProfile,
+                                      First(Office365Users.SearchUserV2({searchTerm:(Office365Users.ManagerV2(varTargetEmail).mail)}).value)
+                                  );
+                                  Set(
+                                      selectedManager,
+                                      First(Office365Users.SearchUserV2({searchTerm:(Office365Users.ManagerV2(varTargetEmail).mail)}).value)
+                                  );
+                                  Set(
+                                      var_ManagerEmail,
+                                      First(Office365Users.SearchUserV2({searchTerm:(Office365Users.ManagerV2(varTargetEmail).mail)}).value).Mail
+                                  ),
+                              (!IsBlankOrError(varStudentMgrProfile) && IsBlankOrError(varStudentMgrMail)),
+                                  Set(
+                                      varStudentMgrMail,
+                                      First(Office365Users.SearchUserV2({searchTerm:(Office365Users.ManagerV2(varTargetEmail).mail)}).value).Mail
+                                  );
+                                  Set(
+                                      selectedManager,
+                                      varStudentMgrProfile
+                                  );
+                                  Set(
+                                      var_ManagerEmail,
+                                      First(Office365Users.SearchUserV2({searchTerm:(Office365Users.ManagerV2(varTargetEmail).mail)}).value).Mail
+                                  ),
+                              (!IsBlankOrError(varStudentMgrProfile) && !IsBlankOrError(varStudentMgrMail)),
+                                  Set(
+                                      selectedManager,
+                                      varStudentMgrProfile
+                                  );
+                                  Set(
+                                      var_ManagerEmail,
+                                      varStudentMgrMail
+                                  )
+                          );
+                        OnSelect: |-
+                          =Set(selectedManager, galPeople.Selected);
+                          Set(varStudentMgrProfile, galPeople.Selected);
+                          Set(varStudentMgrMail, galPeople.Selected.Mail);
+                          Set(var_ManagerEmail, galPeople.Selected.Mail);
+                          If(
+                              (IsBlankOrError(varStudentMgrProfile) && IsBlankOrError(varStudentMgrMail)),
+                                  Set(
+                                      varStudentMgrMail,
+                                      //First(Office365Users.SearchUserV2({searchTerm:(Office365Users.ManagerV2(varTargetEmail).mail)}).value).Mail
+                                      galPeople.Selected.Mail
+                                  );
+                                  Set(
+                                      varStudentMgrProfile,
+                                      //First(Office365Users.SearchUserV2({searchTerm:(Office365Users.ManagerV2(varTargetEmail).mail)}).value)
+                                      ThisItem
+                                  );
+                                  Set(
+                                      selectedManager,
+                                      //First(Office365Users.SearchUserV2({searchTerm:(Office365Users.ManagerV2(varTargetEmail).mail)}).value)
+                                      ThisItem
+                                  );
+                                  Set(
+                                      var_ManagerEmail,
+                                      //First(Office365Users.SearchUserV2({searchTerm:(Office365Users.ManagerV2(varTargetEmail).mail)}).value).Mail
+                                      galPeople.Selected.Mail
+                                  ),
+                              (IsBlankOrError(varStudentMgrProfile) && !IsBlankOrError(varStudentMgrMail)),
+                                  Set(
+                                      varStudentMgrProfile,
+                                      //First(Office365Users.SearchUserV2({searchTerm:(Office365Users.ManagerV2(varTargetEmail).mail)}).value)
+                                      ThisItem
+                                  );
+                                  Set(
+                                      selectedManager,
+                                      //First(Office365Users.SearchUserV2({searchTerm:(Office365Users.ManagerV2(varTargetEmail).mail)}).value)
+                                      ThisItem
+                                  );
+                                  Set(
+                                      var_ManagerEmail,
+                                      //First(Office365Users.SearchUserV2({searchTerm:(Office365Users.ManagerV2(varTargetEmail).mail)}).value).Mail
+                                      galPeople.Selected.Mail
+                                  ),
+                              (!IsBlankOrError(varStudentMgrProfile) && IsBlankOrError(varStudentMgrMail)),
+                                  Set(
+                                      varStudentMgrMail,
+                                      //First(Office365Users.SearchUserV2({searchTerm:(Office365Users.ManagerV2(varTargetEmail).mail)}).value).Mail
+                                      galPeople.Selected.Mail
+                                  );
+                                  Set(
+                                      selectedManager,
+                                      //varStudentMgrProfile
+                                      ThisItem
+                                  );
+                                  Set(
+                                      var_ManagerEmail,
+                                      //First(Office365Users.SearchUserV2({searchTerm:(Office365Users.ManagerV2(varTargetEmail).mail)}).value).Mail
+                                      galPeople.Selected.Mail
+                                  ),
+                              (!IsBlankOrError(varStudentMgrProfile) && !IsBlankOrError(varStudentMgrMail)),
+                                  Set(
+                                      selectedManager,
+                                      //varStudentMgrProfile
+                                      ThisItem
+                                  );
+                                  Set(
+                                      var_ManagerEmail,
+                                      //varStudentMgrMail
+                                      galPeople.Selected.Mail
+                                  )
+                          );
+
+
+                          Set(var_searchForManager, false);
+                          /*If(
+                              (IsBlankOrError(varStudentMgrProfile) && IsBlankOrError(varStudentMgrMail)),
+                                  Set(
+                                      varStudentMgrMail,
+                                      First(Office365Users.SearchUserV2({searchTerm:(Office365Users.ManagerV2(varTargetEmail).mail)}).value).Mail
+                                  );
+                                  Set(
+                                      varStudentMgrProfile,
+                                      First(Office365Users.SearchUserV2({searchTerm:(Office365Users.ManagerV2(varTargetEmail).mail)}).value)
+                                  );
+                                  Set(
+                                      selectedManager,
+                                      First(Office365Users.SearchUserV2({searchTerm:(Office365Users.ManagerV2(varTargetEmail).mail)}).value)
+                                  );
+                                  Set(
+                                      var_ManagerEmail,
+                                      First(Office365Users.SearchUserV2({searchTerm:(Office365Users.ManagerV2(varTargetEmail).mail)}).value).Mail
+                                  ),
+                              (IsBlankOrError(varStudentMgrProfile) && !IsBlankOrError(varStudentMgrMail)),
+                                  Set(
+                                      varStudentMgrProfile,
+                                      First(Office365Users.SearchUserV2({searchTerm:(Office365Users.ManagerV2(varTargetEmail).mail)}).value)
+                                  );
+                                  Set(
+                                      selectedManager,
+                                      First(Office365Users.SearchUserV2({searchTerm:(Office365Users.ManagerV2(varTargetEmail).mail)}).value)
+                                  );
+                                  Set(
+                                      var_ManagerEmail,
+                                      First(Office365Users.SearchUserV2({searchTerm:(Office365Users.ManagerV2(varTargetEmail).mail)}).value).Mail
+                                  ),
+                              (!IsBlankOrError(varStudentMgrProfile) && IsBlankOrError(varStudentMgrMail)),
+                                  Set(
+                                      varStudentMgrMail,
+                                      First(Office365Users.SearchUserV2({searchTerm:(Office365Users.ManagerV2(varTargetEmail).mail)}).value).Mail
+                                  );
+                                  Set(
+                                      selectedManager,
+                                      varStudentMgrProfile
+                                  );
+                                  Set(
+                                      var_ManagerEmail,
+                                      First(Office365Users.SearchUserV2({searchTerm:(Office365Users.ManagerV2(varTargetEmail).mail)}).value).Mail
+                                  ),
+                              (!IsBlankOrError(varStudentMgrProfile) && !IsBlankOrError(varStudentMgrMail)),
+                                  Set(
+                                      selectedManager,
+                                      varStudentMgrProfile
+                                  );
+                                  Set(
+                                      var_ManagerEmail,
+                                      varStudentMgrMail
+                                  )
+                          );
+                          */
                         PaddingBottom: =5
                         PaddingLeft: =If(Self.DisplayMode = DisplayMode.Edit, 5, 0)
                         PaddingRight: =5
@@ -618,7 +1391,7 @@ Screens:
                         SelectMultiple: =false
                         Size: =14
                         Tooltip: =Parent.DisplayName
-                        Width: =DataCardValue3.Width
+                        Width: =507
                         X: =35
                         Y: =DataCardKey9.Y + DataCardKey9.Height + 5
                   - ErrorMessage9:
@@ -662,7 +1435,7 @@ Screens:
                         Wrap: =false
                         Y: =DataCardKey9.Y
             - Service_DataCard1:
-                Control: TypedDataCard@1.0.7
+                Control: TypedDataCard@1.0.8
                 Variant: ClassicTextualEdit
                 Properties:
                   DataField: ="Service"
@@ -789,7 +1562,7 @@ Screens:
                         Wrap: =false
                         Y: =DataCardKey10.Y
             - Meeting Catagory_DataCard1:
-                Control: TypedDataCard@1.0.7
+                Control: TypedDataCard@1.0.8
                 Variant: ClassicComboBoxEdit
                 Properties:
                   DataField: ="MeetingCatagory"
@@ -996,7 +1769,26 @@ Screens:
                           Set(_selectedUser, First(Office365Users.SearchUserV2({searchTerm: DataCardValue3.Selected.Email}).value));
                           Set(varStudentProfile, First(Office365Users.SearchUserV2({searchTerm: DataCardValue3.Selected.Email}).value));
                           Set(varStudentMgrMail, Office365Users.ManagerV2(varStudentProfile.Id).userPrincipalName);
-                          Set(varStudentMgrProfile, First(Office365Users.SearchUserV2({searchTerm: varStudentMgrMail}).value));
+                          //Set(varStudentMgrProfile, First(Office365Users.SearchUserV2({searchTerm: varStudentMgrMail}).value));
+                          If(
+                              (IsBlankOrError(varStudentMgrProfile) && IsBlankOrError(varStudentMgrMail)),
+                                  Set(
+                                      varStudentMgrMail,
+                                      Office365Users.ManagerV2(varTargetEmail).mail
+                                  );
+                                  Set(
+                                      varStudentMgrProfile,
+                                      //First(Office365Users.SearchUserV2({searchTerm:(Office365Users.ManagerV2(varTargetEntraID).userPrincipalName)}).value)
+                                      Office365Users.Manager(varTargetEmail)
+                                  ),
+                              (IsBlankOrError(varStudentMgrProfile) && !IsBlankOrError(varStudentMgrMail)),
+                                  Set(
+                                      varStudentMgrProfile,
+                                      First(Office365Users.SearchUserV2({searchTerm:(varStudentMgrMail)}).value)
+                                  ),
+                              (!IsBlankOrError(varStudentMgrProfile) && !IsBlankOrError(varStudentMgrMail)),
+                                  Blank()
+                          );
                           Reset(DataCardValue7);
                           Reset(DataCardValue8);
                           //Reset(DropdownCanvas1);
@@ -1020,14 +1812,33 @@ Screens:
                               Set(user_IsSuperUser, false)
                           );
                           Set(var_Service, DataCardValue8.Text);
-                          Set(var_ManagerEmail, DataCardValue7.Selected.Email);
+                          Set(var_ManagerEmail, DataCardValue7.Selected.Email); //Set(var_ManagerEmail, DataCardValue7.Selected.Email);
                         OnSelect: |-
                           =Set(var_MeetingCategory, Self.Selected.Value);
                           Set(var_Attendees, DataCardValue3.Selected.Email);
                           Set(_selectedUser, First(Office365Users.SearchUserV2({searchTerm: DataCardValue3.Selected.Email}).value));
                           Set(varStudentProfile, First(Office365Users.SearchUserV2({searchTerm: DataCardValue3.Selected.Email}).value));
                           Set(varStudentMgrMail, Office365Users.ManagerV2(varStudentProfile.Id).userPrincipalName);
-                          Set(varStudentMgrProfile, First(Office365Users.SearchUserV2({searchTerm: varStudentMgrMail}).value));
+                          //Set(varStudentMgrProfile, First(Office365Users.SearchUserV2({searchTerm: varStudentMgrMail}).value));
+                          If(
+                              (IsBlankOrError(varStudentMgrProfile) && IsBlankOrError(varStudentMgrMail)),
+                                  Set(
+                                      varStudentMgrMail,
+                                      Office365Users.ManagerV2(varTargetEmail).mail
+                                  );
+                                  Set(
+                                      varStudentMgrProfile,
+                                      //First(Office365Users.SearchUserV2({searchTerm:(Office365Users.ManagerV2(varTargetEntraID).userPrincipalName)}).value)
+                                      Office365Users.Manager(varTargetEmail)
+                                  ),
+                              (IsBlankOrError(varStudentMgrProfile) && !IsBlankOrError(varStudentMgrMail)),
+                                  Set(
+                                      varStudentMgrProfile,
+                                      First(Office365Users.SearchUserV2({searchTerm:(varStudentMgrMail)}).value)
+                                  ),
+                              (!IsBlankOrError(varStudentMgrProfile) && !IsBlankOrError(varStudentMgrMail)),
+                                  Blank()
+                          );
                           Reset(DataCardValue7);
                           Reset(DataCardValue8);
                           //Reset(DropdownCanvas1);
@@ -1051,7 +1862,7 @@ Screens:
                               Set(user_IsSuperUser, false)
                           );
                           Set(var_Service, DataCardValue8.Text);
-                          Set(var_ManagerEmail, DataCardValue7.Selected.Email);
+                          Set(var_ManagerEmail, DataCardValue7.Selected.mail); //Set(var_ManagerEmail, DataCardValue7.Selected.Email);
                         PaddingBottom: =5
                         PaddingLeft: =5
                         PaddingRight: =5
@@ -1063,7 +1874,7 @@ Screens:
                         X: =35
                         Y: =DataCardKey13.Y + DataCardKey13.Height + 5
             - Description_DataCard2:
-                Control: TypedDataCard@1.0.7
+                Control: TypedDataCard@1.0.8
                 Variant: ClassicTextualEdit
                 Properties:
                   DataField: ="reservationDescription_multilinetext" // "Description"
@@ -1242,7 +2053,7 @@ Screens:
                         X: =DataCardValue13.X
                         Y: =DataCardValue13.Y
             - OptionalAttendees_DataCard1:
-                Control: TypedDataCard@1.0.7
+                Control: TypedDataCard@1.0.8
                 Variant: ClassicComboBoxEdit
                 Properties:
                   DataField: ="OptionalAttendees"
@@ -1327,7 +2138,7 @@ Screens:
                         Wrap: =false
                         Y: =DataCardKey17.Y
             - Title_DataCard2:
-                Control: TypedDataCard@1.0.7
+                Control: TypedDataCard@1.0.8
                 Variant: ClassicTextualEdit
                 IsLocked: true
                 Properties:
@@ -1413,7 +2224,7 @@ Screens:
                         Wrap: =false
                         Y: =DataCardKey20.Y
             - Check Out To_DataCard1:
-                Control: TypedDataCard@1.0.7
+                Control: TypedDataCard@1.0.8
                 Variant: ClassicDateTimeEdit
                 IsLocked: true
                 Properties:
@@ -1548,7 +2359,7 @@ Screens:
                         Wrap: =false
                         Y: =DataCardKey22.Y
             - Asset_DataCard2:
-                Control: TypedDataCard@1.0.7
+                Control: TypedDataCard@1.0.8
                 Variant: ClassicComboBoxEdit
                 IsLocked: true
                 Properties:
@@ -1634,7 +2445,7 @@ Screens:
                         Wrap: =false
                         Y: =DataCardKey26.Y
             - Active_choice_DataCard1:
-                Control: TypedDataCard@1.0.7
+                Control: TypedDataCard@1.0.8
                 Variant: ClassicComboBoxEdit
                 IsLocked: true
                 Properties:
@@ -1720,7 +2531,7 @@ Screens:
                         Wrap: =false
                         Y: =DataCardKey18.Y
             - Check Out From_DataCard1:
-                Control: TypedDataCard@1.0.7
+                Control: TypedDataCard@1.0.8
                 Variant: ClassicDateTimeEdit
                 IsLocked: true
                 Properties:
@@ -1855,7 +2666,7 @@ Screens:
                         Wrap: =false
                         Y: =DataCardKey21.Y
             - RoomReservation_DataCard1:
-                Control: TypedDataCard@1.0.7
+                Control: TypedDataCard@1.0.8
                 Variant: ClassicToggleEdit
                 IsLocked: true
                 Properties:
@@ -1932,7 +2743,7 @@ Screens:
                         Wrap: =false
                         Y: =DataCardKey24.Y
             - Reason for desk reservation_DataCard1:
-                Control: TypedDataCard@1.0.7
+                Control: TypedDataCard@1.0.8
                 Variant: ClassicTextualEdit
                 Properties:
                   DataField: ="reservationJustification_multilinetext"
@@ -2051,6 +2862,8 @@ Screens:
               Reset(dropdown_ScenarioPicker);
               Reset(dropdown_DateTimePicker);
               Reset(dropdown_LocationPicker);
+              Reset(DataCardValue3_1);
+              Reset(DataCardValue7);
 
               Navigate(DebuggingScreen);
             Text: ="RESET"
@@ -2194,8 +3007,14 @@ Screens:
                   DisabledBorderColor: =Self.BorderColor
                   DisplayMode: |-
                     =If(
+                        var_sessionOverbooked_boolean = true && User().Email = "Kyle.Coder@va.gov",
+                            DisplayMode.Edit,
                         IsBlankOrError(dropdown_LocationPicker.Selected) || dropdown_LocationPicker.Selected.Value = Blank(),
-                        DisplayMode.Disabled,
+                            DisplayMode.Disabled,
+                        dropdown_LocationPicker.Selected.Value = "ALL CLASSES FULL FOR THIS SCENARIO & ROLE",
+                            DisplayMode.Disabled,
+                        var_sessionOverbooked_boolean = true && user_isAdmin = false,
+                            DisplayMode.Disabled,    
                         DisplayMode.Edit
                     )
                   Fill: =RGBA(15, 108, 189, 1)
@@ -2209,17 +3028,25 @@ Screens:
                         true,
                         false
                     )
-                  OnSelect: "=Set(varPopUp_ClassPicker_scenarioLocation, dropdown_LocationPicker.Selected.Value);\nSet(var_reservationFullLocation, dropdown_LocationPicker.Selected.Value);\nIf(\n    (Len(dropdown_LocationPicker.Selected.Value) >= 14),\n        Set(\n            var_reservationRoomNumber,\n            Text(\n                Last(\n                    Filter(\n                        Split(\n                            dropdown_LocationPicker.Selected.Value,\n                            \" \"\n                            ),\n                            IsNumeric(Value)\n                    )\n                ).Value\n            )\n        );\n        Set(var_reservationFloorNumber, \"2\");\n        Set(\n            var_reservationBuildingNumber,\n            Text(\n                First(\n                    Filter(\n                        Split(\n                            dropdown_LocationPicker.Selected.Value,\n                            \" \"\n                        ),\n                        IsNumeric(Value)\n                    )\n                ).Value\n            )\n            \n        );\n        Set(var_reservationDivision, \"Edward Hines Jr. VA Hospital\"),\n    (Len(dropdown_LocationPicker.Selected.Value) <= 13),\n        Set(var_reservationRoomNumber, \"Virtual CBOC\");\n        Set(var_reservationFloorNumber, \"Virtual CBOC\");\n        Set(var_reservationBuildingNumber, \"Virtual CBOC\");\n        Set(var_reservationDivision, \"Edward Hines Jr. VA Hospital\"),\n    (Len(dropdown_LocationPicker.Selected.Value) <= 8),\n        Set(var_reservationRoomNumber, \"Virtual\");\n        Set(var_reservationFloorNumber, \"Virtual\");\n        Set(var_reservationBuildingNumber, \"Virtual\");\n        Set(var_reservationDivision, \"Edward Hines Jr. VA Hospital\")\n);\n\nClearCollect(\n    colSelectedDesks,\n    Filter(\n        Desks,\n        DeskNumber_number = 1 && RoomNumber_number = Value(var_reservationRoomNumber)\n    )\n);\n\n\nSet(var_reservationRole, dropdown_RolePicker.Selected.Value);\nSet(var_reservationScenario, dropdown_ScenarioPicker.Selected.Value);\nIf(\n    (IsBlankOrError(dropdown_ScenarioPicker.Selected) || dropdown_ScenarioPicker.Selected.Value = Blank()),\n    Set(var_scenarioTrainingMaterialsURL, \"https://dvagov.sharepoint.com/sites/vacoehrmioeue/Sandbox/LearningLabsDocs/Forms/AllItems.aspx\"),\n    Set(var_scenarioTrainingMaterialsURL, \n        Concatenate(\n            \"https://dvagov.sharepoint.com/sites/vacoehrmioeue/Sandbox/LearningLabsDocs/Forms/AllItems.aspx?FilterField1=Doc%5Fx0020%5FType&FilterValue1=Workbook&FilterType1=Choice&FilterField2=Scenario&FilterValue2=\",\n            var_reservationScenario,\n            \"&FilterType2=Lookup&viewid=ed6d1443%2D71a4%2D4766%2D9b9d%2D1c0314570603\"\n        )\n    )\n);\nSet(varPopUp_ClassPicker_scenarioLocation, dropdown_LocationPicker.Selected.Value);\nSet(var_reservationFullLocation, dropdown_LocationPicker.Selected.Value);\nIf(\n    (Len(dropdown_LocationPicker.Selected.Value) >= 14),\n        Set(\n            var_reservationBuildingNumber,\n            Text(\n                First(\n                    Filter(\n                        Split(\n                            dropdown_LocationPicker.Selected.Value,\n                            \" \"\n                        ),\n                        IsNumeric(Value)\n                    )\n                ).Value\n            )\n            \n        );\n        Set(\n            var_reservationRoomNumber,\n            Text(\n                Last(\n                    Filter(\n                        Split(\n                            dropdown_LocationPicker.Selected.Value,\n                            \" \"\n                            ),\n                            IsNumeric(Value)\n                    )\n                ).Value\n            )\n        ),\n    (Len(dropdown_LocationPicker.Selected.Value) <= 13),\n        Set(var_reservationRoomNumber, \"Virtual\"),\n    (Len(dropdown_LocationPicker.Selected.Value) <= 8),\n        Set(var_reservationBuildingNumber, \"Virtual\")\n);\nSet(var_Attendees, Concat(DataCardValue3.SelectedItems, Email, \";\"));\nSet(var_OptionalAttendees, Concat(DataCardValue7.SelectedItems, Email, \";\"));\n\n\n\n// 1. Set global variables\nSet(varAttendees, Concat(DataCardValue3.SelectedItems, Email, \";\")); //e.g. \"First1.Last1@va.gov;\"\nSet(varOptionalAttendees, Concat(DataCardValue7.SelectedItems, Email, \";\")); //e.g. \"First2.Last2@va.gov;\"\nSet(varMeetCat, DropdownCanvas1.Selected.Value);  //e.g. \"Super User Learning Lab\"\nSet(varReservePOC, DataCardValue7.Selected.Email); //e.g. \"First2.Last2@va.gov;\"\nSet(varTitle, \"Hines EHRM Training Room & Desk Reservation\"); //DataCardValue8.Text); // TBService\nSet(varDescription, DataCardValue1.Text); // RDReason \nSet(\n    var_EmailBody,\n    \"You have a confirmed reservation for EHRM Learning Lab training at the Edward Hines Jr. VA Hospital!\n    <br>\n         <br>Scenario:          \" & varPopUp_ClassPicker_scenarioName &\n        \"<br>Role:              \" & varPopUp_ClassPicker_scenarioRole &\n        \"<br>Date:              \" & varPopUp_ClassPicker_scenarioDate &\n        \"<br>Date:              \" & var_StartDateTime_central &\n        \"<br>Location:          \" & varPopUp_ClassPicker_scenarioLocation &\n    \"<br>\n    <br>\n    Please follow this Link to view or cancel your EHRM Training reservations: \n    <br>\n    https://apps.gov.powerapps.us/play/e/default-e95f1b23-abaf-45ee-821d-b7ab251ab3bf/a/d0958d55-fe85-425c-83f6-03c659bf4079<br>\n    <i>***FOLLOW THE LINK ABOVE and then Click on My Bookings or Click the BLUE button to see your Training Calander for your RESERVATION(s) THAT HAS BEEN SCHEDULED***<i>\n    <br>\"\n);\nSet(varURL,\"https://apps.gov.powerapps.us/play/e/default-e95f1b23-abaf-45ee-821d-b7ab251ab3bf/a/d0958d55-fe85-425c-83f6-03c659bf4079\"\n);\nSet(varURLName, \"578 EHRM Training App\");\nSet(varPopUp_ClassPicker, 1);\n\nSet(varAccept, true);\nSet(varAccept3, true);\n/*If(\n    varAccept3 = false,\n    Set(varAccept3, Blank()),\n    IsBlankOrError(varAccept3),\n    varAccept3 = true,\n    Set(varAccept3, true),\n    Set(varAccept3, Blank())\n);*/\nIf(\n    varAccept4 = false,\n    Set(varAccept4, Blank()),\n    IsBlankOrError(varAccept4),\n    varAccept4 = true,\n    Set(varAccept4, true),\n    Set(varAccept4, Blank())\n);\n\nSet(varWeekday, [\"Monday\", \"Tuesday\", \"Wednesday\", \"Thursday\", \"Friday\"]);\nIf(\n    IsBlankOrError(varWeekday),\n    Set(varWeekday, [\"Monday\", \"Tuesday\", \"Wednesday\", \"Thursday\", \"Friday\"]),\n    Set(varWeekday, [])\n);\n\n//Navigate(Confirm)\nNavigate(chkWeekDays)"
+                  OnSelect: "=Set(varPopUp_ClassPicker_scenarioLocation, dropdown_LocationPicker.Selected.Value);\nSet(var_reservationFullLocation, dropdown_LocationPicker.Selected.Value);\nIf(\n    (Len(dropdown_LocationPicker.Selected.Value) >= 14),\n        Set(\n            var_reservationRoomNumber,\n            Text(\n                Last(\n                    Filter(\n                        Split(\n                            dropdown_LocationPicker.Selected.Value,\n                            \" \"\n                            ),\n                            IsNumeric(Value)\n                    )\n                ).Value\n            )\n        );\n        Set(var_reservationFloorNumber, \"2\");\n        Set(\n            var_reservationBuildingNumber,\n            Text(\n                First(\n                    Filter(\n                        Split(\n                            dropdown_LocationPicker.Selected.Value,\n                            \" \"\n                        ),\n                        IsNumeric(Value)\n                    )\n                ).Value\n            )\n            \n        );\n        Set(var_reservationDivision, \"Edward Hines Jr. VA Hospital\"),\n    (Len(dropdown_LocationPicker.Selected.Value) <= 13),\n        Set(var_reservationRoomNumber, \"Virtual CBOC\");\n        Set(var_reservationFloorNumber, \"Virtual CBOC\");\n        Set(var_reservationBuildingNumber, \"Virtual CBOC\");\n        Set(var_reservationDivision, \"Edward Hines Jr. VA Hospital\"),\n    (Len(dropdown_LocationPicker.Selected.Value) <= 8),\n        Set(var_reservationRoomNumber, \"Virtual\");\n        Set(var_reservationFloorNumber, \"Virtual\");\n        Set(var_reservationBuildingNumber, \"Virtual\");\n        Set(var_reservationDivision, \"Edward Hines Jr. VA Hospital\")\n);\n\nClearCollect(\n    colSelectedDesks,\n    Filter(\n        Desks,\n        DeskNumber_number = 1 && RoomNumber_number = Value(var_reservationRoomNumber)\n    )\n);\n\n\nSet(var_reservationRole, dropdown_RolePicker.Selected.Value);\nSet(var_reservationScenario, dropdown_ScenarioPicker.Selected.Value);\nIf(\n    (IsBlankOrError(dropdown_ScenarioPicker.Selected) || dropdown_ScenarioPicker.Selected.Value = Blank()),\n    Set(var_scenarioTrainingMaterialsURL, \"https://dvagov.sharepoint.com/sites/vacoehrmioeue/Sandbox/LearningLabsDocs/Forms/AllItems.aspx\"),\n    Set(var_scenarioTrainingMaterialsURL, \n        Concatenate(\n            \"https://dvagov.sharepoint.com/sites/vacoehrmioeue/Sandbox/LearningLabsDocs/Forms/AllItems.aspx?FilterField1=Doc%5Fx0020%5FType&FilterValue1=Workbook&FilterType1=Choice&FilterField2=Scenario&FilterValue2=\",\n            var_reservationScenario,\n            \"&FilterType2=Lookup&viewid=ed6d1443%2D71a4%2D4766%2D9b9d%2D1c0314570603\"\n        )\n    )\n);\nSet(varPopUp_ClassPicker_scenarioLocation, dropdown_LocationPicker.Selected.Value);\nSet(var_reservationFullLocation, dropdown_LocationPicker.Selected.Value);\nIf(\n    (Len(dropdown_LocationPicker.Selected.Value) >= 14),\n        Set(\n            var_reservationBuildingNumber,\n            Text(\n                First(\n                    Filter(\n                        Split(\n                            dropdown_LocationPicker.Selected.Value,\n                            \" \"\n                        ),\n                        IsNumeric(Value)\n                    )\n                ).Value\n            )\n            \n        );\n        Set(\n            var_reservationRoomNumber,\n            Text(\n                Last(\n                    Filter(\n                        Split(\n                            dropdown_LocationPicker.Selected.Value,\n                            \" \"\n                            ),\n                            IsNumeric(Value)\n                    )\n                ).Value\n            )\n        ),\n    (Len(dropdown_LocationPicker.Selected.Value) <= 13),\n        Set(var_reservationRoomNumber, \"Virtual\"),\n    (Len(dropdown_LocationPicker.Selected.Value) <= 8),\n        Set(var_reservationBuildingNumber, \"Virtual\")\n);\nSet(var_Attendees, Concat(DataCardValue3.SelectedItems, Email, \";\"));\nSet(var_OptionalAttendees, Concat(DataCardValue7.SelectedItems, Email, \";\"));\n\n\n\n// 1. Set global variables\nSet(varAttendees, Concat(DataCardValue3.SelectedItems, Email, \";\")); //e.g. \"First1.Last1@va.gov;\"\nSet(varOptionalAttendees, Concat(DataCardValue7.SelectedItems, Email, \";\")); //e.g. \"First2.Last2@va.gov;\"\nSet(varMeetCat, DropdownCanvas1.Selected.Value);  //e.g. \"Super User Learning Lab\"\nSet(varReservePOC, DataCardValue7.Selected.Email); //e.g. \"First2.Last2@va.gov;\"\nSet(varTitle, \"Hines EHRM Training Room & Desk Reservation\"); //DataCardValue8.Text); // TBService\nSet(varDescription, DataCardValue1.Text); // RDReason \nSet(\n    var_EmailBody,\n    \"You have a confirmed reservation for EHRM Learning Lab training at the Edward Hines Jr. VA Hospital!\n    <br>\n         <br>Scenario:          \" & varPopUp_ClassPicker_scenarioName &\n        \"<br>Role:              \" & varPopUp_ClassPicker_scenarioRole &\n        \"<br>Date:              \" & varPopUp_ClassPicker_scenarioDate &\n        \"<br>Date:              \" & var_StartDateTime_central &\n        \"<br>Location:          \" & varPopUp_ClassPicker_scenarioLocation &\n    \"<br>\n    <br>\n    Please follow this Link to view or cancel your EHRM Training reservations: \n    <br>\n    https://apps.gov.powerapps.us/play/e/default-e95f1b23-abaf-45ee-821d-b7ab251ab3bf/a/d0958d55-fe85-425c-83f6-03c659bf4079<br>\n    <i>***FOLLOW THE LINK ABOVE and then Click on My Bookings or Click the BLUE button to see your Training Calander for your RESERVATION(s) THAT HAS BEEN SCHEDULED***<i>\n    <br>\"\n);\nSet(varURL,\"https://apps.gov.powerapps.us/play/e/default-e95f1b23-abaf-45ee-821d-b7ab251ab3bf/a/d0958d55-fe85-425c-83f6-03c659bf4079\"\n);\nSet(varURLName, \"578 EHRM Training App\");\nSet(varPopUp_ClassPicker, 1);\n\nSet(varAccept, true);\nSet(varAccept3, true);\n/*If(\n    varAccept3 = false,\n    Set(varAccept3, Blank()),\n    IsBlankOrError(varAccept3),\n    varAccept3 = true,\n    Set(varAccept3, true),\n    Set(varAccept3, Blank())\n);*/\nIf(\n    varAccept4 = false,\n    Set(varAccept4, Blank()),\n    IsBlankOrError(varAccept4),\n    varAccept4 = true,\n    Set(varAccept4, true),\n    Set(varAccept4, Blank())\n);\n\nSet(varWeekday, [\"Monday\", \"Tuesday\", \"Wednesday\", \"Thursday\", \"Friday\"]);\nIf(\n    IsBlankOrError(varWeekday),\n    Set(varWeekday, [\"Monday\", \"Tuesday\", \"Wednesday\", \"Thursday\", \"Friday\"]),\n    Set(varWeekday, [])\n);\n\n//////////////////////////////////\n// Sets \"ROOM\" level capacity variables based on the \"MasterSchedList\" sharepoint list //\n//////////////////////////////////\nIf(\n//IF the selected class session is virtual\n    (dropdown_LocationPicker.Selected.Value = \"Virtual\" || dropdown_LocationPicker.Selected.Value = \"Virtual CBOC\"),\n//THEN\n    Set(\n        var_roomMaxCapacityQTY_number,\n        10\n    );\n    Set(\n        var_roomCapacityTakenQTY_number,\n        LookUp(\n            MasterScheduleList,\n            (\n                ThisRecord.RoleName_text = var_reservationRole\n                && ThisRecord.ScenarioName_text = var_reservationScenario\n                && ThisRecord.TrainingCombinedDateTime_text = var_reservationFullDateTime\n            )\n        ).RoomCapacityTaken_number\n    );\n    Set(\n        var_roomCapacityOpenQTY_number,\n        LookUp(\n            MasterScheduleList,\n            (\n                ThisRecord.RoleName_text = var_reservationRole\n                && ThisRecord.ScenarioName_text = var_reservationScenario\n                && ThisRecord.TrainingCombinedDateTime_text = var_reservationFullDateTime\n            )\n        ).RoomCapacityAvailable_number\n    ),\n//ELSE:\n    Set(\n        var_roomMaxCapacityQTY_number,\n        LookUp(\n            MasterScheduleList,\n            (\n                ThisRecord.RoleName_text = var_reservationRole\n                && ThisRecord.ScenarioName_text = var_reservationScenario\n                && ThisRecord.TrainingCombinedDateTime_text = var_reservationFullDateTime\n            )\n        ).RoomCapacityMax_number\n    );\n    Set(\n        var_roomCapacityTakenQTY_number,\n        LookUp(\n            MasterScheduleList,\n            (\n                ThisRecord.RoleName_text = var_reservationRole\n                && ThisRecord.ScenarioName_text = var_reservationScenario\n                && ThisRecord.TrainingCombinedDateTime_text = var_reservationFullDateTime\n            )\n        ).RoomCapacityTaken_number\n    );\n    Set(\n        var_roomCapacityOpenQTY_number,\n        LookUp(\n            MasterScheduleList,\n            (\n                ThisRecord.RoleName_text = var_reservationRole\n                && ThisRecord.ScenarioName_text = var_reservationScenario\n                && ThisRecord.TrainingCombinedDateTime_text = var_reservationFullDateTime\n            )\n        ).RoomCapacityAvailable_number\n    )\n);\n\n//////////////////////////////////\n// Sets the class \"SESSION\" level quantities variables based on the items from \"Desk Reservations\" sharepoint list //\n//////////////////////////////////\nIf(\n//IF the selected class session is virtual\n    (dropdown_LocationPicker.Selected.Value = \"Virtual\" || dropdown_LocationPicker.Selected.Value = \"Virtual CBOC\"),\n//THEN\n    Set(\n        var_sessionActiveReservtionsQTY_number,\n        CountRows(\n            Filter(\n                'Desk Reservations',\n                (\n                    \n                    ThisRecord.Active_choice.Value = \"true\"\n                    // && ThisRecord.reservationRole_text = var_reservationRole\n                    && ThisRecord.reservationScenario_text = var_reservationScenario\n                    && ThisRecord.RecurrenceEndDate = var_Date_central\n                    && var_StartTime in Text(ThisRecord.reservationStart_datetime)\n                    && var_EndTime in Text(ThisRecord.reservationEnd_datetime)\n                )\n            )\n        )\n    );\n    Set(\n        var_sessionOpenReservtionsQTY_number,\n        var_roomMaxCapacityQTY_number -\n        CountRows(\n            Filter(\n                'Desk Reservations',\n                (\n                    \n                    ThisRecord.Active_choice.Value = \"true\"\n                    // && ThisRecord.reservationRole_text = var_reservationRole\n                    && ThisRecord.reservationScenario_text = var_reservationScenario\n                    && ThisRecord.RecurrenceEndDate = var_Date_central\n                    && var_StartTime in Text(ThisRecord.reservationStart_datetime)\n                    && var_EndTime in Text(ThisRecord.reservationEnd_datetime)\n                )\n            )\n        )\n    )\n    ,\n//ELSE\n    Set(\n        var_sessionActiveReservtionsQTY_number,\n        CountRows(\n            Filter(\n                'Desk Reservations',\n                (\n                    \n                    ThisRecord.Active_choice.Value = \"true\"\n                    // && ThisRecord.reservationRole_text = var_reservationRole\n                    && ThisRecord.reservationScenario_text = var_reservationScenario\n                    && ThisRecord.RecurrenceEndDate = var_Date_central\n                    && var_StartTime in Text(ThisRecord.reservationStart_datetime)\n                    && var_EndTime in Text(ThisRecord.reservationEnd_datetime)\n                )\n            )\n        )\n    );\n    Set(\n        var_sessionOpenReservtionsQTY_number,\n        var_roomMaxCapacityQTY_number -\n        CountRows(\n            Filter(\n                'Desk Reservations',\n                (\n                    \n                    ThisRecord.Active_choice.Value = \"true\"\n                    // && ThisRecord.reservationRole_text = var_reservationRole\n                    && ThisRecord.reservationScenario_text = var_reservationScenario\n                    && ThisRecord.RecurrenceEndDate = var_Date_central\n                    && var_StartTime in Text(ThisRecord.reservationStart_datetime)\n                    && var_EndTime in Text(ThisRecord.reservationEnd_datetime)\n                )\n            )\n        )\n    )\n);\n\n//////////////////////////////////\n// Sets the \"OVERBOOKED\" status boolean variables, based on calculations from the previous \"ROOM\" vs \"SESSION\" variables quantities //\n//////////////////////////////////\nIf(\n//IF the selected class session is virtual\n    (dropdown_LocationPicker.Selected.Value = \"Virtual\" || dropdown_LocationPicker.Selected.Value = \"Virtual CBOC\"),\n//THEN\n    Set(\n        var_sessionOverbooked_boolean,\n        If(\n            CountRows(\n                Filter(\n                    'Desk Reservations',\n                    (\n                        \n                        ThisRecord.Active_choice.Value = \"true\"\n                        // && ThisRecord.reservationRole_text = var_reservationRole\n                        && ThisRecord.reservationScenario_text = var_reservationScenario\n                        && ThisRecord.RecurrenceEndDate = var_Date_central\n                        && var_StartTime in Text(ThisRecord.reservationStart_datetime)\n                        && var_EndTime in Text(ThisRecord.reservationEnd_datetime)\n                    )\n                )\n            ) >= 10,\n            true,\n            false\n        )\n    );\n    Set(\n        var_roomCapacityOpen_boolean,\n            If(\n                LookUp(\n                    MasterScheduleList,\n                    (\n                        ThisRecord.RoleName_text = var_reservationRole\n                        && ThisRecord.ScenarioName_text = var_reservationScenario\n                        && ThisRecord.TrainingCombinedDateTime_text = var_reservationFullDateTime\n                    )\n                ).RoomCapacityTaken_number <= LookUp(\n                    MasterScheduleList,\n                    (\n                        ThisRecord.RoleName_text = var_reservationRole\n                        && ThisRecord.ScenarioName_text = var_reservationScenario\n                        && ThisRecord.TrainingCombinedDateTime_text = var_reservationFullDateTime\n                    )\n                ).RoomCapacityMax_number,\n                true,\n                false\n            )\n    ),\n//ELSE\n    Set(\n        var_sessionOverbooked_boolean,\n        If(\n            CountRows(\n                Filter(\n                    'Desk Reservations',\n                    (\n                        \n                        ThisRecord.Active_choice.Value = \"true\"\n                        // && ThisRecord.reservationRole_text = var_reservationRole\n                        && ThisRecord.reservationScenario_text = var_reservationScenario\n                        && ThisRecord.RecurrenceEndDate = var_Date_central\n                        && var_StartTime in Text(ThisRecord.reservationStart_datetime)\n                        && var_EndTime in Text(ThisRecord.reservationEnd_datetime)\n                    )\n                )\n            ) >= var_roomMaxCapacityQTY_number,\n            true,\n            false\n        )\n    );\n    Set(\n        var_roomCapacityOpen_boolean,\n            If(\n                LookUp(\n                    MasterScheduleList,\n                    (\n                        ThisRecord.RoleName_text = var_reservationRole\n                        && ThisRecord.ScenarioName_text = var_reservationScenario\n                        && ThisRecord.TrainingCombinedDateTime_text = var_reservationFullDateTime\n                    )\n                ).RoomCapacityTaken_number <= LookUp(\n                    MasterScheduleList,\n                    (\n                        ThisRecord.RoleName_text = var_reservationRole\n                        && ThisRecord.ScenarioName_text = var_reservationScenario\n                        && ThisRecord.TrainingCombinedDateTime_text = var_reservationFullDateTime\n                    )\n                ).RoomCapacityMax_number,\n                true,\n                false\n            )\n    )\n);\n//////////////////////////\n\n\nIf(\n    var_sessionOverbooked_boolean = true,\n        Set(var_PopUp_OVERBOOKED, true),\n    var_sessionOverbooked_boolean = false,\n        Set(var_PopUp_OVERBOOKED, false);\n        Navigate(chkWeekDays)\n);\n//Navigate(chkWeekDays)"
                   Size: |-
                     =If(
+                        Self.Text = "AdminContinue",
+                            16,
                         btnContinueDate_2.DisplayMode = DisplayMode.Disabled,
-                        16,
+                            16,
                         24
                     )
                   Text: |-
                     =If(
-                        btnContinueDate_2.DisplayMode = DisplayMode.Disabled,
-                        "Response Missing",
+                        var_sessionOverbooked_boolean = true && User().Email = "Kyle.Coder@va.gov",
+                            "AdminContinue",
+                        (btnContinueDate_2.DisplayMode = DisplayMode.Edit && dropdown_LocationPicker.Selected.Value = "ALL CLASSES FULL FOR THIS SCENARIO & ROLE"),
+                            "Response Missing",
+                        btnContinueDate_2.DisplayMode = DisplayMode.Edit,
+                            "CONTINUE",
+                        //btnContinueDate_2.DisplayMode = DisplayMode.Disabled,
+                        //    "Response Missing",
                         "CONTINUE"
                     )
                   Tooltip: =If(Self.DisplayMode = DisplayMode.Disabled, "You have not completed all required fields.")
@@ -2237,7 +3064,9 @@ Screens:
                   HoverBorderColor: =RGBA(255, 255, 255, 1)
                   HoverColor: =RGBA(255, 255, 255, 1)
                   HoverFill: =RGBA(9, 33, 98, 1)
-                  OnSelect: =Set(varPopUp_ClassPicker, 0);
+                  OnSelect: |-
+                    =Set(varPopUp_ClassPicker, 0);
+                    Set(var_PopUp_SuperUser, false);
                   Text: ="Back"
                   Visible: =true //!Label16_1.Visible
                   Width: =200
@@ -2260,8 +3089,15 @@ Screens:
                     )
                   Visible: |-
                     =If(
+                        var_sessionOverbooked_boolean = true && user_isAdmin = true,
+                            true,
                         IsBlankOrError(dropdown_DateTimePicker.Selected) || dropdown_DateTimePicker.Selected.Value = Blank(),
-                        false,
+                            false,
+                        (
+                            (dropdown_DateTimePicker.Selected.Value = "ALL CLASSES FULL FOR THIS SCENARIO & ROLE")
+                            //|| (var_sessionOverbooked_boolean = true && user_isAdmin = false)
+                        ),
+                            false,
                         true
                     )
                   Width: =ctn_PopUp_ClassPicker_Scenario.Width
@@ -2269,7 +3105,7 @@ Screens:
                   Y: =ctn_PopUp_ClassPicker_DateTime.Y + ctn_PopUp_ClassPicker_DateTime.Height + 5
                 Children:
                   - dropdown_LocationPicker:
-                      Control: ModernDropdown@1.0.2
+                      Control: ModernDropdown@1.0.3
                       Properties:
                         FontWeight: =FontWeight.Bold
                         Height: =48
@@ -2277,26 +3113,30 @@ Screens:
                         Items: |-
                           =If(
                               dropdown_ScenarioPicker.Selected.Value = "MY SCENARIO IS NOT LISTED!",
-                              Table(
-                                  ["MY SCENARIO IS NOT LISTED!"]
-                              ),
-                              dropdown_ScenarioPicker.Selected.Value <> "MY SCENARIO IS NOT LISTED!",
-                              Table(
-                                  Sort(
-                                      Distinct(
-                                          Filter(
-                                              col_MasterSchedule,
-                                              ThisRecord.RoleName_text = dropdown_RolePicker.Selected.Value,
-                                              ThisRecord.ScenarioName_text = dropdown_ScenarioPicker.Selected.Value,
-                                              ThisRecord.TrainingCombinedDateTime_text = dropdown_DateTimePicker.Selected.Value,
-                                              (IsBlank(ThisRecord.sessionActive_text) || ThisRecord.sessionActive_text <> "false")
+                                  Table(
+                                      ["MY SCENARIO IS NOT LISTED!"]
+                                  ),
+                              dropdown_DateTimePicker.Selected.Value = "ALL CLASSES FULL FOR THIS SCENARIO & ROLE",
+                                  Table(
+                                      ["ALL CLASSES FULL FOR THIS SCENARIO & ROLE"]
+                                  ),
+                              (dropdown_ScenarioPicker.Selected.Value <> "MY SCENARIO IS NOT LISTED!" && dropdown_ScenarioPicker.Selected.Value <> "ALL CLASSES FULL FOR THIS SCENARIO & ROLE"),
+                                  Table(
+                                      Sort(
+                                          Distinct(
+                                              Filter(
+                                                  col_MasterSchedule,
+                                                  ThisRecord.RoleName_text = dropdown_RolePicker.Selected.Value,
+                                                  ThisRecord.ScenarioName_text = dropdown_ScenarioPicker.Selected.Value,
+                                                  ThisRecord.TrainingCombinedDateTime_text = dropdown_DateTimePicker.Selected.Value,
+                                                  (IsBlank(ThisRecord.sessionActive_text) || ThisRecord.sessionActive_text <> "false")
 
+                                              ),
+                                              ThisRecord.LocationCombined_text
                                           ),
-                                          ThisRecord.LocationCombined_text
-                                      ),
-                                      ThisRecord.Value
+                                          ThisRecord.Value
+                                      )
                                   )
-                              )
                           )
 
                           /*
@@ -2309,7 +3149,7 @@ Screens:
                               "Virtual CBOC"
                           ]
                           */
-                        OnChange: "=//dropdown_LocationPicker\r\nSet(varPopUp_ClassPicker_scenarioLocation, Self.Selected.Value);\r\nSet(var_reservationFullLocation, Self.Selected.Value);\r\nIf(\r\n    (Len(Self.Selected.Value) >= 14),\r\n        Set(\r\n            var_reservationRoomNumber,\r\n            Text(\r\n                Last(\r\n                    Filter(\r\n                        Split(\r\n                            Self.Selected.Value,\r\n                            \" \"\r\n                            ),\r\n                            IsNumeric(Value)\r\n                    )\r\n                ).Value\r\n            )\r\n        );\r\n        Set(var_reservationFloorNumber, \"2\");\r\n        Set(\r\n            var_reservationBuildingNumber,\r\n            Text(\r\n                First(\r\n                    Filter(\r\n                        Split(\r\n                            Self.Selected.Value,\r\n                            \" \"\r\n                        ),\r\n                        IsNumeric(Value)\r\n                    )\r\n                ).Value\r\n            )\r\n            \r\n        );\r\n        Set(var_reservationDivision, \"Edward Hines Jr. VA Hospital\"),\r\n    (Len(Self.Selected.Value) <= 13),\r\n        Set(var_reservationRoomNumber, \"Virtual CBOC\");\r\n        Set(var_reservationFloorNumber, \"Virtual CBOC\");\r\n        Set(var_reservationBuildingNumber, \"Virtual CBOC\");\r\n        Set(var_reservationDivision, \"Edward Hines Jr. VA Hospital\"),\r\n    (Len(Self.Selected.Value) <= 8),\r\n        Set(var_reservationRoomNumber, \"Virtual\");\r\n        Set(var_reservationFloorNumber, \"Virtual\");\r\n        Set(var_reservationBuildingNumber, \"Virtual\");\r\n        Set(var_reservationDivision, \"Edward Hines Jr. VA Hospital\")\r\n);\r\n\r\nClearCollect(\r\n    colSelectedDesks,\r\n    Filter(\r\n        Desks,\r\n        DeskNumber_number = 1 && RoomNumber_number = Value(var_reservationRoomNumber)\r\n    )\r\n);\r\n\r\n/*\r\nIf(\r\n    ((IsBlankOrError(Dropdown1) || IsBlankOrError(Dropdown1.SelectedText.Value) || IsBlankOrError(Dropdown1.Selected))\r\n    && (IsBlankOrError(Dropdown1_1) || IsBlankOrError(Dropdown1_1.SelectedText.Value) || IsBlankOrError(Dropdown1_1.Selected))),\r\n        Filter(\r\n            Desks,\r\n            (Active_text = \"yes\" || Active_boolean = true),\r\n            (DeskNumber_number <> Blank())\r\n        ),\r\n    ((!IsBlankOrError(Dropdown1) || !IsBlankOrError(Dropdown1.SelectedText.Value) || !IsBlankOrError(Dropdown1.Selected))\r\n    && (IsBlankOrError(Dropdown1_1) || IsBlankOrError(Dropdown1_1.SelectedText.Value) || IsBlankOrError(Dropdown1_1.Selected))),\r\n        Filter(\r\n            Desks,\r\n            (Active_text = \"yes\" || Active_boolean = true),\r\n            (DeskNumber_number <> Blank()),\r\n            (Dropdown1.SelectedText.Value = BuildingName_text)\r\n        ),\r\n    ((IsBlankOrError(Dropdown1) || IsBlankOrError(Dropdown1.SelectedText.Value) || IsBlankOrError(Dropdown1.Selected))\r\n    && (!IsBlankOrError(Dropdown1_1) || !IsBlankOrError(Dropdown1_1.SelectedText.Value) || !IsBlankOrError(Dropdown1_1.Selected))),\r\n        Filter(\r\n            Desks,\r\n            (Active_text = \"yes\" || Active_boolean = true),\r\n            (DeskNumber_number <> Blank()),\r\n            (Dropdown1_1.Selected.Value = RoomNumber_number)\r\n        ),\r\n    ((!IsBlankOrError(Dropdown1) || !IsBlankOrError(Dropdown1.SelectedText.Value) || !IsBlankOrError(Dropdown1.Selected))\r\n    && (!IsBlankOrError(Dropdown1_1) || !IsBlankOrError(Dropdown1_1.SelectedText.Value) || !IsBlankOrError(Dropdown1_1.Selected))),\r\n        Filter(\r\n            Desks,\r\n            (Active_text = \"yes\" || Active_boolean = true),\r\n            (DeskNumber_number <> Blank()),\r\n            (Dropdown1_1.Selected.Value = RoomNumber_number),\r\n            (Dropdown1.SelectedText.Value = BuildingName_text)\r\n        ),\r\n    Blank()\r\n)\r\n*/"
+                        OnChange: "=//dropdown_LocationPicker\nSet(\n    var_roomMaxCapacityQTY_number,\n    LookUp(\n        MasterScheduleList,\n        (\n            ThisRecord.RoleName_text = var_reservationRole\n            && ThisRecord.ScenarioName_text = var_reservationScenario\n            && ThisRecord.TrainingCombinedDateTime_text = var_reservationFullDateTime\n        )\n    ).RoomCapacityMax_number\n);\nSet(\n    var_roomCapacityTakenQTY_number,\n    LookUp(\n        MasterScheduleList,\n        (\n            ThisRecord.RoleName_text = var_reservationRole\n            && ThisRecord.ScenarioName_text = var_reservationScenario\n            && ThisRecord.TrainingCombinedDateTime_text = var_reservationFullDateTime\n        )\n    ).RoomCapacityTaken_number\n);\nSet(\n    var_sessionActiveReservtionsQTY_number,\n    CountRows(\n        Filter(\n            'Desk Reservations',\n            (\n                \n                ThisRecord.Active_choice.Value = \"true\"\n                // && ThisRecord.reservationRole_text = var_reservationRole\n                && ThisRecord.reservationScenario_text = var_reservationScenario\n                && ThisRecord.RecurrenceEndDate = var_Date_central\n                && var_StartTime in Text(ThisRecord.reservationStart_datetime)\n                && var_EndTime in Text(ThisRecord.reservationEnd_datetime)\n            )\n        )\n    )\n);\nSet(\n    var_sessionOverbooked_boolean,\n    If(\n        CountRows(\n            Filter(\n                'Desk Reservations',\n                (\n                    \n                    ThisRecord.Active_choice.Value = \"true\"\n                    // && ThisRecord.reservationRole_text = var_reservationRole\n                    && ThisRecord.reservationScenario_text = var_reservationScenario\n                    && ThisRecord.RecurrenceEndDate = var_Date_central\n                    && var_StartTime in Text(ThisRecord.reservationStart_datetime)\n                    && var_EndTime in Text(ThisRecord.reservationEnd_datetime)\n                )\n            )\n        ) >= var_roomMaxCapacityQTY_number,\n        true,\n        false\n    )\n);\n\nSet(\n    var_roomCapacityOpenQTY_number,\n    LookUp(\n        MasterScheduleList,\n        (\n            ThisRecord.RoleName_text = var_reservationRole\n            && ThisRecord.ScenarioName_text = var_reservationScenario\n            && ThisRecord.TrainingCombinedDateTime_text = var_reservationFullDateTime\n        )\n    ).RoomCapacityAvailable_number\n);\nSet(\n    var_roomCapacityOpen_boolean,\n        If(\n            LookUp(\n                MasterScheduleList,\n                (\n                    ThisRecord.RoleName_text = var_reservationRole\n                    && ThisRecord.ScenarioName_text = var_reservationScenario\n                    && ThisRecord.TrainingCombinedDateTime_text = var_reservationFullDateTime\n                )\n            ).RoomCapacityTaken_number <= LookUp(\n                MasterScheduleList,\n                (\n                    ThisRecord.RoleName_text = var_reservationRole\n                    && ThisRecord.ScenarioName_text = var_reservationScenario\n                    && ThisRecord.TrainingCombinedDateTime_text = var_reservationFullDateTime\n                )\n            ).RoomCapacityMax_number,\n            true,\n            false\n        )\n);\n\n\n\nSet(\n    varPopUp_ClassPicker_scenarioLocation,\n    Self.Selected.Value\n);\nSet(\n    var_reservationFullLocation,\n    Self.Selected.Value\n);\nIf(\n    (Len(Self.Selected.Value) >= 14),\n    Set(\n        var_reservationRoomNumber,\n        Text(\n            Last(\n                Filter(\n                    Split(\n                        Self.Selected.Value,\n                        \" \"\n                    ),\n                    IsNumeric(Value)\n                )\n            ).Value\n        )\n    );\n    Set(\n        var_reservationFloorNumber,\n        \"2\"\n    );\n    Set(\n        var_reservationBuildingNumber,\n        Text(\n            First(\n                Filter(\n                    Split(\n                        Self.Selected.Value,\n                        \" \"\n                    ),\n                    IsNumeric(Value)\n                )\n            ).Value\n        )\n    );\n    Set(\n        var_reservationDivision,\n        \"Edward Hines Jr. VA Hospital\"\n    ),\n    (Len(Self.Selected.Value) <= 13),\n    Set(\n        var_reservationRoomNumber,\n        \"Virtual CBOC\"\n    );\n    Set(\n        var_reservationFloorNumber,\n        \"Virtual CBOC\"\n    );\n    Set(\n        var_reservationBuildingNumber,\n        \"Virtual CBOC\"\n    );\n    Set(\n        var_reservationDivision,\n        \"Edward Hines Jr. VA Hospital\"\n    ),\n    (Len(Self.Selected.Value) <= 8),\n    Set(\n        var_reservationRoomNumber,\n        \"Virtual\"\n    );\n    Set(\n        var_reservationFloorNumber,\n        \"Virtual\"\n    );\n    Set(\n        var_reservationBuildingNumber,\n        \"Virtual\"\n    );\n    Set(\n        var_reservationDivision,\n        \"Edward Hines Jr. VA Hospital\"\n    )\n);\nClearCollect(\n    colSelectedDesks,\n    Filter(\n        Desks,\n        DeskNumber_number = 1 && RoomNumber_number = Value(var_reservationRoomNumber)\n    )\n);\n/*\nIf(\n    ((IsBlankOrError(Dropdown1) || IsBlankOrError(Dropdown1.SelectedText.Value) || IsBlankOrError(Dropdown1.Selected))\n    && (IsBlankOrError(Dropdown1_1) || IsBlankOrError(Dropdown1_1.SelectedText.Value) || IsBlankOrError(Dropdown1_1.Selected))),\n        Filter(\n            Desks,\n            (Active_text = \"yes\" || Active_boolean = true),\n            (DeskNumber_number <> Blank())\n        ),\n    ((!IsBlankOrError(Dropdown1) || !IsBlankOrError(Dropdown1.SelectedText.Value) || !IsBlankOrError(Dropdown1.Selected))\n    && (IsBlankOrError(Dropdown1_1) || IsBlankOrError(Dropdown1_1.SelectedText.Value) || IsBlankOrError(Dropdown1_1.Selected))),\n        Filter(\n            Desks,\n            (Active_text = \"yes\" || Active_boolean = true),\n            (DeskNumber_number <> Blank()),\n            (Dropdown1.SelectedText.Value = BuildingName_text)\n        ),\n    ((IsBlankOrError(Dropdown1) || IsBlankOrError(Dropdown1.SelectedText.Value) || IsBlankOrError(Dropdown1.Selected))\n    && (!IsBlankOrError(Dropdown1_1) || !IsBlankOrError(Dropdown1_1.SelectedText.Value) || !IsBlankOrError(Dropdown1_1.Selected))),\n        Filter(\n            Desks,\n            (Active_text = \"yes\" || Active_boolean = true),\n            (DeskNumber_number <> Blank()),\n            (Dropdown1_1.Selected.Value = RoomNumber_number)\n        ),\n    ((!IsBlankOrError(Dropdown1) || !IsBlankOrError(Dropdown1.SelectedText.Value) || !IsBlankOrError(Dropdown1.Selected))\n    && (!IsBlankOrError(Dropdown1_1) || !IsBlankOrError(Dropdown1_1.SelectedText.Value) || !IsBlankOrError(Dropdown1_1.Selected))),\n        Filter(\n            Desks,\n            (Active_text = \"yes\" || Active_boolean = true),\n            (DeskNumber_number <> Blank()),\n            (Dropdown1_1.Selected.Value = RoomNumber_number),\n            (Dropdown1.SelectedText.Value = BuildingName_text)\n        ),\n    Blank()\n)\n*/"
                         Required: =true
                         Width: =Parent.Width - Self.X - 10
                         X: =HtmlText7_3.X + 10
@@ -2416,38 +3256,93 @@ Screens:
                         X: =HtmlText7_2.X + HtmlText7_2.Width
                         Y: =HtmlText7_2.Y
                   - dropdown_DateTimePicker:
-                      Control: ModernDropdown@1.0.2
+                      Control: ModernDropdown@1.0.3
                       Properties:
                         FontWeight: =FontWeight.Bold
                         Height: =48
                         ItemDisplayText: =ThisItem.Value
                         Items: |-
                           =If(
-                              dropdown_ScenarioPicker.Selected.Value = "MY SCENARIO IS NOT LISTED!",
-                                  Table(
-                                      ["MY SCENARIO IS NOT LISTED!"]
-                                  ),
-                              dropdown_ScenarioPicker.Selected.Value <> "MY SCENARIO IS NOT LISTED!",
-                                  Table(
-                                      Sort(
-                                          Distinct(
-                                              Filter(
-                                                  //'Learning Lab Sessions',
-                                                  //col_nationalEHRMLearningLabSessions,
-                                                  col_MasterSchedule,
-                                                  ThisRecord.RoleName_text = dropdown_RolePicker.Selected.Value,
-                                                  ThisRecord.ScenarioName_text = dropdown_ScenarioPicker.Selected.Value,
-                                                  //Role.Value = dropdown_RolePicker.Selected.Value,
-                                                  //Title = dropdown_ScenarioPicker.Selected.Value
-                                                  (IsBlank(ThisRecord.sessionActive_text) || ThisRecord.sessionActive_text <> "false")
-                                              ),
-                                              //EndDate
-                                              ThisRecord.TrainingCombinedDateTime_text
+                              CountRows(
+                                  If(
+                                      dropdown_ScenarioPicker.Selected.Value = "MY SCENARIO IS NOT LISTED!",
+                                          Table(
+                                              ["MY SCENARIO IS NOT LISTED!"]
                                           ),
-                                          ThisRecord.Value
-                                      )
+                                      dropdown_ScenarioPicker.Selected.Value <> "MY SCENARIO IS NOT LISTED!",
+                                          Table(
+                                              Sort(
+                                                  Distinct(
+                                                      Filter(
+                                                          //'Learning Lab Sessions',
+                                                          //col_nationalEHRMLearningLabSessions,
+                                                          col_MasterSchedule,
+                                                          ThisRecord.RoleName_text = dropdown_RolePicker.Selected.Value,
+                                                          ThisRecord.ScenarioName_text = dropdown_ScenarioPicker.Selected.Value,
+                                                          (
+                                                              (
+                                                                  IsBlank(ThisRecord.sessionActive_text)
+                                                                  && Lower(ThisRecord.sessionActive_text) <> "false"
+                                                                  && Lower(ThisRecord.sessionActive_text) <> "full"
+                                                              )
+                                                              || ( Lower(ThisRecord.sessionActive_text) = "true")
+                                                          ),
+                                                          (
+                                                              (ThisRecord.RoomCapacityMax_number - ThisRecord.RoomCapacityTaken_number >= 1)
+                                                              || ThisRecord.RoomCapacityAvailable_number <> 0
+                                                          )
+                                                      ),
+                                                      //EndDate
+                                                      ThisRecord.TrainingCombinedDateTime_text
+                                                  ),
+                                                  ThisRecord.Value
+                                              )
+                                          )
+                                  )
+                              ) < 1,
+                              Table(
+                                  ["ALL CLASSES FULL FOR THIS SCENARIO & ROLE"]
+                              ),
+                              If(
+                                      dropdown_ScenarioPicker.Selected.Value = "MY SCENARIO IS NOT LISTED!",
+                                          Table(
+                                              ["MY SCENARIO IS NOT LISTED!"]
+                                          ),
+                                      dropdown_ScenarioPicker.Selected.Value <> "MY SCENARIO IS NOT LISTED!",
+                                          Table(
+                                              Sort(
+                                                  Distinct(
+                                                      Filter(
+                                                          //'Learning Lab Sessions',
+                                                          //col_nationalEHRMLearningLabSessions,
+                                                          col_MasterSchedule,
+                                                          ThisRecord.RoleName_text = dropdown_RolePicker.Selected.Value,
+                                                          ThisRecord.ScenarioName_text = dropdown_ScenarioPicker.Selected.Value,
+                                                          //Role.Value = dropdown_RolePicker.Selected.Value,
+                                                          //Title = dropdown_ScenarioPicker.Selected.Value
+                                                          (
+                                                              (
+                                                                  IsBlank(ThisRecord.sessionActive_text)
+                                                                  && Lower(ThisRecord.sessionActive_text) <> "false"
+                                                                  && Lower(ThisRecord.sessionActive_text) <> "full"
+                                                              )
+                                                              || ( Lower(ThisRecord.sessionActive_text) = "true")
+                                                          ),
+                                                          (
+                                                              (ThisRecord.RoomCapacityMax_number - ThisRecord.RoomCapacityTaken_number >= 1)
+                                                              || ThisRecord.RoomCapacityAvailable_number <> 0
+                                                          )
+                                                      ),
+                                                      //EndDate
+                                                      ThisRecord.TrainingCombinedDateTime_text
+                                                  ),
+                                                  ThisRecord.Value
+                                              )
+                                          )
                                   )
                           )
+
+
 
                           /*
                           If(
@@ -2745,78 +3640,196 @@ Screens:
                               ]
                           */
                         OnChange: |-
-                          =Set(varPopUp_ClassPicker_scenarioDateTime, Self.Selected.Value);
-                          Set(var_reservationFullDateTime, Self.Selected.Value);
-
+                          =Set(
+                              varPopUp_ClassPicker_scenarioDateTime,
+                              Self.Selected.Value
+                          );
+                          Set(
+                              var_reservationFullDateTime,
+                              Self.Selected.Value
+                          );
                           /////////////////////////////////////////////////////////
                           // --- Eastern (default) Time Variables ---
                           /////////////////////////////////////////////////////////
                           // Build full Eastern date/time:
-                              Set(
-                                  var_DayOfWeek,
-                                  First(Split(var_reservationFullDateTime, " ")).Value
-                              );
-                              Set(
-                                  var_Date,
-                                  Date(
-                                      Year(Index(Split(var_reservationFullDateTime, " "), 2).Value),
-                                      Month(Index(Split(var_reservationFullDateTime, " "), 2).Value),
-                                      Day(Index(Split(var_reservationFullDateTime, " "), 2).Value)
+                          Set(
+                              var_DayOfWeek,
+                              First(
+                                  Split(
+                                      var_reservationFullDateTime,
+                                      " "
                                   )
-                              );
-                              Set(
-                                  var_secondHalfTime,
-                                  Trim(Last(Split(var_reservationFullDateTime, "@")).Value)
-                                  );
-                              Set(
-                                  var_StartTime,
-                                  Time(
-                                      Hour(Trim(First(Split(var_secondHalfTime, "-")).Value)),
-                                      Minute(Trim(First(Split(var_secondHalfTime, "-")).Value)),
-                                      Second(Trim(First(Split(var_secondHalfTime, "-")).Value))
+                              ).Value
+                          );
+                          Set(
+                              var_Date,
+                              Date(
+                                  Year(
+                                      Index(
+                                          Split(
+                                              var_reservationFullDateTime,
+                                              " "
+                                          ),
+                                          2
+                                      ).Value
+                                  ),
+                                  Month(
+                                      Index(
+                                          Split(
+                                              var_reservationFullDateTime,
+                                              " "
+                                          ),
+                                          2
+                                      ).Value
+                                  ),
+                                  Day(
+                                      Index(
+                                          Split(
+                                              var_reservationFullDateTime,
+                                              " "
+                                          ),
+                                          2
+                                      ).Value
                                   )
-                              );
-                              Set(
-                                  var_EndTime,
-                                  Time(
-                                      Hour(Trim(Last(Split(var_secondHalfTime, "-")).Value)),
-                                      Minute(Trim(Last(Split(var_secondHalfTime, "-")).Value)),
-                                      Second(Trim(Last(Split(var_secondHalfTime, "-")).Value))
+                              )
+                          );
+                          Set(
+                              var_secondHalfTime,
+                              Trim(
+                                  Last(
+                                      Split(
+                                          var_reservationFullDateTime,
+                                          "@"
+                                      )
+                                  ).Value
+                              )
+                          );
+                          Set(
+                              var_StartTime,
+                              Time(
+                                  Hour(
+                                      Trim(
+                                          First(
+                                              Split(
+                                                  var_secondHalfTime,
+                                                  "-"
+                                              )
+                                          ).Value
+                                      )
+                                  ),
+                                  Minute(
+                                      Trim(
+                                          First(
+                                              Split(
+                                                  var_secondHalfTime,
+                                                  "-"
+                                              )
+                                          ).Value
+                                      )
+                                  ),
+                                  Second(
+                                      Trim(
+                                          First(
+                                              Split(
+                                                  var_secondHalfTime,
+                                                  "-"
+                                              )
+                                          ).Value
+                                      )
                                   )
-                              );
+                              )
+                          );
+                          Set(
+                              var_EndTime,
+                              Time(
+                                  Hour(
+                                      Trim(
+                                          Last(
+                                              Split(
+                                                  var_secondHalfTime,
+                                                  "-"
+                                              )
+                                          ).Value
+                                      )
+                                  ),
+                                  Minute(
+                                      Trim(
+                                          Last(
+                                              Split(
+                                                  var_secondHalfTime,
+                                                  "-"
+                                              )
+                                          ).Value
+                                      )
+                                  ),
+                                  Second(
+                                      Trim(
+                                          Last(
+                                              Split(
+                                                  var_secondHalfTime,
+                                                  "-"
+                                              )
+                                          ).Value
+                                      )
+                                  )
+                              )
+                          );
                           Set(
                               var_firstHalfDuration,
-                                  DateAdd(DateTimeValue(var_Date & " " & var_EndTime), 0) - DateTimeValue(var_Date & " " & var_StartTime)
+                              DateAdd(
+                                  DateTimeValue(var_Date & " " & var_EndTime),
+                                  0
+                              ) - DateTimeValue(var_Date & " " & var_StartTime)
                           );
                           Set(
                               var_Duration,
                               With(
-                                  { totalMinutes: Round(var_firstHalfDuration * 24 * 60, 0) },
-                                  Text(RoundDown(totalMinutes / 60, 0), "00") & "h " & 
-                                  Text(Mod(totalMinutes, 60), "00") & "m"
+                                  {
+                                      totalMinutes: Round(
+                                          var_firstHalfDuration * 24 * 60,
+                                          0
+                                      )
+                                  },
+                                  Text(
+                                      RoundDown(
+                                          totalMinutes / 60,
+                                          0
+                                      ),
+                                      "00"
+                                  ) & "h " & Text(
+                                      Mod(
+                                          totalMinutes,
+                                          60
+                                      ),
+                                      "00"
+                                  ) & "m"
                               )
                           );
-
-
                           /////////////////////////////////////////////////////////
                           // --- Central Time Variables ---
                           /////////////////////////////////////////////////////////
                           // Build full Eastern date/times, then shift back 1 hour
                           Set(
                               var_StartDateTime_central,
-                              DateAdd(DateTimeValue(var_Date & " " & var_StartTime), -1, TimeUnit.Hours)
+                              DateAdd(
+                                  DateTimeValue(var_Date & " " & var_StartTime),
+                                  -1,
+                                  TimeUnit.Hours
+                              )
                           );
                           Set(
                               var_EndDateTime_central,
-                              DateAdd(DateTimeValue(var_Date & " " & var_EndTime), -1, TimeUnit.Hours)
+                              DateAdd(
+                                  DateTimeValue(var_Date & " " & var_EndTime),
+                                  -1,
+                                  TimeUnit.Hours
+                              )
                           );
-
                           // Extract Central date (in case the -1 hour crossed midnight)
                           Set(
                               var_Date_central,
                               DateValue(var_StartDateTime_central)
                           );
-
                           // Extract Central start/end times
                           Set(
                               var_StartTime_central,
@@ -2834,7 +3847,6 @@ Screens:
                                   Second(var_EndDateTime_central)
                               )
                           );
-
                           // Duration is unchanged by a timezone shift, but recompute for consistency
                           Set(
                               var_firstHalfDuration_central,
@@ -2843,23 +3855,245 @@ Screens:
                           Set(
                               var_Duration_central,
                               With(
-                                  { totalMinutes: Round(var_firstHalfDuration_central * 24 * 60, 0) },
-                                  Text(RoundDown(totalMinutes / 60, 0), "00") & "h " &
-                                  Text(Mod(totalMinutes, 60), "00") & "m"
+                                  {
+                                      totalMinutes: Round(
+                                          var_firstHalfDuration_central * 24 * 60,
+                                          0
+                                      )
+                                  },
+                                  Text(
+                                      RoundDown(
+                                          totalMinutes / 60,
+                                          0
+                                      ),
+                                      "00"
+                                  ) & "h " & Text(
+                                      Mod(
+                                          totalMinutes,
+                                          60
+                                      ),
+                                      "00"
+                                  ) & "m"
                               )
                           );
-
                           // Rebuild the "second half" string in Central (e.g. "7:30 AM - 12:30 PM")
                           Set(
                               var_secondHalfTime_central,
-                              Text(var_StartDateTime_central, "h:mm AM/PM") & " - " & Text(var_EndDateTime_central, "h:mm AM/PM")
+                              Text(
+                                  var_StartDateTime_central,
+                                  "h:mm AM/PM"
+                              ) & " - " & Text(
+                                  var_EndDateTime_central,
+                                  "h:mm AM/PM"
+                              )
                           );
-
                           Reset(dropdown_LocationPicker);
 
+                          ///////////////////
+                          Set(
+                              var_roomMaxCapacityQTY_number,
+                              LookUp(
+                                  MasterScheduleList,
+                                  (ThisRecord.RoleName_text = var_reservationRole && ThisRecord.ScenarioName_text = var_reservationScenario
+                                              //&& ThisRecord.TrainingCombinedDateTime_text = var_reservationFullDateTime
+                          )
+                              ).RoomCapacityMax_number
+                          );
+                          Set(
+                              var_roomCapacityTakenQTY_number,
+                              LookUp(
+                                  MasterScheduleList,
+                                  (ThisRecord.RoleName_text = var_reservationRole && ThisRecord.ScenarioName_text = var_reservationScenario
+                                              //&& ThisRecord.TrainingCombinedDateTime_text = var_reservationFullDateTime
+                          )
+                              ).RoomCapacityTaken_number
+                          );
+                          Set(
+                              var_roomCapacityOpenQTY_number,
+                              LookUp(
+                                  MasterScheduleList,
+                                  (ThisRecord.RoleName_text = var_reservationRole && ThisRecord.ScenarioName_text = var_reservationScenario
+                                              //&& ThisRecord.TrainingCombinedDateTime_text = var_reservationFullDateTime
+                          )
+                              ).RoomCapacityAvailable_number
+                          );
+                          ///////////////////
 
+                          If(
+                              ((CountRows(
+                                  If(
+                                      dropdown_ScenarioPicker.Selected.Value = "MY SCENARIO IS NOT LISTED!",
+                                      Table(["MY SCENARIO IS NOT LISTED!"]),
+                                      dropdown_ScenarioPicker.Selected.Value <> "MY SCENARIO IS NOT LISTED!",
+                                      Table(
+                                          Sort(
+                                              Distinct(
+                                                  Filter(
+                                                      col_MasterSchedule,
+                                                      ThisRecord.RoleName_text = dropdown_RolePicker.Selected.Value,
+                                                      ThisRecord.ScenarioName_text = dropdown_ScenarioPicker.Selected.Value,
+                                                      //ThisRecord.TrainingCombinedDateTime_text = dropdown_DateTimePicker.Selected.Value,
+                                                      (IsBlank(ThisRecord.sessionActive_text) || ThisRecord.sessionActive_text <> "false")
+                                                  ),
+                                                  ThisRecord.LocationCombined_text
+                                              ),
+                                              ThisRecord.Value
+                                          )
+                                      )
+                                  )
+                              ) = 1) && (Self.Selected.Value <> "ALL CLASSES FULL FOR THIS SCENARIO & ROLE") = true),
+                              Set(
+                                  var_sessionActiveReservtionsQTY_number,
+                                  CountRows(
+                                      Filter(
+                                          'Desk Reservations',
+                                          (
+                                              ThisRecord.Active_choice.Value = "true" 
+                                                  // && ThisRecord.reservationRole_text = var_reservationRole
+                                                  && ThisRecord.reservationScenario_text = var_reservationScenario
+                                                  && ThisRecord.RecurrenceEndDate = var_Date_central
+                                                  && var_StartTime in Text(ThisRecord.reservationStart_datetime)
+                                                  && var_EndTime in Text(ThisRecord.reservationEnd_datetime)
+                                          )
+                                      )
+                                  )
+                              ) & Set(
+                                  var_sessionOverbooked_boolean,
+                                  If(
+                                      CountRows(
+                                          Filter(
+                                              'Desk Reservations',
+                                              (
+                                                  ThisRecord.Active_choice.Value = "true" 
+                                                  // && ThisRecord.reservationRole_text = var_reservationRole
+                                                  && ThisRecord.reservationScenario_text = var_reservationScenario
+                                                  && ThisRecord.RecurrenceEndDate = var_Date_central
+                                                  && var_StartTime in Text(ThisRecord.reservationStart_datetime)
+                                                  && var_EndTime in Text(ThisRecord.reservationEnd_datetime)
+                                              )
+                                          )
+                                      ) >= var_roomMaxCapacityQTY_number,
+                                      true,
+                                      false
+                                  )
+                              ),
+                              ((CountRows(
+                                  If(
+                                      dropdown_ScenarioPicker.Selected.Value = "MY SCENARIO IS NOT LISTED!",
+                                      Table(["MY SCENARIO IS NOT LISTED!"]),
+                                      dropdown_ScenarioPicker.Selected.Value <> "MY SCENARIO IS NOT LISTED!",
+                                      Table(
+                                          Sort(
+                                              Distinct(
+                                                  Filter(
+                                                      col_MasterSchedule,
+                                                      ThisRecord.RoleName_text = dropdown_RolePicker.Selected.Value,
+                                                      ThisRecord.ScenarioName_text = dropdown_ScenarioPicker.Selected.Value,
+                                                      //ThisRecord.TrainingCombinedDateTime_text = dropdown_DateTimePicker.Selected.Value,
+                                                      (IsBlank(ThisRecord.sessionActive_text) || ThisRecord.sessionActive_text <> "false")
+                                                  ),
+                                                  ThisRecord.LocationCombined_text
+                                              ),
+                                              ThisRecord.Value
+                                          )
+                                      )
+                                  )
+                              ) = 1) && (Self.Selected.Value = "ALL CLASSES FULL FOR THIS SCENARIO & ROLE") = true),
+                              Set(
+                                  var_sessionActiveReservtionsQTY_number,
+                                  CountRows(
+                                      Filter(
+                                          'Desk Reservations',
+                                          (
+                                              ThisRecord.Active_choice.Value = "true" 
+                                              //&& ThisRecord.reservationRole_text = var_reservationRole
+                                              && ThisRecord.reservationScenario_text = var_reservationScenario
+                                              //&& ThisRecord.RecurrenceEndDate = var_Date_central
+                                              //&& var_StartTime in Text(ThisRecord.reservationStart_datetime)
+                                              //&& var_EndTime in Text(ThisRecord.reservationEnd_datetime)
+                                          )
+                                      )
+                                  )
+                              ) & Set(
+                                  var_sessionOverbooked_boolean,
+                                  If(
+                                      CountRows(
+                                          Filter(
+                                              'Desk Reservations',
+                                              (
+                                                  ThisRecord.Active_choice.Value = "true" 
+                                                  // && ThisRecord.reservationRole_text = var_reservationRole
+                                                  && ThisRecord.reservationScenario_text = var_reservationScenario
+                                                  //&& ThisRecord.RecurrenceEndDate = var_Date_central
+                                                  //&& var_StartTime in Text(ThisRecord.reservationStart_datetime)
+                                                  //&& var_EndTime in Text(ThisRecord.reservationEnd_datetime)
+                                              )
+                                          )
+                                      ) >= var_roomMaxCapacityQTY_number,
+                                      true,
+                                      false
+                                  )
+                              ),
+                              ((CountRows(
+                                  If(
+                                      dropdown_ScenarioPicker.Selected.Value = "MY SCENARIO IS NOT LISTED!",
+                                      Table(["MY SCENARIO IS NOT LISTED!"]),
+                                      dropdown_ScenarioPicker.Selected.Value <> "MY SCENARIO IS NOT LISTED!",
+                                      Table(
+                                          Sort(
+                                              Distinct(
+                                                  Filter(
+                                                      col_MasterSchedule,
+                                                      ThisRecord.RoleName_text = dropdown_RolePicker.Selected.Value,
+                                                      ThisRecord.ScenarioName_text = dropdown_ScenarioPicker.Selected.Value,
+                                                      //ThisRecord.TrainingCombinedDateTime_text = dropdown_DateTimePicker.Selected.Value,
+                                                      (IsBlank(ThisRecord.sessionActive_text) || ThisRecord.sessionActive_text <> "false")
+                                                  ),
+                                                  ThisRecord.LocationCombined_text
+                                              ),
+                                              ThisRecord.Value
+                                          )
+                                      )
+                                  )
+                              ) > 1) && (Self.Selected.Value <> "ALL CLASSES FULL FOR THIS SCENARIO & ROLE") = true),
+                              Set(
+                                  var_sessionActiveReservtionsQTY_number,
+                                  CountRows(
+                                      Filter(
+                                          'Desk Reservations',
+                                          (
+                                              ThisRecord.Active_choice.Value = "true" 
+                                              // && ThisRecord.reservationRole_text = var_reservationRole
+                                              && ThisRecord.reservationScenario_text = var_reservationScenario
+                                              //&& ThisRecord.RecurrenceEndDate = var_Date_central
+                                              //&& var_StartTime in Text(ThisRecord.reservationStart_datetime)
+                                              //&& var_EndTime in Text(ThisRecord.reservationEnd_datetime)
+                                          )
+                                      )
+                                  )
+                              ) & Set(
+                                  var_sessionOverbooked_boolean,
+                                  If(
+                                      CountRows(
+                                          Filter(
+                                              'Desk Reservations',
+                                              (
+                                                  ThisRecord.Active_choice.Value = "true" 
+                                                  // && ThisRecord.reservationRole_text = var_reservationRole
+                                                  && ThisRecord.reservationScenario_text = var_reservationScenario
+                                                  //&& ThisRecord.RecurrenceEndDate = var_Date_central
+                                                  //&& var_StartTime in Text(ThisRecord.reservationStart_datetime)
+                                                  //&& var_EndTime in Text(ThisRecord.reservationEnd_datetime)
+                                              )
+                                          )
+                                      ) >= var_roomMaxCapacityQTY_number,
+                                      true,
+                                      false
+                                  )
+                              )
+                          );
 
-
+                          ///////////////////
                           /*
                           Set(
                               var_Date,
@@ -2900,11 +4134,7 @@ Screens:
                                   )
                               )
                           );
-                          */
-
-
-                          //   "Friday 10/30/2026 @ 1:00 PM - 2:30 PM",
-
+                          *///   "Friday 10/30/2026 @ 1:00 PM - 2:30 PM",
                           /*
                           With(
                               {
@@ -3505,7 +4735,7 @@ Screens:
                         X: =HtmlText8_2.X - 2
                         Y: =HtmlText8_2.Y
                   - dropdown_ScenarioPicker:
-                      Control: ModernDropdown@1.0.2
+                      Control: ModernDropdown@1.0.3
                       Properties:
                         FontWeight: =FontWeight.Bold
                         Height: =48
@@ -3521,7 +4751,9 @@ Screens:
                                       Distinct(
                                           Filter(col_MasterSchedule,
                                               ThisRecord.RoleName_text = dropdown_RolePicker.Selected.Value,
-                                              (IsBlank(ThisRecord.sessionActive_text) || ThisRecord.sessionActive_text <> "false")
+                                              (IsBlank(ThisRecord.sessionActive_text) || ThisRecord.sessionActive_text <> "false"),
+                                              (ThisRecord.sessionActive_text <> "false")
+                                              //,(ThisRecord.sessionActive_text <> "FULL")
                                               //'Learning Lab Sessions',
                                               //col_nationalEHRMLearningLabSessions,
                                               //Role.Value = dropdown_RolePicker.Selected.Value
@@ -3833,7 +5065,7 @@ Screens:
                   Y: =ctn_PopUp_ClassPicker_Header.Height + ctn_PopUp_ClassPicker_Header.Y + 10
                 Children:
                   - dropdown_RolePicker:
-                      Control: ModernDropdown@1.0.2
+                      Control: ModernDropdown@1.0.3
                       Properties:
                         FontWeight: =FontWeight.Bold
                         Height: =48
@@ -4165,6 +5397,137 @@ Screens:
                     )
                   Width: =1136
                   Y: =Parent.Height - Self.Height
+      - ctn_PopUp_Overbooked:
+          Control: GroupContainer@1.5.0
+          Variant: ManualLayout
+          Properties:
+            Height: =Parent.Height
+            Visible: |-
+              =If(
+                  var_PopUp_OVERBOOKED = true,
+                  true,
+                  false
+              )
+            Width: =Parent.Width
+          Children:
+            - rectBackground_1:
+                Control: Rectangle@2.3.0
+                Properties:
+                  Fill: =RGBA(79, 90, 94, 0.8)
+                  Height: =Parent.Height
+                  Width: =Parent.Width
+                  X: =Parent.X
+                  Y: =Parent.Y
+            - ctn_NonSuperUser_foreground_1:
+                Control: GroupContainer@1.5.0
+                Variant: ManualLayout
+                Properties:
+                  Height: =Parent.Height / 1.75
+                  Width: =Parent.Width / 1.75
+                  X: =(Parent.Width / 2) - (Self.Width / 2)
+                  Y: =(Parent.Height / 2) - (Self.Height / 2)
+                Children:
+                  - btn_background_1:
+                      Control: ModernButton@1.0.0
+                      Properties:
+                        Appearance: =ButtonAppearance.Secondary
+                        BorderColor: =RGBA(9, 33, 98, 1)
+                        BorderStyle: =BorderStyle.Solid
+                        BorderThickness: =10
+                        Height: =Parent.Height
+                        IconStyle: =IconStyle.Filled
+                        RadiusBottomLeft: =50
+                        RadiusBottomRight: =50
+                        RadiusTopLeft: =50
+                        RadiusTopRight: =50
+                        Text: =
+                        Width: =Parent.Width
+                  - ctn_NonSUperUsers_buttons_1:
+                      Control: GroupContainer@1.5.0
+                      Variant: ManualLayout
+                      Properties:
+                        DropShadow: =DropShadow.None
+                        Height: =Parent.Height - Self.Y - btn_background_1.BorderThickness
+                        Width: =lbl_NonSuperUser_body_1.Width
+                        X: =lbl_NonSuperUser_body_1.X
+                        Y: =lbl_NonSuperUser_body_1.Y + lbl_NonSuperUser_body_1.Height
+                      Children:
+                        - btn_NonSuperUsers_nevermind_1:
+                            Control: Classic/Button@2.2.0
+                            Properties:
+                              BorderColor: =RGBA(180, 214, 250, 1)
+                              BorderThickness: =5
+                              Color: =RGBA(255, 255, 255, 1)
+                              Fill: =RGBA(53, 61, 63, 1)
+                              FontWeight: =FontWeight.Bold
+                              Height: =50
+                              OnSelect: |-
+                                =//Reset(dropdown_RolePicker);
+                                //Reset(dropdown_ScenarioPicker);
+                                Reset(dropdown_DateTimePicker);
+                                Reset(dropdown_LocationPicker);
+                                Set(var_OverbookedReservationAknowledgement, Blank());
+                                Set(var_PopUp_OVERBOOKED, false);
+                              RadiusBottomLeft: =25
+                              RadiusBottomRight: =25
+                              RadiusTopLeft: =25
+                              RadiusTopRight: =25
+                              Text: ="Nevermind"
+                              Width: =200
+                              X: =75
+                              Y: =(Parent.Height / 2) - (Self.Height / 2)
+                        - btn_NonSuperUsers_proceed_1:
+                            Control: Classic/Button@2.2.0
+                            Properties:
+                              BorderColor: =RGBA(180, 214, 250, 1)
+                              BorderThickness: =5
+                              Color: =RGBA(9, 33, 98, 1)
+                              Fill: =RGBA(0, 255, 0, 1)
+                              FontWeight: =FontWeight.Bold
+                              Height: =50
+                              OnSelect: |-
+                                =If(
+                                    var_sessionOverbooked_boolean = true,
+                                        Set(var_OverbookedReservationAknowledgement, true);
+                                        Set(var_PopUp_OVERBOOKED, false);
+                                        Navigate(chkWeekDays),
+                                    var_sessionOverbooked_boolean = false,
+                                        Set(var_OverbookedReservationAknowledgement, Blank());
+                                        Select(btn_NonSuperUsers_nevermind_1)
+                                );
+
+                                //Set(var_OverbookedReservationAknowledgement, true);
+                                //Set(var_PopUp_OVERBOOKED, false);
+                              RadiusBottomLeft: =25
+                              RadiusBottomRight: =25
+                              RadiusTopLeft: =25
+                              RadiusTopRight: =25
+                              Text: ="Proceed"
+                              Width: =200
+                              X: =Parent.Width - Self.Width - 75
+                              Y: =(Parent.Height / 2) - (Self.Height / 2)
+                  - lbl_NonSuperUser_body_1:
+                      Control: ModernText@1.0.0
+                      Properties:
+                        Align: =Align.Center
+                        AutoHeight: =true
+                        Text: |-
+                          ="The selected scenario, date/time, and location that you have chosen are classes that are FULL. If you proceed, your submission will be overbooking that particular class/event session, and your training reservation may be canceled later...
+                          Are you sure that you still want to continue?"
+                        Width: =lbl_NonSuperUser_header_1.Width
+                        X: =lbl_NonSuperUser_header_1.X
+                        Y: =lbl_NonSuperUser_header_1.Y + lbl_NonSuperUser_header_1.Height
+                  - lbl_NonSuperUser_header_1:
+                      Control: ModernText@1.0.0
+                      Properties:
+                        Align: =Align.Center
+                        AutoHeight: =true
+                        FontWeight: =FontWeight.Bold
+                        Size: =27
+                        Text: ="OVERBOOKING SESSION WARNING!"
+                        Width: =btn_background_1.Width - (btn_background_1.BorderThickness * 2)
+                        X: =btn_background_1.X + btn_background_1.BorderThickness
+                        Y: =btn_background_1.Y + btn_background_1.BorderThickness
       - ctn_PopUp_ScenarioDescription:
           Control: GroupContainer@1.5.0
           Variant: ManualLayout
@@ -4231,13 +5594,24 @@ Screens:
                   RadiusTopRight: =25
                   Size: =18
                   Text: |-
-                    =LookUp(
+                    =If(
+                        LookUp(
+                                //MasterScheduleList,
+                            col_nationalEHRMLearningLabSessions,
+                            ThisRecord.Title = var_reservationScenario,
+                                //ThisRecord.ScenarioName_text = var_reservationScenario,
+                    //ThisRecord.RoleName_text & " --- " & ThisRecord.ScenarioName_text & " --- " & ThisRecord.TrainingCombinedDateTime_text
+                            ThisRecord.Description
+                        ) = Blank(),
+                        "The National EHRM-IO Team has not yet uploaded a quick-reference description for this training/class event yet...",
+                        LookUp(
                         //MasterScheduleList,
-                        col_nationalEHRMLearningLabSessions,
-                        ThisRecord.Title = var_reservationScenario,
+                            col_nationalEHRMLearningLabSessions,
+                            ThisRecord.Title = var_reservationScenario,
                         //ThisRecord.ScenarioName_text = var_reservationScenario,
-                        //ThisRecord.RoleName_text & " --- " & ThisRecord.ScenarioName_text & " --- " & ThisRecord.TrainingCombinedDateTime_text
-                        ThisRecord.Description
+                    //ThisRecord.RoleName_text & " --- " & ThisRecord.ScenarioName_text & " --- " & ThisRecord.TrainingCombinedDateTime_text
+                            ThisRecord.Description
+                        )
                     )
                   VerticalAlign: =VerticalAlign.Top
                   Width: =Button6.Width - (Button6.PaddingRight * 2)
@@ -4581,3 +5955,412 @@ Screens:
           Properties:
             OnSelect: =Launch(var_scenarioDocument_record.'Link to item')
             Visible: =false
+      - lbl_adminOnly_SelectionCalcuations:
+          Control: ModernText@1.0.0
+          Properties:
+            Height: =75
+            Size: =14
+            Text: |-
+              ="Room Overbooked: " & Upper(var_roomCapacityOpen_boolean) & ";
+              Room Seats Taken: " & var_roomCapacityTakenQTY_number & ";
+              Room Seats Open: " & var_roomCapacityOpenQTY_number & ";"
+            Visible: |-
+              =If(
+                  user_isAdmin = true,
+                  true,
+                  false
+              )
+            Width: =btnBackDate_2.X / 2
+            Y: =btnBackDate_2.Y
+      - Button14:
+          Control: ModernButton@1.0.0
+          Properties:
+            Height: =38
+            OnSelect: |-
+              =If(
+                  var_PopUp_OVERBOOKED = Blank(),
+                      Set(var_PopUp_OVERBOOKED, true),
+                  var_PopUp_OVERBOOKED = true,
+                      Set(var_PopUp_OVERBOOKED, false),
+                  var_PopUp_OVERBOOKED = false,
+                      Set(var_PopUp_OVERBOOKED, true)
+              )
+            Size: =14
+            Text: ="toggleOverbookPopUp"
+            Visible: =lbl_adminOnly_SelectionCalcuations.Visible
+            Width: =174
+            X: =961
+            Y: =600
+      - lbl_adminOnly_SelectionCalcuations_1:
+          Control: ModernText@1.0.0
+          Properties:
+            Height: =lbl_adminOnly_SelectionCalcuations.Height
+            Size: =14
+            Text: |-
+              ="Class Overbooked: " & Upper(var_sessionOverbooked_boolean) & ";
+              Class Seats Taken: " & var_sessionActiveReservtionsQTY_number & ";
+              Class Seats Open: " & var_roomCapacityOpenQTY_number & ";"
+            Visible: |-
+              =If(
+                  user_isAdmin = true,
+                  true,
+                  false
+              )
+            Width: =lbl_adminOnly_SelectionCalcuations.Width
+            X: =lbl_adminOnly_SelectionCalcuations.X + lbl_adminOnly_SelectionCalcuations.Width
+            Y: =lbl_adminOnly_SelectionCalcuations.Y
+      - galPeople:
+          Control: Gallery@2.15.0
+          Variant: BrowseLayout_Vertical_TwoTextOneImageVariant_ver4.0
+          Properties:
+            AccessibleLabel: ="list of people"
+            BorderColor: =RGBA(0, 18, 107, 1)
+            DelayItemLoading: =false
+            Fill: =RGBA(255, 255, 255, 1)
+            Height: =362
+            Items: |-
+              =With(
+                  {
+                      searchTxt:  //Lower(Trim(tbSearch.Text))
+                          If(
+                              !IsBlank(DataCardValue7.SearchText),
+                                  Lower(Trim(DataCardValue7.SearchText)),
+                              !IsBlank(DataCardValue3_1.SearchText),
+                                  Lower(Trim(DataCardValue3_1.SearchText))
+                          )
+                  },
+                  If(
+                      IsBlank(searchTxt),
+                      With(
+                          {
+                              base: Office365Users.SearchUser({ searchTerm: "", top: 25 })
+                          },
+                          SortByColumns(
+                              AddColumns(
+                                  base,
+                                  Hines_MailNickname,
+                                  If(
+                                      StartsWith(Lower(Coalesce(MailNickname, "")), "vhahin"),
+                                      0,
+                                      1
+                                  )
+                              ),
+                              "Hines_MailNickname",
+                              SortOrder.Ascending,
+                              "DisplayName",
+                              SortOrder.Ascending,
+                              "GivenName",
+                              SortOrder.Ascending,
+                              "Surname",
+                              SortOrder.Ascending,
+                              "Mail"
+                          )
+                      ),
+                      With(
+                          {
+                              base: //{ searchTerm: tbSearch.Text, top: 100 })
+                                  If(
+                                      !IsBlank(DataCardValue7.SearchText),
+                                          //Office365Users.SearchUser({ searchTerm: DataCardValue7.SearchText, top: 100 }),
+                                          Office365Users.SearchUser({ searchTerm: Substitute(searchTxt, " ", ""), top: 100 }),
+                                      !IsBlank(DataCardValue3_1.SearchText),
+                                          //Office365Users.SearchUser({ searchTerm: DataCardValue3_1.SearchText, top: 100 })
+                                          Office365Users.SearchUser({ searchTerm: Substitute(searchTxt, " ", ""), top: 100 })
+                                  )
+                          },
+                          With(
+                              {
+                                  filtered:
+                                      Filter(
+                                          base,
+                                          (
+                                              StartsWith(Lower(Surname), Lower(searchTxt)) ||
+                                              StartsWith(Lower(GivenName), Lower(searchTxt)) ||
+                                              StartsWith(Lower(Surname & ", " & GivenName), Lower(searchTxt)) ||
+                                              StartsWith(Lower(GivenName & " " & Surname), Lower(searchTxt)) ||
+                                              StartsWith(Lower(Surname & "," & GivenName), Lower(searchTxt)) ||                        
+                                              StartsWith(Lower(Mail), Lower(searchTxt)) ||
+                                              StartsWith(Lower(UserPrincipalName), Lower(searchTxt)) ||
+                                              StartsWith(Lower(GivenName & Surname), Lower(searchTxt))
+                                          )
+                                      )
+                              },
+                              SortByColumns(
+                                  AddColumns(
+                                      filtered,
+                                      Hines_MailNickname,
+                                      If(
+                                          StartsWith(Lower(Coalesce(MailNickname, "")), "vhahin"),
+                                          0,
+                                          1
+                                      )
+                                  ),
+                                  "Hines_MailNickname",
+                                  SortOrder.Ascending,
+                                  If(
+                                      ", " in searchTxt || "," in searchTxt,
+                                      "DisplayName",
+                                      Not(", " in searchTxt) & " " in searchTxt,
+                                      "GivenName",
+                                      Not(", " in searchTxt) & Not(" " in searchTxt),
+                                      "Surname"
+                                  ),
+                                  SortOrder.Ascending
+                              )
+                          )
+                      )
+                  )
+              )
+            LoadingSpinner: =LoadingSpinner.None
+            OnSelect: |-
+              =Set(selectedManager,ThisItem);
+              Set(varStudentMgrProfile, ThisItem);
+              Set(varStudentMgrMail, ThisItem.UserPrincipalName);
+              Set(var_ManagerEmail, ThisItem.UserPrincipalName);
+              If(
+                  (IsBlankOrError(varStudentMgrProfile) && IsBlankOrError(varStudentMgrMail)),
+                      Set(
+                          varStudentMgrMail,
+                          //First(Office365Users.SearchUserV2({searchTerm:(Office365Users.ManagerV2(varTargetEmail).mail)}).value).Mail
+                          ThisItem.Mail
+                      );
+                      Set(
+                          varStudentMgrProfile,
+                          //First(Office365Users.SearchUserV2({searchTerm:(Office365Users.ManagerV2(varTargetEmail).mail)}).value)
+                          ThisItem
+                      );
+                      Set(
+                          selectedManager,
+                          //First(Office365Users.SearchUserV2({searchTerm:(Office365Users.ManagerV2(varTargetEmail).mail)}).value)
+                          ThisItem
+                      );
+                      Set(
+                          var_ManagerEmail,
+                          //First(Office365Users.SearchUserV2({searchTerm:(Office365Users.ManagerV2(varTargetEmail).mail)}).value).Mail
+                          ThisItem.Mail
+                      ),
+                  (IsBlankOrError(varStudentMgrProfile) && !IsBlankOrError(varStudentMgrMail)),
+                      Set(
+                          varStudentMgrProfile,
+                          //First(Office365Users.SearchUserV2({searchTerm:(Office365Users.ManagerV2(varTargetEmail).mail)}).value)
+                          ThisItem
+                      );
+                      Set(
+                          selectedManager,
+                          //First(Office365Users.SearchUserV2({searchTerm:(Office365Users.ManagerV2(varTargetEmail).mail)}).value)
+                          ThisItem
+                      );
+                      Set(
+                          var_ManagerEmail,
+                          //First(Office365Users.SearchUserV2({searchTerm:(Office365Users.ManagerV2(varTargetEmail).mail)}).value).Mail
+                          ThisItem.Mail
+                      ),
+                  (!IsBlankOrError(varStudentMgrProfile) && IsBlankOrError(varStudentMgrMail)),
+                      Set(
+                          varStudentMgrMail,
+                          //First(Office365Users.SearchUserV2({searchTerm:(Office365Users.ManagerV2(varTargetEmail).mail)}).value).Mail
+                          ThisItem.Mail
+                      );
+                      Set(
+                          selectedManager,
+                          //varStudentMgrProfile
+                          ThisItem
+                      );
+                      Set(
+                          var_ManagerEmail,
+                          //First(Office365Users.SearchUserV2({searchTerm:(Office365Users.ManagerV2(varTargetEmail).mail)}).value).Mail
+                          ThisItem.Mail
+                      ),
+                  (!IsBlankOrError(varStudentMgrProfile) && !IsBlankOrError(varStudentMgrMail)),
+                      Set(
+                          selectedManager,
+                          //varStudentMgrProfile
+                          ThisItem
+                      );
+                      Set(
+                          var_ManagerEmail,
+                          //varStudentMgrMail
+                          ThisItem.Mail
+                      )
+              );
+
+
+              Set(var_searchForManager, false);
+            TabIndex: =3
+            TemplateSize: =Button2_1.Height + 2
+            Visible: |-
+              =If(
+                  var_searchForManager = true,
+                      true,
+                  IsBlank(DataCardValue7.Selected.Email) && (DataCardValue7.SearchText = Blank() || DataCardValue7.SearchText = "" || IsBlank(DataCardValue7.SearchText)),
+                      true,
+                  IsBlank(DataCardValue7.Selected.Email),
+                      true,
+                  IsBlank(DataCardValue3_1.Selected.Email),
+                      true,
+                  !IsBlank(DataCardValue7.Selected.Email) && !IsBlank(DataCardValue3_1.Selected.Email),
+                      false,
+                  var_searchForManager = false,
+                      false,
+                  false
+              )
+            Width: =DataCardValue7.Width + 3
+            X: |+
+              =Manager_DataCard1.X + DataCardValue7.X - 3
+            Y: =Form1.Y + Manager_DataCard1.Y + DataCardValue7.Y + tbSearch.Height
+          Children:
+            - Separator1_1:
+                Control: Rectangle@2.3.0
+                Properties:
+                  AccessibleLabel: ="separator for list item"
+                  BorderColor: =RGBA(0, 18, 107, 1)
+                  Fill: =RGBA(204, 204, 204, 1)
+                  Height: =2
+                  OnSelect: =Select(Parent)
+                  TabIndex: =7
+                  Width: =Parent.TemplateWidth
+                  Y: =Parent.TemplateHeight - Self.Height - 1
+            - urlEmployeeEmail:
+                Control: ModernLink@1.0.1
+                Properties:
+                  AccessibleLabel: ="Link"
+                  FontWeight: =FontWeight.Semibold
+                  Height: =lblEmployeeName.Height
+                  Italic: =true
+                  PaddingBottom: =0
+                  PaddingLeft: =0
+                  PaddingRight: =0
+                  PaddingTop: =0
+                  RadiusBottomLeft: =0
+                  RadiusBottomRight: =0
+                  RadiusTopLeft: =0
+                  RadiusTopRight: =0
+                  Size: =16
+                  Text: =Upper(ThisItem.Mail) & " (" &  Upper(ThisItem.MailNickname) & ")"
+                  Underline: =true
+                  VerticalAlign: =VerticalAlign.Top
+                  Width: =lblEmployeeName.Width
+                  X: =5
+                  Y: =46
+            - lblEmployeeJobTitle:
+                Control: Label@2.5.1
+                Properties:
+                  BorderColor: =RGBA(0, 0, 0, 1)
+                  Color: =Color.Black
+                  FocusedBorderThickness: =1
+                  Font: =Font.'Segoe UI'
+                  Height: |+
+                    =Self.Size * 1.5
+                  LineHeight: =1
+                  OnSelect: =Select(Parent)
+                  PaddingBottom: =0
+                  PaddingLeft: =0
+                  PaddingRight: =0
+                  PaddingTop: =0
+                  Size: =12
+                  TabIndex: =6
+                  Text: =Upper(ThisItem.JobTitle)
+                  VerticalAlign: =VerticalAlign.Top
+                  Width: =lblEmployeeName.Width
+                  X: =5
+                  Y: =lblEmployeeName.Y + lblEmployeeName.Height
+            - lblEmployeeName:
+                Control: Label@2.5.1
+                Properties:
+                  BorderColor: =RGBA(0, 0, 0, 1)
+                  Color: =Color.Black
+                  FocusedBorderThickness: =1
+                  Font: =Font.'Segoe UI'
+                  FontWeight: =FontWeight.Semibold
+                  Height: =26
+                  OnSelect: =Select(Parent)
+                  PaddingBottom: =0
+                  PaddingLeft: =0
+                  PaddingRight: =0
+                  PaddingTop: =0
+                  Size: =16
+                  TabIndex: =5
+                  Text: =ThisItem.DisplayName
+                  VerticalAlign: =VerticalAlign.Top
+                  Width: =Parent.TemplateWidth - 10
+                  X: =5
+                  Y: =5
+            - Button2_1:
+                Control: Classic/Button@2.2.0
+                Properties:
+                  AutoDisableOnSelect: =false
+                  BorderColor: |-
+                    =If(
+                        Icon6.Visible,
+                        Self.HoverBorderColor,
+                        RGBA(255, 255, 255, 0)
+                    )
+                  BorderThickness: |-
+                    =If(
+                        Icon6.Visible,
+                        5,
+                        0
+                    )
+                  Color: =RGBA(0, 0, 0, 1)
+                  DisabledBorderColor: =RGBA(166, 166, 166, 1)
+                  Fill: |-
+                    =If(
+                        Icon6.Visible,
+                        RGBA(180, 214, 250, .6),
+                        RGBA(255, 255, 255, 0)
+                    )
+                  Font: =Font.'Open Sans'
+                  Height: =72
+                  HoverBorderColor: =RGBA(56, 96, 178, 1)
+                  HoverColor: =RGBA(180, 214, 250, .9)
+                  HoverFill: =RGBA(180, 214, 250, .2)
+                  OnSelect: =Select(Parent)
+                  PressedBorderColor: =ColorFade(Self.HoverBorderColor, -20%)
+                  PressedColor: =ColorFade(Self.HoverColor, -20%)
+                  PressedFill: =ColorFade(Self.HoverFill, -20%)
+                  Text: =
+                  Width: =Parent.Width - Self.X
+                  X: =1
+            - Icon6:
+                Control: Classic/Icon@2.5.0
+                Properties:
+                  AccessibleLabel: ="person chosen icon"
+                  BorderColor: =RGBA(0, 18, 107, 1)
+                  Color: =Color.White
+                  Height: =30
+                  Icon: =Icon.CheckBadge
+                  OnSelect: =Select(Parent)
+                  TabIndex: =8
+                  Width: =Self.Height
+                  X: =Parent.Width - Self.Width - 25
+                  Y: =(Parent.TemplateHeight / 2) - (Self.Height / 2)
+      - lbl_adminOnly_SelectionCalcuations_2:
+          Control: ModernText@1.0.0
+          Properties:
+            Align: =Align.Right
+            FontWeight: =FontWeight.Lighter
+            Height: =11
+            PaddingBottom: =0
+            PaddingLeft: =0
+            PaddingTop: =0
+            Size: =8
+            Text: |-
+              =If(
+                  !IsBlank(varStudentProfile.id) && IsBlank(varStudentProfile.Id),
+                      "User id: " & varStudentProfile.id,
+                  IsBlank(varStudentProfile.id) && !IsBlank(varStudentProfile.Id),
+                      "User Id: " & varStudentProfile.Id,
+                  IsBlank(varStudentProfile.id) && IsBlank(varStudentProfile.Id),
+                      "User Id: " & First(Office365Users.SearchUserV2({searchTerm:(varTargetEmail)}).value).Id,
+                  !IsBlank(varStudentProfile.id) && !IsBlank(varStudentProfile.Id),
+                      "User id: " & varStudentProfile.id & "/User Id: " &  varStudentProfile.Id
+              )
+            Width: =183
+            X: =952
+            Y: =70
+      - Text9:
+          Control: ModernText@1.0.0
+          Properties:
+            Text: =
+            X: =176
+            Y: =296

@@ -18,17 +18,24 @@ git until the next Studio export refreshes [`../.msapp/`](../.msapp/) and [`../.
 > remain the canonical component source. Do not edit these snapshots to change the app; edit the app in
 > Studio (or through a coauthoring session) and refresh them from a new sync.
 
-## Files (project release v1.3.9, synced 2026-12-10)
+## Files (project release v1.8.7, synced 2026-12-10)
 
-| File | What it contains |
-|---|---|
-| [`v1.3.9_App.pa.yaml`](v1.3.9_App.pa.yaml) | `App` properties, including the `App.OnStart` section that reads the Learning Lab registration page's URL parameters (`n`, then `sc`/`role`/`d`/`st`/`et`/… with `_2` … `_6` suffixes) into globals (`gblHtmlMode`, `gblHtmlRole`, `gblHtmlCount`, …) and the `colHtmlSessions` collection, and `App.StartScreen` (opens `scrnHtmlRegistration` when `src=html`). |
-| [`v1.3.9_scrnHtmlRegistration.pa.yaml`](v1.3.9_scrnHtmlRegistration.pa.yaml) | The registration review screen the hand-off lands on (rebuilt in v1.3.9). |
-| [`v1.3.9_scrnHtmlSuccess.pa.yaml`](v1.3.9_scrnHtmlSuccess.pa.yaml) | The confirmation screen shown after a successful submit (rebuilt in v1.3.9). |
+| File | What it contains | In the v1.8.7 export? |
+|---|---|---|
+| [`v1.8.7_App.pa.yaml`](v1.8.7_App.pa.yaml) | `App` properties, including the `App.OnStart` section that reads the Learning Lab registration page's URL parameters (`n`, then `sc`/`role`/`d`/`st`/`et`/… with `_2` … `_6` suffixes) into globals (`gblHtmlMode`, `gblHtmlRole`, `gblHtmlCount`, …) and the `colHtmlSessions` collection, and `App.StartScreen` (opens `scrnHtmlRegistration` when `src=html`). | ✅ Yes — identical to the exported `App.OnStart` apart from the e-mail redaction below. |
+| [`v1.8.7_scrnHtmlRegistration.pa.yaml`](v1.8.7_scrnHtmlRegistration.pa.yaml) | The rebuilt registration review screen the hand-off lands on (26 controls: `conHtml*`, `galHtmlSessions`, `chkHtmlAgreement`, `btnHtmlSubmit`, …). | ❌ No — the export has a different, older `scrnHtmlRegistration` (377 controls, `Bn_*` names, a 67-card form). |
+| [`v1.8.7_scrnHtmlSuccess.pa.yaml`](v1.8.7_scrnHtmlSuccess.pa.yaml) | The rebuilt confirmation screen shown after a successful submit (10 controls, `btnHtmlOk*` buttons and help links). | ❌ No — the export has a 4-control `scrnHtmlSuccess`. |
 
-Each file starts with an Apache 2.0 header comment. In `v1.3.9_App.pa.yaml`, one personal e-mail address
+Each file starts with an Apache 2.0 header comment. In `v1.8.7_App.pa.yaml`, one personal e-mail address
 inside a commented-out developer line was replaced with `first.last@va.gov`; no formula changed.
 
+> ⚠️ **Export status (checked 2026-12-11 against `../.unpacked/layoutSourceCode/`):** the rebuilt screens
+> above, and the clean-up described with them (deleting `Screen2`, `scrn_UserRegistration`, and `MainScreen1`;
+> compile errors 143 → 0; the `var_activeReservationsCurrentQTY_number` fix), are **not** in the v1.8.7 Studio
+> export. The export still contains all three old screens and reports `BindingErrorCount` 153. Either the
+> coauthoring edits were never saved/published, or the export came from a different copy of the app (the
+> exported `CanvasManifest` App Id also differs from v1.3.5). Keep these snapshots as the pending design until
+> the live app is confirmed and re-exported — see [`../v1.8.7_knownIssues.md`](../v1.8.7_knownIssues.md) KI-01.
 ## How the hand-off works
 
 1. An employee picks sessions on the Learning Lab class registration page
@@ -65,4 +72,4 @@ inside a commented-out developer line was replaced with `first.last@va.gov`; no 
 
 | Version | Notes |
 |---|---|
-| v1.3.9 | First snapshots: Learning Lab HTML hand-off (`App.OnStart` parameters, rebuilt `scrnHtmlRegistration` and `scrnHtmlSuccess`). |
+| v1.8.7 | First snapshots: Learning Lab HTML hand-off (`App.OnStart` parameters, rebuilt `scrnHtmlRegistration` and `scrnHtmlSuccess`). File names and headers corrected from a mistaken `v1.3.9_` prefix; export-status column added after the v1.8.7 export showed the rebuilt screens are not in it. |
