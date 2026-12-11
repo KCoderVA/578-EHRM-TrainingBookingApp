@@ -1,0 +1,124 @@
+# Copyright 2026-12-10 Coder, Kyle J. (github.com/KCoderVA)
+#
+# Licensed under the Apache License, Version 2.0 (the "License"); you may not use this file except in
+# compliance with the License. You may obtain a copy of the License at
+#
+#     http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software distributed under the License is
+# distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and limitations under the License.
+#
+# Snapshot of the live coauthoring source (scrnHtmlSuccess.pa.yaml) synced from the Power Apps Studio session on 2026-12-10
+# (project release v1.3.9). Reference copy only - the packaged .msapp and .unpacked/ source are refreshed
+# from a Studio export. See README.md in this folder.
+Screens:
+  scrnHtmlSuccess:
+    Properties:
+      Fill: =RGBA(243, 246, 250, 1)
+    Children:
+      - conHtmlOkRoot:
+          Control: GroupContainer
+          Variant: AutoLayout
+          Properties:
+            DropShadow: =DropShadow.None
+            Fill: =RGBA(243, 246, 250, 1)
+            Height: =Parent.Height
+            LayoutAlignItems: =LayoutAlignItems.Center
+            LayoutDirection: =LayoutDirection.Vertical
+            LayoutGap: =16
+            LayoutJustifyContent: =LayoutJustifyContent.Center
+            LayoutOverflowY: =LayoutOverflow.Scroll
+            PaddingLeft: =20
+            PaddingRight: =20
+            Width: =Parent.Width
+          Children:
+            - lblHtmlOkIcon:
+                Control: ModernText
+                Properties:
+                  AccessibleLabel: ="Success"
+                  Align: =Align.Center
+                  Color: =RGBA(255, 255, 255, 1)
+                  Fill: =RGBA(16, 124, 16, 1)
+                  FontWeight: =FontWeight.Bold
+                  Height: =96
+                  RadiusBottomLeft: =48
+                  RadiusBottomRight: =48
+                  RadiusTopLeft: =48
+                  RadiusTopRight: =48
+                  Size: =48
+                  Text: ="✓"
+                  Width: =96
+            - lblHtmlOkTitle:
+                Control: ModernText
+                Properties:
+                  AccessibleLabel: =Self.Text
+                  Align: =Align.Center
+                  Color: =RGBA(0, 63, 114, 1)
+                  FontWeight: =FontWeight.Semibold
+                  Height: =40
+                  Size: =24
+                  Text: ="Registration request(s) sent"
+                  Width: =Min(720, Parent.Width - 40)
+            - lblHtmlOkMsg:
+                Control: ModernText
+                Properties:
+                  AccessibleLabel: =Self.Text
+                  Align: =Align.Center
+                  AutoHeight: =true
+                  Color: =RGBA(27, 27, 27, 1)
+                  Size: =15
+                  Text: =Coalesce(Text(varHtmlSubmittedCount), "Your") & " Learning Lab registration request(s) were submitted. Each request now goes through the Learning Lab approval process, and you will be notified by VA email. You can review your requests anytime under My Appointments in the Training App. Questions? Contact VHAHINInformaticsTrainingAndSupport@va.gov or visit the Hines EHRM SharePoint site."
+                  Width: =Min(720, Parent.Width - 40)
+            - conHtmlOkActions:
+                Control: GroupContainer
+                Variant: AutoLayout
+                Properties:
+                  DropShadow: =DropShadow.None
+                  Height: =If(App.Width < 640, 184, 56)
+                  LayoutAlignItems: =If(App.Width < 640, LayoutAlignItems.Stretch, LayoutAlignItems.Center)
+                  LayoutDirection: =If(App.Width < 640, LayoutDirection.Vertical, LayoutDirection.Horizontal)
+                  LayoutGap: =12
+                  LayoutJustifyContent: =LayoutJustifyContent.Center
+                  Width: =Min(720, Parent.Width - 40)
+                Children:
+                  - btnHtmlOkSchedule:
+                      Control: ModernButton
+                      Properties:
+                        AccessibleLabel: ="Open the Learning Lab schedule page"
+                        Height: =40
+                        LayoutMinHeight: =40
+                        LayoutMinWidth: =120
+                        OnSelect: =Launch("https://kcoderva.github.io/578-EHRM-TrainingBookingApp/")
+                        Text: ="Back to schedule"
+                        Width: =210
+                  - btnHtmlOkAppts:
+                      Control: ModernButton
+                      Properties:
+                        AccessibleLabel: ="View my appointments"
+                        Appearance: =ButtonAppearance.Outline
+                        Height: =40
+                        LayoutMinHeight: =40
+                        LayoutMinWidth: =120
+                        OnSelect: =Navigate(MyAppts, ScreenTransition.None)
+                        Text: ="My appointments"
+                        Width: =210
+                  - btnHtmlOkHome:
+                      Control: ModernButton
+                      Properties:
+                        AccessibleLabel: ="Go to the Training App home screen"
+                        Appearance: =ButtonAppearance.Subtle
+                        Height: =40
+                        LayoutMinHeight: =40
+                        LayoutMinWidth: =120
+                        OnSelect: =Navigate(Dashboard, ScreenTransition.None)
+                        Text: ="Training App home"
+                        Width: =210
+            - htmlHtmlOkHelp:
+                Control: HtmlViewer
+                Properties:
+                  AutoHeight: =true
+                  Fill: =RGBA(0, 0, 0, 0)
+                  HtmlText: ="<div style='font-family:Segoe UI,sans-serif;font-size:13px;color:#444c59;text-align:center;'>Need help? <a href='mailto:VHAHINInformaticsTrainingAndSupport@va.gov'>VHAHINInformaticsTrainingAndSupport@va.gov</a> &nbsp;|&nbsp; <a href='https://dvagov.sharepoint.com/sites/HinesEHRM'>Hines EHRM SharePoint</a></div>"
+                  LayoutMinWidth: =200
+                  Width: =Min(720, Parent.Width - 40)

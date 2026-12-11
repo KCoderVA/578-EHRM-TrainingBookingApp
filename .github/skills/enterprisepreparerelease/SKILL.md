@@ -252,8 +252,8 @@ Warnings (if any):
 
 Next steps:
   1. Review ./docs/release-notes/v{CURRENT_VERSION}_releaseNotes.md and edit as needed
-  2. When the commit/PR cycle completes, attach this file content to the
-     GitHub Release created by release.yml, or use it as the release body
-  3. Run enterpriseCommitGuide.ps1 to commit, push, create PR, merge, and sync
+  2. Run enterpriseCommitGuide.ps1 to commit, push, create PR, merge, tag, and sync;
+     it publishes this file as the GitHub Release notes (release.yml leaves an
+     existing release unchanged)
 ══════════════════════════════════════════
 ```

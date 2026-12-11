@@ -354,8 +354,9 @@ and today's date:
 ```
 
 Rules: today's real date; omit any empty section; every bullet concise but specific (name
-files and actual changes); the `[Unreleased]` block and all existing entries below the
-insertion point remain intact. Cover **all** changes since the last commit — the four new
+files and actual changes); move any real bullets from the `[Unreleased]` block into the new
+entry and restore its placeholder bullets; all existing entries below the insertion point
+remain intact. Cover **all** changes since the last commit — the four new
 docs, every Step 5 edit, and every Step 6 correction. **Save** `./CHANGELOG.md`.
 
 ---

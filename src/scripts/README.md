@@ -54,6 +54,8 @@ src/scripts/
 │       ├── powerPlatform/                     createArchivalApp.ps1 (Desktop scaffold + versioned app archive)
 │       └── sharePoint/                        exportSuperUserListData.ps1, sharePointListWebRequest.ps1
 ├── python/
+│   ├── learningLabExplorer/
+│   │   └── buildLearningLabExplorer.py        builds docs/index.html (Learning Lab class registration page)
 │   └── local/                                 ── git-ignored ──
 │       ├── canvasDiff/                        v1.1.20_* inventory / churn / screen-diff / App Checker tools
 │       ├── csvToDashboard/                    csv_to_dashboard.py (any CSV -> interactive HTML dashboard)
@@ -103,6 +105,26 @@ src/scripts/
 | [`pwsh/powerPlatform/CLI-FilterCanvasApps.ps1`](pwsh/powerPlatform/CLI-FilterCanvasApps.ps1) | Power Platform query | Lists canvas apps with ~140 columns from the Power Platform API (owner, App ID, commit message, permissions, connectors, …), filtered on any column. |
 | [`pwsh/powerPlatform/powerapps-web.ps1`](pwsh/powerPlatform/powerapps-web.ps1) | Power Platform helper | Status, `pac canvas pack`, and open-portal / open-source shortcuts for the web-based Canvas workflow. |
 | [`pwsh/repoMaintenance/backupProject.ps1`](pwsh/repoMaintenance/backupProject.ps1) | Backup | Zips the whole workspace (except earlier backups) into `archive/backup/` and integrity-tests the zip. |
+| [`python/learningLabExplorer/buildLearningLabExplorer.py`](python/learningLabExplorer/buildLearningLabExplorer.py) | Page generator | Builds the GitHub Pages class registration page (`docs/index.html`) from the schedule CSV exports. Standard library only. |
+
+### Learning Lab class registration page generator
+
+[`python/learningLabExplorer/buildLearningLabExplorer.py`](python/learningLabExplorer/buildLearningLabExplorer.py) (v1.3.9) writes
+[`docs/index.html`](../../docs/index.html), the self-contained page where employees pick their role, browse classes,
+collect up to 6 sessions, and open the Training canvas app with those sessions in the URL. The page template is embedded
+in the script, so **edit the script and rerun it — never edit `docs/index.html` by hand**.
+
+```powershell
+python src\scripts\python\learningLabExplorer\buildLearningLabExplorer.py
+python src\scripts\python\learningLabExplorer\buildLearningLabExplorer.py --schedule <User_MasterScheduleList.csv> --copy-to <extra copy.html>
+```
+
+Inputs (defaults in the script): the role-by-session schedule export (`src/sharePoint/list/users_MasterScheduleList/`),
+plus the local-only MasterScheduleList and national EHRM Scenario exports for class descriptions. The script prints
+the classes that still have no description. Page images are embedded from
+[`assets/images/learningLabExplorer/`](../../assets/images/learningLabExplorer/) (override with `--images`): web-sized copies of
+`assets/images/logos/banner_HinesVA.png`, `23715-Hines-Site-Theme-DASH-cheetah_14x9-SCREEN.png`, the seal cropped from the banner,
+and `Hines Analytics Logo/SVG/...-IM-07.svg`. Replace a file with the same name to change an image.
 
 ### Super User Registration dashboard
 
@@ -383,6 +405,7 @@ out of that plan will be documented here when they ship.
 
 | Version | Change |
 |---|---|
+| v1.3.9 | Added `python/learningLabExplorer/buildLearningLabExplorer.py`, the generator for the GitHub Pages class registration page (`docs/index.html`, explorer v7), with its images in `assets/images/learningLabExplorer/`. |
 | v1.3.8 (2026-11-13) | Reorganized into `html/`, `pwsh/{devEnvironment,gitHooks,powerPlatform,repoMaintenance,local}/`, `python/local/`, `node/local/` (dashboard renamed `superUserRegistrationDashboard.html`; hooks moved under `pwsh/`). Pre-change snapshot and retired duplicates archived under `archive/src/scripts/v1.3.x/v1.3.7/`. `Ensure-DevProfile.ps1` became a non-blocking tool check; `Restore-CustomToolShims.ps1` now maintains a delimited block of alias shims instead of overwriting the profile (wrapper-function shims split comma-separated arguments); `backupProject.ps1` no longer re-zips earlier backups and creates `archive/backup/` before moving; `powerapps-web.ps1` is repository-root anchored and reports both unpacked layouts; `pre-commit.ps1` no longer blocks its own source; `CLI-FilterCanvasApps.ps1` imported. Local tools fixed (wrong repository root in `createArchivalApp.ps1`, wrong *Desk Reservations* site in the SharePoint export) and the canvas-diff scripts migrated from `tmp/` and parameterized. A local-only enhancement action plan was prepared (git-ignored). |
 | v1.3.7 | Added the Super User Registration dashboard (`exec-dashboard-v4.html`) and this README. |
 | v1.1.20 | Re-enabled the `pre-commit` and `pre-push` hook scripts (previously disabled stubs). |

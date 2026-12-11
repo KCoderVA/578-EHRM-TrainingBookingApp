@@ -17,6 +17,11 @@ Power BI reporting documented elsewhere in this repository.
 > ℹ️ **Version note:** the app is internally consistent at `v1.3.5` — `varRepoVersion`, manifest
 > `AppDescription`, and the tracked `.msapp` package (`v1.3.5_578EHRMTrainingApp.msapp`) all read `1.3.5`.
 > The project-wide `VERSION` was aligned `1.2.8 → 1.3.5` to match this component version.
+>
+> 🆕 **v1.3.9 (live in Studio, export pending):** the Learning Lab registration hand-off was rebuilt through a
+> coauthoring session — see [Learning Lab registration hand-off](#learning-lab-registration-hand-off-v139) below.
+> These edits are in the live app but are **not yet in the tracked `.msapp` / `.unpacked/` source**; until the
+> app is saved, published, exported, and unpacked, reference copies live in [`coauthoring/`](coauthoring/).
 
 ---
 
@@ -77,6 +82,7 @@ src/powerApps/
 │                     layoutSourceCode/ (source-code layout + *.msapr bundle)
 ├── .zip/          — legacy/full export bundle (git-ignored *.zip)
 ├── .local/        — developer-only scratch (git-ignored): formula snapshots, proposed content, notes
+├── coauthoring/   — reference snapshots of source edited live through coauthoring (v1.3.9 hand-off screens)
 ├── README.md
 ├── v1.3.5_diffAnalysis.md        — technical diff (v1.1.20 → v1.3.5)
 ├── v1.3.5_changeSummary.md       — functional summary
@@ -88,6 +94,40 @@ Screen logic lives in `.unpacked/layoutDefault/Src/*.fx.yaml`; shared components
 `Calendar`, `Preloader`) in `.unpacked/layoutDefault/Src/Components/`; data-source bindings in
 `.unpacked/layoutDefault/DataSources/`. The prior-cycle `v1.1.20_*` analysis docs are archived under
 `archive/src/powerApps/v1.1.x/v1.1.20/` *(local-only, not published)*.
+
+---
+
+## Learning Lab registration hand-off (v1.3.9)
+
+The Learning Lab class registration page ([`docs/index.html`](../../docs/index.html), published on GitHub Pages)
+lets an employee pick a role and up to 6 sessions, then opens this app with one numbered set of URL parameters
+per session (`n`, `sc`, `role`, `d`, `st`, `et`, … with `_2` … `_6` suffixes; `src=html`). The app side:
+
+- **`App.OnStart`** reads the parameters into `gblHtml*` globals and the `colHtmlSessions` collection, and
+  `App.StartScreen` opens **`scrnHtmlRegistration`** when `src=html`.
+- **`scrnHtmlRegistration`** (rebuilt in v1.3.9) shows the student and manager (Office 365 Users), then one card
+  per requested session — class, Day 1 / Day 2 badge, date and time, location, open seats, description from
+  `MasterScheduleList`, and a warning when the session is already booked, full or inactive, or no longer on the
+  schedule (those sessions are skipped). **Remove** drops a session; for multi-day classes it drops every day.
+  The student accepts the Learning Lab requirements (Sandbox access, map, materials, support contacts) before
+  **Submit** is enabled. Users with `AccessDenied` cannot submit.
+- **Submit** writes one `Desk Reservations` row per eligible session using the same columns and time-text
+  conventions as `Confirm`, mirrors it to `backupList_DeskReservations`, and updates `MasterScheduleList`
+  capacity (taken + 1, available, `sessionActive_text = "FULL"` when the room fills). Success opens
+  **`scrnHtmlSuccess`** (rebuilt: confirmation, *Back to schedule*, *My appointments*, *Training App home*, help
+  links); a failure shows an error and keeps the list.
+- The older attempts **`Screen2`**, **`scrn_UserRegistration`**, and **`MainScreen1`** were deleted; the
+  `Dashboard` link that opened `Screen2` now opens `scrnHtmlRegistration`.
+- The same session also cleared every compile error in the app (143 → 0; the remaining 215 warnings are
+  delegation and accessibility notices that predate this change). Notable fixes: `Confirm`, `Confirm_1`, and
+  `Success` referenced a variable that no longer existed (`var_activeReservationsCurrentQTY_number` →
+  `var_roomCapacityTakenQTY_number`), which broke the capacity update after a booking; `ManageSchedule_1` still
+  referenced the old `'Master Schedule List'` name; `POCSUPERVISOR` read a people-picker `mail` field that is
+  now `Email`.
+
+> **Maintainer follow-up:** save and publish the app in Studio, test one hand-off end to end (see the root
+> CHANGELOG `[1.3.9]` notes), then export the `.msapp` and unpack it into `.unpacked/` so the tracked source
+> catches up with the live app.
 
 ---
 
@@ -143,6 +183,7 @@ data loads.
 
 | Component version | Project release | Highlights |
 |---|---|---|
+| v1.3.9 *(live, export pending)* | v1.3.9 | Learning Lab registration hand-off rebuilt via coauthoring: `scrnHtmlRegistration` (session review cards, remove-all-days, eligibility checks, requirements agreement, `Desk Reservations` + backup writes, `MasterScheduleList` capacity) and `scrnHtmlSuccess`; `Screen2`, `scrn_UserRegistration`, and `MainScreen1` deleted; compile errors 143 → 0, including the `Confirm` / `Confirm_1` / `Success` capacity-variable fix. Reference copies in [`coauthoring/`](coauthoring/). |
 | **v1.3.5** | v1.3.5 | Supervisor scheduling (`POCSUPERVISOR`) re-based from `Learning Lab Sessions` onto `MasterScheduleList` (new `scenarioDescription_multitext` column + in-app back-fill button); `Success` binding errors corrected (`BindingErrorCount` 24 → 3, closing v1.1.20 KI-02); richer Entra/Graph user + manager capture on `ManageUsers`; live Graph people-pickers; Microsoft Teams connector removed (KI-03 closed); `Screen1` Power BI dashboard re-pointed & re-enabled; app-wide classic → modern control migration (accessibility backlog noted). See [`v1.3.5_knownIssues.md`](v1.3.5_knownIssues.md). |
 | v1.1.20 | v1.1.20 | Booking-commit refactor on `Confirm` (orchestrator + verification timer + both-lists fallback cascade); rebuilt Help screen; class picker re-pointed to Hines-scoped collections with `sessionActive_text` filter; control renames. Follow-ups: `BindingErrorCount` `0 → 24` on `Success` (fixed in v1.3.5); Teams placeholder (removed in v1.3.5). Archived under `archive/src/powerApps/v1.1.x/v1.1.20/` *(local-only)*. |
 | v1.0.12 | v1.0.12 | Removed impersonation backdoor; RBAC default-to-`User`; single-student proxy registration; Learning Labs Library picker; binding errors 120 → 0; removed dead `CreateMeeting`/`Screen3`. |

@@ -238,7 +238,10 @@ Rules:
 - Today's actual date for `{YYYY-MM-DD}`
 - Only include sections with real content — omit empty sections entirely
 - Each bullet: concise (1–2 lines), specific, names files and actual changes
-- The `[Unreleased]` block must remain untouched above the new entry
+- Move any real bullets from the `[Unreleased]` block into the new entry (merge
+  duplicates with your own findings), then restore its placeholder bullets (for
+  example `- (Add fixes here before the next release.)`); the `[Unreleased]`
+  heading stays above the new entry
 - All existing CHANGELOG content below the insertion point must remain intact
 
 **Save** `./CHANGELOG.md`.

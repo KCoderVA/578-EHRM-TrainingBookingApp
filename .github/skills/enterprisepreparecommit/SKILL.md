@@ -179,7 +179,10 @@ Rules:
 - Each bullet should be concise (1–2 lines max) but specific — name files and
   describe actual changes, not categories of changes
 - This is a summary of the commit message — accurate, shorter, scannable
-- The `[Unreleased]` section itself must remain untouched above the new entry
+- Move any real bullets from the `[Unreleased]` section into the new entry (merge
+  duplicates with your own findings), then restore its placeholder bullets (for
+  example `- (Add fixes here before the next release.)`); the `[Unreleased]`
+  heading stays above the new entry
 - All existing CHANGELOG content below the insertion point must remain intact
 
 **Save** the updated `./CHANGELOG.md`.
