@@ -1,0 +1,1903 @@
+# Copyright 2026-12-15 Coder, Kyle J. (github.com/KCoderVA)
+#
+# Licensed under the Apache License, Version 2.0 (the "License"); you may not use this file except in compliance with the License. You may obtain a copy of the License at
+#
+#     http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software distributed under the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See the License for the specific language governing permissions and limitations under the License.
+#
+# Reference snapshot of the live canvas app v1.8.40 (Canvas Authoring coauthoring sync, 2026-12-15).
+# NOT in the tracked v1.8.7 .msapp. Personal e-mail addresses replaced with placeholders. Do not pack.
+Screens:
+  scrnHtmlRegistration:
+    Properties:
+      Fill: =RGBA(243, 246, 250, 1)
+      Height: =Max(App.Height, App.MinScreenHeight, 690)
+      OnVisible: |-
+        =// Learning Lab Schedule Explorer (HTML) hand-off screen. Never Navigate from here (start screen).
+        // v1.8.11: the URL params are parsed HERE, once per app session. App.OnStart parses them too, but only
+        // after its SharePoint/Office365 work, and this start screen can become visible before that finishes,
+        // which left colHtmlSessions empty ("0 of 0 sessions"). Param() works from any formula.
+        // v1.8.23: agreement pop-up (conHtmlAgreeOverlay) replaces the inline agreement + checkbox.
+        // v1.8.25: loading spinner (cmpHtmlRegLoader) stays up >= 2 s after the data below is queried (tmrHtmlRegLoad).
+        Set(varHtmlAgreed, false);
+        If(varHtmlAgreed = false, Set(varHtmlAgreePopup_visible, true), varHtmlAgreed = true, Set(varHtmlAgreePopup_visible, false));
+        Set(varHtmlRegQueried, false);
+        Set(varHtmlRegLoading, true);
+        Reset(tmrHtmlRegLoad);
+        Set(
+            varHtmlAgreementHtml,
+            "<div style='font-family:Segoe UI,sans-serif;font-size:14px;color:#1b1b1b;background:#ffffff;border-left:4px solid #003f72;padding:10px 14px;border-radius:4px;'>
+            <b>Before you submit, please confirm:</b>
+            <ul style='margin:6px 0 0 18px;padding:0;'>
+            <li>I have tested and confirmed I have access to the <b>Training Sandbox</b> &ndash; <a href='https://dvagov.sharepoint.com/sites/vacoehrmioeue/Sandbox/SitePages/HinesSandbox.aspx'>Log into Sandbox</a></li>
+            <li>I understand the training location listed for each of my sessions &ndash; <a href='https://dvagov.sharepoint.com/:i:/s/HinesInformatics&AdvancedAnalytics/578_EHRM_TrainingApp/IQBaKx0HJ0METY3KdSl-dDo0AVVZRsTdnR80aX1kEjowr_U?e=edHt9o'>View Map</a></li>
+            <li>I will review the <b>training materials</b> in advance &ndash; <a href='https://dvagov.sharepoint.com/sites/vacoehrmioeue/Sandbox/LearningLabsDocs/Forms/AllItems.aspx'>EHRM Training Materials Library</a></li>
+            <li>For EHRM training questions or help I will contact <a href='mailto:VHAHINInformaticsTrainingAndSupport@va.gov'>VHAHINInformaticsTrainingAndSupport@va.gov</a> or visit the <a href='https://dvagov.sharepoint.com/sites/HinesEHRM'>Hines EHRM SharePoint site</a>.</li>
+            </ul>
+            <div style='margin-top:6px;'>Each request starts the Learning Lab approval process. Watch your VA email for updates.</div>
+            </div>"
+        );
+        If(
+            !varHtmlParsed && Lower(Coalesce(Param("src"), "")) = "html",
+            Set(gblHtmlSrc, "html");
+            Set(gblHtmlVer, Param("ver"));
+            Set(gblHtmlRole, Param("role"));
+            Set(gblHtmlDivision, Coalesce(Param("div"), "Edward Hines Jr. VA Hospital"));
+            Set(gblHtmlCategory, Coalesce(Param("cat"), "EHRM User Learning Lab"));
+            Set(gblHtmlDesk, Coalesce(Param("desk"), "Desk 1"));
+            Set(gblHtmlAsset, Coalesce(Param("asset"), "Desk"));
+            Set(gblHtmlTzShiftHours, 0);   // v1.8.13: User_MasterScheduleList times are already Central (old Super User list was Eastern = -1)
+            ClearCollect(
+                colHtmlSessions,
+                ForAll(
+                    Sequence(Min(6, Max(0, IfError(Value(Param("n")), 0)))) As i,
+                    With(
+                        { sfx: If(i.Value = 1, "", "_" & i.Value) },
+                        {
+                            idx:      i.Value,
+                            sc:       Param("sc"   & sfx),
+                            role:     Coalesce(Param("role" & sfx), Param("role")),
+                            d:        Param("d"    & sfx),
+                            st:       Param("st"   & sfx),
+                            et:       Param("et"   & sfx),
+                            sdt:      Param("sdt"  & sfx),
+                            edt:      Param("edt"  & sfx),
+                            dow:      Param("dow"  & sfx),
+                            stx:      Param("stx"  & sfx),
+                            etx:      Param("etx"  & sfx),
+                            dur:      IfError(Value(Param("dur" & sfx)), 0),
+                            durtxt:   Param("durtxt" & sfx),
+                            bn:       Param("bn"   & sfx),
+                            bnum:     IfError(Value(Param("bnum" & sfx)), Blank()),
+                            rn:       Param("rn"   & sfx),
+                            rnum:     IfError(Value(Param("rnum" & sfx)), Blank()),
+                            fl:       Param("fl"   & sfx),
+                            loc:      Param("loc"  & sfx),
+                            cap:      IfError(Value(Param("cap" & sfx)), Blank()),
+                            qty:      IfError(Value(Param("qty" & sfx)), Blank()),
+                            grp:      Param("grp"  & sfx),
+                            day:      IfError(Value(Param("day"  & sfx)), Blank()),
+                            days:     IfError(Value(Param("days" & sfx)), Blank()),
+                            run:      Param("run"  & sfx),
+                            key:      Param("key"  & sfx),
+                            StartLocal:   IfError(DateTimeValue(Param("sdt" & sfx)), Blank()),
+                            EndLocal:     IfError(DateTimeValue(Param("edt" & sfx)), Blank()),
+                            SessionDate:  IfError(DateValue(Param("d" & sfx)), Blank()),
+                            CombinedText: Param("dow" & sfx) & " " & IfError(Text(DateValue(Param("d" & sfx)), "mm/dd/yyyy"), "") &
+                                          " @ " & Param("stx" & sfx) & " - " & Param("etx" & sfx)
+                        }
+                    )
+                )
+            );
+            RemoveIf(colHtmlSessions, IsBlank(sc) || IsBlank(StartLocal));
+            Set(gblHtmlCount, CountRows(colHtmlSessions));
+            Set(gblHtmlMode, gblHtmlCount > 0 && !IsBlank(gblHtmlRole));
+            Set(varHtmlParsed, true)
+        );
+        Set(varHtmlSubmitting, false);
+        Set(varHtmlBlocked, userAccessLevel_text = "AccessDenied");
+        Set(varMyProfile, IfError(Office365Users.MyProfileV2(), Blank()));
+        Set(varStudentProfile, IfError(Office365Users.UserProfileV2(Coalesce(varTargetEntraID, User().Email)), Blank()));
+        Set(varStudentMgrMail, IfError(Lower(Office365Users.ManagerV2(Coalesce(varTargetEntraID, User().Email)).mail), Blank()));
+        // v1.8.26: supervisor profile for the badge + people picker state
+        Set(varStudentMgrProfile, IfError(First(Office365Users.SearchUserV2({searchTerm: varStudentMgrMail, top: 1, isSearchTermRequired: true}).value), Blank()));
+        Set(selectedManager, varStudentMgrProfile);
+        Set(var_ManagerEmail, varStudentMgrMail);
+        Set(varHtmlPickMode, Blank());
+        ClearCollect(
+            colHtmlMyReservations,
+            Filter('Desk Reservations', studentEmail_text = Lower(Coalesce(varStudentProfile.mail, varTargetEmail)))
+        );
+        // v1.8.13: live seat count = active Desk Reservations for the same scenario + start time (room-wide, all roles).
+        Clear(colHtmlSessionRes);
+        ForAll(
+            Distinct(colHtmlSessions, sc) As g,
+            Collect(colHtmlSessionRes, Filter('Desk Reservations', reservationScenario_text = g.Value))
+        );
+        // v1.8.36: SharePoint seat counts for every role row of each session (respects manual edits / seat holds in the list).
+        Clear(colHtmlSessionMaster);
+        ForAll(
+            Distinct(colHtmlSessions, sc) As g2,
+            Collect(colHtmlSessionMaster, Filter(User_MasterScheduleList, ScenarioName_text = g2.Value))
+        );
+        ClearCollect(
+            colHtmlSessionsEnriched,
+            AddColumns(
+                AddColumns(
+                    AddColumns(
+                        AddColumns(
+                            colHtmlSessions As s,
+                            MasterRow, LookUp(User_MasterScheduleList, RoleName_text = s.role && ScenarioName_text = s.sc && TrainingCombinedDateTime_text = s.CombinedText),
+                            DeskRow, LookUp(Desks, DeskNumber_number = 1 && RoomNumber_number = s.rnum),
+                            AlreadyBooked, !IsBlank(
+                                LookUp(
+                                    colHtmlMyReservations As r,
+                                    r.reservationScenario_text = s.sc && r.reservationRole_text = s.role && Lower(r.Active_choice.Value) = "true" &&
+                                    Abs(DateDiff(r.reservationStart_datetime, DateAdd(s.StartLocal, gblHtmlTzShiftHours, TimeUnit.Hours), TimeUnit.Minutes)) < 1
+                                )
+                            ),
+                            ResTaken, CountRows(
+                                Filter(
+                                    colHtmlSessionRes As r,
+                                    r.reservationScenario_text = s.sc && Lower(r.Active_choice.Value) = "true" &&
+                                    Abs(DateDiff(r.reservationStart_datetime, DateAdd(s.StartLocal, gblHtmlTzShiftHours, TimeUnit.Hours), TimeUnit.Minutes)) < 1
+                                )
+                            ),
+                            ListTaken, Coalesce(Max(Filter(colHtmlSessionMaster As mx, mx.ScenarioName_text = s.sc && mx.TrainingCombinedDateTime_text = s.CombinedText), Max(Coalesce(RoomCapacityTaken_number, 0), Coalesce(RoomCapacityMax_number, 0) - Coalesce(RoomCapacityAvailable_number, RoomCapacityMax_number, 0))), 0)
+                        ),
+                        SeatMax, Coalesce(MasterRow.RoomCapacityMax_number, cap, 0),
+                        LiveTaken, Max(ResTaken, ListTaken)
+                    ),
+                    SeatsOpen, Max(0, SeatMax - LiveTaken),
+                    IsFull, !IsBlank(MasterRow) && (SeatMax - LiveTaken <= 0 || Lower(MasterRow.sessionActive_text) in ["false", "inactive", "cancelled"])
+                ),
+                Eligible, !IsBlank(MasterRow) && !AlreadyBooked && !IsFull,
+                StatusText, If(
+                    IsBlank(MasterRow), "This session was not found in the current User Learning Lab schedule and will be skipped. Please pick it again from the schedule page.",
+                    AlreadyBooked, "You already have an active registration for this session. It will be skipped.",
+                    IsFull, "This session is full (" & LiveTaken & " of " & SeatMax & " seats taken) or no longer active and will be skipped.",
+                    ""
+                )
+            )
+        );
+        Set(varHtmlRegQueried, true);
+    Children:
+      - conHtmlRoot:
+          Control: GroupContainer
+          Variant: AutoLayout
+          Properties:
+            DropShadow: =DropShadow.None
+            Fill: =RGBA(243, 246, 250, 1)
+            Height: =Parent.Height
+            LayoutAlignItems: =LayoutAlignItems.Stretch
+            LayoutDirection: =LayoutDirection.Vertical
+            LayoutGap: =8
+            LayoutOverflowY: =LayoutOverflow.Scroll
+            PaddingBottom: =8
+            Width: =Parent.Width
+          Children:
+            - conHtmlHeader:
+                Control: GroupContainer
+                Variant: AutoLayout
+                Properties:
+                  DropShadow: =DropShadow.None
+                  Fill: =RGBA(0, 63, 114, 1)
+                  FillPortions: =0
+                  Height: =64
+                  LayoutAlignItems: =LayoutAlignItems.Center
+                  LayoutDirection: =LayoutDirection.Horizontal
+                  LayoutGap: =12
+                  PaddingLeft: =20
+                  PaddingRight: =20
+                  RadiusBottomLeft: =0
+                  RadiusBottomRight: =0
+                  RadiusTopLeft: =0
+                  RadiusTopRight: =0
+                Children:
+                  - lblHtmlTitle:
+                      Control: ModernText
+                      Properties:
+                        AccessibleLabel: =Self.Text
+                        AutoHeight: =true
+                        Color: =RGBA(255, 255, 255, 1)
+                        FillPortions: =1
+                        FontWeight: =FontWeight.Semibold
+                        Height: =40
+                        LayoutMinWidth: =120
+                        Size: =If(App.Width < 640, 16, 22)
+                        Text: ="Learning Lab Registration (" & CountRows(Filter(colHtmlSessionsEnriched, Eligible)) & " of " & CountRows(colHtmlSessionsEnriched) & " classes ready)"
+                  - lblHtmlRoleBadge:
+                      Control: ModernText
+                      Properties:
+                        AccessibleLabel: =Self.Text
+                        Align: =Align.Center
+                        Color: =RGBA(255, 255, 255, 1)
+                        Fill: =RGBA(255, 255, 255, 0.15)
+                        FontWeight: =FontWeight.Semibold
+                        Height: =32
+                        OnSelect: =Select(btnHtmlBack);
+                        RadiusBottomLeft: =16
+                        RadiusBottomRight: =16
+                        RadiusTopLeft: =16
+                        RadiusTopRight: =16
+                        Size: =14
+                        Text: |-
+                          ="Role: " & Coalesce(gblHtmlRole, "(not selected)")
+                        Width: =If(App.Width < 640, 160, 300)
+                        Wrap: =false
+            - conHtmlProfile:
+                Control: GroupContainer
+                Variant: AutoLayout
+                Properties:
+                  BorderColor: =RGBA(214, 222, 232, 1)
+                  BorderThickness: =1
+                  DropShadow: =DropShadow.None
+                  Fill: =RGBA(255, 255, 255, 1)
+                  FillPortions: =0
+                  Height: =If(App.Width < 640, 112, 60)
+                  LayoutAlignItems: =If(App.Width < 640, LayoutAlignItems.Stretch, LayoutAlignItems.Center)
+                  LayoutDirection: =If(App.Width < 640, LayoutDirection.Vertical, LayoutDirection.Horizontal)
+                  LayoutGap: =12
+                  PaddingBottom: =8
+                  PaddingLeft: =20
+                  PaddingRight: =20
+                  PaddingTop: =8
+                Children:
+                  - lblHtmlStudent:
+                      Control: ModernText
+                      Properties:
+                        AccessibleLabel: ="Student name, email and service"
+                        Color: =RGBA(27, 27, 27, 1)
+                        FillPortions: =1
+                        FontWeight: =FontWeight.Semibold
+                        Size: =14
+                        Text: |-
+                          ="Selected Employee/Student:      " & Coalesce(varStudentProfile.displayName, varTargetEmail, "(unknown)") &
+                          If(IsBlank(varStudentProfile.mail), "", "  | " & Lower(varStudentProfile.mail) & "  |  " & varStudentProfile.jobTitle & " ") &
+                          If(IsBlank(varStudentProfile.department), "", "  |  " & varStudentProfile.department)
+                        Visible: =false
+                  - lblHtmlManager:
+                      Control: ModernText
+                      Properties:
+                        AccessibleLabel: ="Supervisor email"
+                        Color: =RGBA(68, 76, 89, 1)
+                        FillPortions: =1
+                        Size: =13
+                        Text: |-
+                          ="Supervisor (receives approval requests): " & Coalesce(varStudentMgrMail, "(not found in the VA directory)")
+                        Visible: =false
+                  - btnHtmlPickStudent:
+                      Control: ModernButton
+                      Properties:
+                        AccessibleLabel: ="Student receiving these registrations. Select to choose a different employee."
+                        Appearance: =ButtonAppearance.Outline
+                        DisplayMode: =If(varHtmlSubmitting, DisplayMode.Disabled, DisplayMode.Edit)
+                        FillPortions: =1
+                        Height: =40
+                        LayoutMinHeight: =40
+                        LayoutMinWidth: =200
+                        OnSelect: |-
+                          =Reset(txtHtmlPickSearch);
+                          Set(varHtmlPickMode, "student")
+                        Size: =14
+                        Text: |-
+                          ="Employee/Student:   " & Coalesce(varStudentProfile.displayName, varTargetEmail, "(select an employee)") &
+                          If(IsBlank(varStudentProfile.jobTitle), "", " (" & varStudentProfile.jobTitle) & ")"
+                  - btnHtmlPickMgr:
+                      Control: ModernButton
+                      Properties:
+                        AccessibleLabel: ="Supervisor who receives the approval requests. Select to choose a different supervisor."
+                        Appearance: =ButtonAppearance.Outline
+                        DisplayMode: =If(varHtmlSubmitting, DisplayMode.Disabled, DisplayMode.Edit)
+                        FillPortions: =1
+                        Height: =40
+                        LayoutMinHeight: =40
+                        LayoutMinWidth: =200
+                        OnSelect: |-
+                          =Reset(txtHtmlPickSearch);
+                          Set(varHtmlPickMode, "manager")
+                        Size: =14
+                        Text: |
+                          ="Manager/Supervisor:   " & Coalesce(varStudentMgrProfile.DisplayName, varStudentMgrMail, "(not found - select a supervisor)") &
+                          If(IsBlank(varStudentMgrMail), "", " (" & varStudentMgrMail) & ")"
+            - lblHtmlNotice:
+                Control: ModernText
+                Properties:
+                  AccessibleLabel: =Self.Text
+                  AutoHeight: =true
+                  BorderColor: =RGBA(240, 200, 90, 1)
+                  BorderStyle: =BorderStyle.Solid
+                  BorderThickness: =1
+                  Color: =RGBA(102, 60, 0, 1)
+                  Fill: =RGBA(255, 244, 206, 1)
+                  PaddingBottom: =10
+                  PaddingLeft: =20
+                  PaddingRight: =20
+                  PaddingTop: =10
+                  Size: =14
+                  Text: |-
+                    =If(
+                        varHtmlBlocked, "Your account does not currently have access to register through this page. Please contact VHAHINInformaticsTrainingAndSupport@va.gov for help.",
+                        !gblHtmlMode || CountRows(colHtmlSessionsEnriched) = 0, "No sessions were received from the Learning Lab schedule page. Select Back to schedule, choose your sessions, then select Review Selections & Confirm Availability again.",
+                        CountRows(Filter(colHtmlSessionsEnriched, !Eligible)) & " session(s) below cannot be registered (marked in red) and will be skipped. All other sessions will still be submitted."
+                    )
+                  Visible: =varHtmlBlocked || !gblHtmlMode || CountRows(colHtmlSessionsEnriched) = 0 || CountRows(Filter(colHtmlSessionsEnriched, !Eligible)) > 0
+            - lblHtmlListHeading:
+                Control: ModernText
+                Properties:
+                  AccessibleLabel: =Self.Text
+                  Color: =RGBA(0, 63, 114, 1)
+                  FontWeight: =FontWeight.Semibold
+                  Height: =32
+                  PaddingLeft: =20
+                  Size: =16
+                  Text: ="Sessions to register (" & CountRows(Filter(colHtmlSessionsEnriched, Eligible)) & " of " & CountRows(colHtmlSessionsEnriched) & " ready)"
+                  Visible: =false
+            - lblHtmlEmpty:
+                Control: ModernText
+                Properties:
+                  AccessibleLabel: =Self.Text
+                  Align: =Align.Center
+                  Color: =RGBA(68, 76, 89, 1)
+                  Height: =48
+                  Size: =14
+                  Text: ="Your pending list is empty."
+                  Visible: =CountRows(colHtmlSessionsEnriched) = 0
+            - galHtmlSessions:
+                Control: Gallery
+                Variant: Vertical
+                Properties:
+                  AccessibleLabel: ="Sessions to register"
+                  AlignInContainer: =AlignInContainer.Start
+                  FillPortions: =0
+                  Height: =RoundUp(CountRows(colHtmlSessionsEnriched) / Max(1, RoundDown((App.Width - 32) / 360, 0)), 0) * 200 + 8
+                  Items: =colHtmlSessionsEnriched
+                  LayoutMinHeight: =120
+                  Selectable: =false
+                  ShowScrollbar: =false
+                  TabIndex: =0
+                  TemplatePadding: =0
+                  TemplateSize: =200
+                  Visible: =CountRows(colHtmlSessionsEnriched) > 0
+                  Width: =App.Width - 32
+                  WrapCount: =Max(1, RoundDown((App.Width - 32) / 360, 0))
+                Children:
+                  - lblHtmlSessCard:
+                      Control: ModernText
+                      Properties:
+                        AccessibleLabel: ="Session " & ThisItem.sc
+                        BorderColor: =If(ThisItem.Eligible, RGBA(214, 222, 232, 1), RGBA(196, 43, 28, 1))
+                        BorderStyle: =BorderStyle.Solid
+                        BorderThickness: =1
+                        Fill: =If(ThisItem.Eligible, RGBA(255, 255, 255, 1), RGBA(253, 236, 236, 1))
+                        Height: =Parent.TemplateHeight - 12
+                        RadiusBottomLeft: =8
+                        RadiusBottomRight: =8
+                        RadiusTopLeft: =8
+                        RadiusTopRight: =8
+                        Text: =""
+                        Width: =Parent.TemplateWidth - 16
+                        X: =8
+                        Y: =6
+                  - lblHtmlSessName:
+                      Control: ModernText
+                      Properties:
+                        AccessibleLabel: =Self.Text
+                        AutoHeight: =true
+                        Color: =RGBA(0, 63, 114, 1)
+                        FontWeight: =FontWeight.Semibold
+                        Height: =26
+                        Size: =14
+                        Text: =ThisItem.sc
+                        Width: =Parent.TemplateWidth - 40
+                        X: =20
+                        Y: =14
+                  - lblHtmlSessDay:
+                      Control: ModernText
+                      Properties:
+                        AccessibleLabel: =Self.Text
+                        Align: =Align.Center
+                        Color: =RGBA(0, 63, 114, 1)
+                        Fill: =RGBA(222, 235, 247, 1)
+                        FontWeight: =FontWeight.Semibold
+                        Height: =20
+                        RadiusBottomLeft: =10
+                        RadiusBottomRight: =10
+                        RadiusTopLeft: =10
+                        RadiusTopRight: =10
+                        Size: =10
+                        Text: ="Day " & ThisItem.day & " of " & ThisItem.days
+                        Visible: =ThisItem.days > 1
+                        Width: =76
+                        X: =20
+                        Y: =46
+                  - lblHtmlSessWhen:
+                      Control: ModernText
+                      Properties:
+                        AccessibleLabel: =Self.Text
+                        AutoHeight: =true
+                        Color: =RGBA(27, 27, 27, 1)
+                        FontWeight: =FontWeight.Semibold
+                        Height: =36
+                        Size: =11
+                        Text: =Text(ThisItem.SessionDate, "dddd, mmmm d, yyyy") & Char(10) & ThisItem.stx & " - " & ThisItem.etx & If(IsBlank(ThisItem.durtxt), "", "  (" & ThisItem.durtxt & ")")
+                        Width: =Parent.TemplateWidth - Self.X - 20
+                        X: =If(ThisItem.days > 1, 104, 20)
+                        Y: =42
+                  - lblHtmlSessWhere:
+                      Control: ModernText
+                      Properties:
+                        AccessibleLabel: =Self.Text
+                        AutoHeight: =true
+                        Color: =RGBA(68, 76, 89, 1)
+                        Height: =32
+                        Size: =10
+                        Text: |-
+                          =ThisItem.loc & Char(10) & "Open seats: " & If(IsBlank(ThisItem.MasterRow), "-", ThisItem.SeatsOpen & " of " & ThisItem.SeatMax)
+                        Width: =Parent.TemplateWidth - 40
+                        X: =20
+                        Y: =80
+                  - lblHtmlSessDesc:
+                      Control: ModernText
+                      Properties:
+                        AccessibleLabel: =Self.Text
+                        Color: =RGBA(96, 104, 116, 1)
+                        Height: =Parent.TemplateHeight - Self.Y - 48
+                        Size: =10
+                        Text: |-
+                          =With(
+                              {d: Trim(Coalesce(ThisItem.MasterRow.scenarioDescription_multitext, ""))},
+                              If(IsBlank(d), "No class description is available yet.", If(Len(d) > 120, Left(d, 117) & "...", d))
+                          )
+                        VerticalAlign: =VerticalAlign.Top
+                        Visible: =ThisItem.Eligible
+                        Width: =Parent.TemplateWidth - 40
+                        X: =20
+                        Y: =114
+                  - lblHtmlSessWarn:
+                      Control: ModernText
+                      Properties:
+                        AccessibleLabel: =Self.Text
+                        Color: =RGBA(164, 38, 44, 1)
+                        FontWeight: =FontWeight.Semibold
+                        Height: =38
+                        Size: =10
+                        Text: =ThisItem.StatusText
+                        Visible: =!ThisItem.Eligible
+                        Width: =Parent.TemplateWidth - 40
+                        X: =20
+                        Y: =114
+                  - btnHtmlRemove:
+                      Control: ModernButton
+                      Properties:
+                        AccessibleLabel: ="Remove " & ThisItem.sc & " from the pending list"
+                        Appearance: =ButtonAppearance.Outline
+                        DisplayMode: =If(varHtmlSubmitting, DisplayMode.Disabled, DisplayMode.Edit)
+                        Height: =28
+                        OnSelect: |-
+                          =If(
+                              IsBlank(ThisItem.run) || IsBlank(ThisItem.grp),
+                              Remove(colHtmlSessionsEnriched, ThisItem),
+                              RemoveIf(colHtmlSessionsEnriched, run = ThisItem.run && grp = ThisItem.grp)
+                          )
+                        Size: =12
+                        Text: =If(ThisItem.days > 1, "Remove all days", "Remove")
+                        Width: =Parent.TemplateWidth - 40
+                        X: =20
+                        Y: =Parent.TemplateHeight - 42
+            - conHtmlActions:
+                Control: GroupContainer
+                Variant: AutoLayout
+                Properties:
+                  BorderColor: =RGBA(214, 222, 232, 1)
+                  BorderThickness: =1
+                  DropShadow: =DropShadow.None
+                  Fill: =RGBA(255, 255, 255, 1)
+                  FillPortions: =0
+                  Height: =If(App.Width < 640, 152, 72)
+                  LayoutAlignItems: =If(App.Width < 640, LayoutAlignItems.Stretch, LayoutAlignItems.Center)
+                  LayoutDirection: =If(App.Width < 640, LayoutDirection.Vertical, LayoutDirection.Horizontal)
+                  LayoutGap: =12
+                  LayoutJustifyContent: =LayoutJustifyContent.End
+                  PaddingLeft: =20
+                  PaddingRight: =20
+                Children:
+                  - btnHtmlBack:
+                      Control: ModernButton
+                      Properties:
+                        AccessibleLabel: ="Open the Learning Lab schedule page to change your selections"
+                        Appearance: =ButtonAppearance.Outline
+                        Height: =40
+                        LayoutMinHeight: =40
+                        LayoutMinWidth: =120
+                        OnSelect: =Launch("https://kcoderva.github.io/578-EHRM-TrainingBookingApp/")
+                        Size: =14
+                        Text: ="Back to schedule"
+                        Width: =200
+                  - btnHtmlCancel:
+                      Control: ModernButton
+                      Properties:
+                        AccessibleLabel: ="Cancel and go to the Training App home screen"
+                        Appearance: =ButtonAppearance.Outline
+                        DisplayMode: =If(varHtmlSubmitting, DisplayMode.Disabled, DisplayMode.Edit)
+                        Height: =40
+                        LayoutMinHeight: =40
+                        LayoutMinWidth: =120
+                        OnSelect: |-
+                          =Set(gblHtmlMode, false);
+                          Set(gblHtmlRole, Blank());
+                          Clear(colHtmlSessions);
+                          Clear(colHtmlSessionsEnriched);
+                          Set(varHtmlAgreed, false);
+                          Navigate(Dashboard, ScreenTransition.None)
+                        Size: =14
+                        Text: ="Cancel"
+                        Width: =160
+                  - btnHtmlSubmit:
+                      Control: ModernButton
+                      Properties:
+                        AccessibleLabel: ="Submit the registration requests"
+                        DisplayMode: |-
+                          =If(
+                              varHtmlAgreed && !varHtmlSubmitting && !varHtmlBlocked && CountRows(Filter(colHtmlSessionsEnriched, Eligible)) > 0,
+                              DisplayMode.Edit,
+                              DisplayMode.Disabled
+                          )
+                        FontWeight: =FontWeight.Semibold
+                        Height: =40
+                        LayoutMinHeight: =40
+                        LayoutMinWidth: =200
+                        OnSelect: |-
+                          =Set(
+                              varHtmlSubmitting,
+                              true
+                          );
+                          Set(
+                              varSubmissionID,
+                              Text(
+                                  Now(),
+                                  "yyyymmddhhmmss"
+                              ) & "-" & Left(
+                                  varRealEntraID,
+                                  8
+                              )
+                          );
+                          Set(
+                              varRecurrenceID,
+                              Coalesce(
+                                  First(
+                                      Sort(
+                                          'Desk Reservations',
+                                          ID,
+                                          SortOrder.Descending
+                                      )
+                                  ).ID,
+                                  0
+                              ) + 1
+                          );
+                          Clear(colHtmlSubmitResults);
+                          ForAll(
+                              colHtmlSessionsEnriched As s,
+                              If(
+                                  !s.Eligible,
+                                  Collect(
+                                      colHtmlSubmitResults,
+                                      {
+                                          key: s.key,
+                                          sc: s.sc,
+                                          role: s.role,
+                                          whenTxt: s.CombinedText,
+                                          ok: false,
+                                          reason: s.StatusText
+                                      }
+                                  ),
+                                  With(
+                                      {
+                                          startC: DateAdd(
+                                              s.StartLocal,
+                                              gblHtmlTzShiftHours,
+                                              TimeUnit.Hours
+                                          ),
+                                          endC: DateAdd(
+                                              s.EndLocal,
+                                              gblHtmlTzShiftHours,
+                                              TimeUnit.Hours
+                                          ),
+                                          desc: s.sc & " (" & s.role & ")",
+                                          floorTxt: Coalesce(
+                                              Text(s.DeskRow.FloorNumber_number),
+                                              s.fl
+                                          ),
+                                          studentMail: Lower(
+                                              Coalesce(
+                                                  varStudentProfile.mail,
+                                                  varTargetEmail
+                                              )
+                                          ),
+                                          masterId: s.MasterRow.ID
+                                      },
+                                      With(
+                                          {
+                                              rec: {
+                                                  Title: studentMail & " - " & gblHtmlCategory & " - " & desc,
+                                                  submitterName_text: Coalesce(
+                                                      varMyProfile.displayName,
+                                                      "(not provided)"
+                                                  ),
+                                                  submitterEmail_text: Coalesce(
+                                                      Lower(varMyProfile.mail),
+                                                      "(not provided)"
+                                                  ),
+                                                  submitterService_text: Coalesce(
+                                                      varMyProfile.department,
+                                                      "(not provided)"
+                                                  ),
+                                                  studentName_text: Coalesce(
+                                                      varStudentProfile.displayName,
+                                                      "(not provided)"
+                                                  ),
+                                                  studentEmail_text: Coalesce(
+                                                      studentMail,
+                                                      "(not provided)"
+                                                  ),
+                                                  studentService_text: Coalesce(
+                                                      TrimEnds(
+                                                          Concatenate(
+                                                              varStudentProfile.Department,
+                                                              " ",
+                                                              varStudentProfile.OfficeLocation,
+                                                              " ",
+                                                              varStudentProfile.CompanyName
+                                                          )
+                                                      ),
+                                                      "(not provided)"
+                                                  ),
+                                                  studentTitle_text: Coalesce(
+                                                      varStudentProfile.jobTitle,
+                                                      "(not provided)"
+                                                  ),
+                                                  studentManagerEmail_text: If(
+                                                      Lower(varStudentMgrMail) = "manager.name@va.gov",
+                                                      "(not provided)",
+                                                      Coalesce(
+                                                          varStudentMgrMail,
+                                                          "(not provided)"
+                                                      )
+                                                  ),
+                                                  Service: Coalesce(
+                                                      TrimEnds(
+                                                          Concatenate(
+                                                              varStudentProfile.Department,
+                                                              " ",
+                                                              varStudentProfile.OfficeLocation,
+                                                              " ",
+                                                              varStudentProfile.CompanyName
+                                                          )
+                                                      ),
+                                                      "(not provided)"
+                                                  ),
+                                                  reservationRole_text: s.role,
+                                                  reservationScenario_text: s.sc,
+                                                  reservationStart_datetime: startC,
+                                                  reservationEnd_datetime: endC,
+                                                  reservationDesk_text: gblHtmlDesk,
+                                                  reservationRoom_text: If(
+                                                      IsBlank(s.rnum),
+                                                      "(not provided)",
+                                                      "Room " & s.rnum
+                                                  ),
+                                                  reservationFloor_text: If(
+                                                      IsBlank(floorTxt),
+                                                      "(not provided)",
+                                                      "Floor " & floorTxt
+                                                  ),
+                                                  reservationBuilding_text: If(
+                                                      IsBlank(s.bnum),
+                                                      "(not provided)",
+                                                      "Building " & s.bnum
+                                                  ),
+                                                  reservationDivision_text: gblHtmlDivision,
+                                                  reservationAgreementBody_multili: varHtmlAgreementHtml,
+                                                  reservationDescription_multiline: "Self-registered student via Learning Lab Schedule Explorer (" & gblHtmlVer & "), for EHRM Learning Lab: " & desc & If(
+                                                      s.days > 1,
+                                                      " - Day " & s.day & " of " & s.days,
+                                                      ""
+                                                  ),
+                                                  reservationComments_multilinetex: "Submitted by Student @ " & Text(
+                                                      Now(),
+                                                      "yyyy-mm-dd hh:mm"
+                                                  ) & " | key=" & s.key,
+                                                  // HTML invite body ported from chkWeekDays.Timer4; [[REG_ID]] is replaced with the real SharePoint ID right after the Patch.
+                                                  reservationInviteBody_multilinet: "<meta http-equiv=""Content-Type"" content=""text/html; charset=utf-8""><table style=""max-width:1200px;width:100%;margin:0 auto;font-family:Arial,sans-serif;border-collapse:collapse;background-color:#D5FFFF;"" border=""1"" cellspacing=""0"" cellpadding=""0""><tr><td style=""background-color:#28a745;padding:15px;text-align:center;""><span style=""color:#ffffff;font-size:8px;font-weight:bold;letter-spacing:1px;display:inline-block;"">&nbsp;---&nbsp;&nbsp;AN AUTOMATED MESSAGE FROM THE EDWARD HINES JR. VA HOSPITAL&nbsp;&nbsp;---&nbsp;</span><br><h2 style=""background-color:#28a745;color:#ffffff;padding:8px 14px;border-radius:25px;font-size:20px;font-weight:bold;display:inline-block;margin:15px 0 5px 0;"">&#127881;&nbsp;&nbsp;&nbsp;&nbsp;REGISTRATION CONFIRMED - EHRM Learning Lab Training</h2><div style=""color:#ffffff;font-size:16px;font-weight:400;""><a style=""color:#000080;text-decoration:underline;font-size:18px;"" href=""https://dvagov.sharepoint.com/sites/vhahin/svc/ci/SitePages/Federal-Electronic-Health-Record.aspx"" target=""_blank""><strong>Hines EHRM SharePoint</strong></a><span style=""font-size:22px;"">&nbsp;&nbsp;|&nbsp;&nbsp;</span><a style=""color:#000080;text-decoration:underline;font-size:18px;"" href=""https://www.va.gov/hines-health-care/"" target=""_blank""><strong>Edward Hines Jr. VA Hospital</strong></a><span style=""font-size:22px;"">&nbsp;&nbsp;|&nbsp;&nbsp;</span><a style=""color:#000080;text-decoration:underline;font-size:18px;"" href=""https://www.va.gov/"" target=""_blank""><strong>U.S. Department of Veterans Affairs</strong></a></div></td></tr><tr><td style=""padding:20px 15px 15px 15px;""><table style=""width:100%;border:6px solid #b30000;border-collapse:collapse;background-color:#fff0f0;"" border=""0"" cellspacing=""0"" cellpadding=""0""><tr><td style=""background-color:#cc0000;color:#ffffff;padding:16px 14px;font-size:26px;font-weight:bold;letter-spacing:1px;text-transform:uppercase;"">&#128680;&nbsp;&nbsp;CRITICAL PREREQUISITES</td></tr><tr><td style=""background-color:#ffffff;""><p style=""color:#cc0000;margin:0 3px 8px 3px;font-size:20px;font-weight:bold;line-height:1.5;background-color:#ffe6e6;border:2px dashed #cc0000;padding:12px;""><span style=""font-size:24px;""><strong><u>ATTENTION!</u></strong></span>&nbsp;&nbsp;&nbsp;You <b><u><i>must</i></u></b> have Sandbox access in order to participate in Learning Labs. Access can take <span style=""background-color:#ffff00;color:#cc0000;padding:0 4px;"">up to four weeks!</span><br>Follow the steps below to ensure you are ready to participate:</p><ul style=""margin:0;padding-left:22px;font-size:16px;color:#0D0D0D;line-height:1.6;""><li style=""margin-bottom:12px;""><strong style=""color:#cc0000;font-size:20px;""><u>STEP 1:</u></strong>&nbsp;&nbsp;&nbsp;Complete the TMS course for Sandbox access (<strong>TMS ID 4686318</strong>). After watching the 10-minute video, the Sandbox team will provision you within four weeks. You will receive an email from the Oracle team (sent from their <strong><i>VA-Account-Provisioning_US@Oracle.com</i></strong> email address) once you have been granted access. <em>If you have already completed this step, skip to Step 2.</em></li><li style=""margin-bottom:4px;""><strong style=""color:#cc0000;font-size:20px;""><u>STEP 2:</u></strong>&nbsp;&nbsp;&nbsp;Log in to the Sandbox to confirm your access. View the step-by-step <a style=""color:#000080;text-decoration:underline;font-weight:bold;"" href=""https://dvagov.sharepoint.com/sites/vacoehrmioeue/Sandbox/_layouts/15/embed.aspx?UniqueId=81a58232-44f3-4c74-83df-6f8ca1a67de9"" target=""_blank""><i>Sandbox Login Instructions here</i></a>.</li></ul></td></tr><tr><td style=""background-color:#ffffff;""><p style=""color:#cc0000;margin:0 3px 8px 3px;font-size:20px;line-height:1.5;font-weight:bold;background-color:#ffe6e6;border:2px dashed #cc0000;padding:10px;"">If you have completed the TMS more than four weeks ago AND you are still unable to log in, please email <a style=""color:#000080;text-decoration:underline;"" href=""mailto:VAEHRMSandbox@va.gov"" target=""_blank""><i>VAEHRMSandbox@va.gov</i></a> for assistance as soon as possible!</p></td></tr></table></td></tr><tr><td style=""padding:20px 15px 15px 15px;""><table style=""width:100%;border:4px solid #0066cc;border-collapse:collapse;background-color:#e7f3ff;"" border=""0"" cellspacing=""0"" cellpadding=""0""><tr><td style=""background-color:#0066cc;color:#ffffff;padding:10px 12px;font-size:26px;font-weight:bold;"">&#128197;&nbsp;&nbsp;&nbsp;Event Details</td></tr><tr><td style=""padding:10px;background-color:#ffffff;""><table style=""width:100%;"" border=""0"" cellspacing=""0"" cellpadding=""6""><tr><td style=""color:#0066cc;font-size:11px;width:15%;vertical-align:top;""><i>Training Scenario:</i></td><td style=""font-size:16px;color:#333333;""><strong>" & s.sc & "</strong></td></tr><tr><td style=""color:#0066cc;font-size:11px;width:15%;vertical-align:top;""><i>Training Role:</i></td><td style=""font-size:16px;color:#333333;""><strong>" & s.role & "</strong></td></tr><tr><td style=""color:#0066cc;font-size:11px;width:15%;vertical-align:top;""><i>Training Date:</i></td><td style=""font-size:16px;color:#333333;""><strong>" & Text(
+                                                      startC,
+                                                      "dddd, mmmm d, yyyy"
+                                                  ) & If(
+                                                      s.days > 1,
+                                                      " (Day " & s.day & " of " & s.days & ")",
+                                                      ""
+                                                  ) & "</strong></td></tr><tr><td style=""color:#0066cc;font-size:11px;width:15%;vertical-align:top;""><i>Training Time:</i></td><td style=""font-size:16px;color:#333333;""><strong>" & Text(
+                                                      startC,
+                                                      "h:mm AM/PM"
+                                                  ) & " - " & Text(
+                                                      endC,
+                                                      "h:mm AM/PM"
+                                                  ) & " (Central Time)" & "</strong></td></tr><tr><td style=""color:#0066cc;font-size:11px;width:15%;vertical-align:top;""><i>Training Location:</i></td><td style=""font-size:16px;color:#333333;""><strong>" & "Room #" & Coalesce(
+                                                      s.rnum,
+                                                      "?"
+                                                  ) & ", Floor #" & Coalesce(
+                                                      floorTxt,
+                                                      "?"
+                                                  ) & ", Building #" & Coalesce(
+                                                      s.bnum,
+                                                      "?"
+                                                  ) & ", " & gblHtmlDivision & "</strong></td></tr></table></td></tr></table></td></tr><tr><td style=""padding:20px 15px 15px 15px;""><table style=""width:100%;border:4px solid #6c757d;border-collapse:collapse;background-color:#fff9e6;"" border=""0"" cellspacing=""0"" cellpadding=""0""><tr><td style=""background-color:#6c757d;color:#ffffff;padding:10px 12px;font-size:26px;font-weight:bold;"">&#10067;&nbsp;&nbsp;&nbsp;Have Questions or Need Assistance?</td></tr><tr><td style=""padding:15px;background-color:#ffffff;""><p style=""margin:0 0 10px 0;font-size:20px;color:#333333;line-height:1.5;"">Contact the EHRM Training Coordinators at the Edward Hines Jr. VA Hospital:</p><p style=""margin:0 0 6px 0;font-size:16px;color:#333333;"">&#128222;&nbsp;&nbsp;&nbsp;Reach your Clinical Informatics direct help line, by calling us at <a style=""color:#000080;text-decoration:underline;"" href=""tel:+17082022777"">(708) 202-2777</a></p><p style=""margin:0;font-size:16px;color:#333333;"">&#128231;&nbsp;&nbsp;&nbsp;Connect with your Hines EHRM Training Coordinators, by emailing us at <a style=""color:#000080;text-decoration:underline;"" href=""mailto:VHAHINInformaticsTrainingAndSupport@va.gov"">VHAHINInformaticsTrainingAndSupport@va.gov</a></p><p style=""margin:12px 0 0 0;font-size:16px;color:#333333;"">Please have your Registration ID number (&nbsp;#<strong><u><i>[[REG_ID]]</i></u></strong>&nbsp;) handy when contacting our team!</p></td></tr></table></td></tr><tr><td style=""padding:8px 8px;background-color:#1f4e79;border-top:4px solid #e03e2d;text-align:center;""><p style=""margin:0;color:#ffffff;font-size:12px;line-height:1.4;""><i>This is an automated confirmation from the Edward Hines Jr. VA Hospital's CLINICAL INFORMATICS TEAM.<br><strong>Please do not reply back directly to this email.</strong></i></p></td></tr></table>",
+                                                  reservationInviteOptionalAttende: If(
+                                                      Lower(varStudentMgrMail) = "manager.name@va.gov",
+                                                      "(not provided)",
+                                                      Coalesce(
+                                                          varStudentMgrMail,
+                                                          "(not provided)"
+                                                      )
+                                                  ),
+                                                  MeetingCategory: gblHtmlCategory,
+                                                  EHRMTrainingDate: desc,
+                                                  Description: desc,
+                                                  Active_choice: {Value: "true"},
+                                                  CheckOutTo: startC,
+                                                  CheckOutFrom: endC,
+                                                  CheckOutToText: Text(
+                                                      endC,
+                                                      "h:mm AM/PM"
+                                                  ),
+                                                  CheckOutFromText: Text(
+                                                      startC,
+                                                      "h:mm AM/PM"
+                                                  ),
+                                                  CheckOutFromNumber: Value(
+                                                      Substitute(
+                                                          Substitute(
+                                                              Substitute(
+                                                                  Substitute(
+                                                                      Text(
+                                                                          startC,
+                                                                          "h:mm AM/PM"
+                                                                      ),
+                                                                      "PM",
+                                                                      ""
+                                                                  ),
+                                                                  "AM",
+                                                                  ""
+                                                              ),
+                                                              ":",
+                                                              ""
+                                                          ),
+                                                          " ",
+                                                          ""
+                                                      )
+                                                  ),
+                                                  CheckOutToNumber: Value(
+                                                      Substitute(
+                                                          Substitute(
+                                                              Substitute(
+                                                                  Substitute(
+                                                                      Text(
+                                                                          endC,
+                                                                          "h:mm AM/PM"
+                                                                      ),
+                                                                      "PM",
+                                                                      ""
+                                                                  ),
+                                                                  "AM",
+                                                                  ""
+                                                              ),
+                                                              ":",
+                                                              ""
+                                                          ),
+                                                          " ",
+                                                          ""
+                                                      )
+                                                  ),
+                                                  RoomReservation: true,
+                                                  Asset: {Value: gblHtmlAsset},
+                                                  RecurrenceEndDate: Date(
+                                                      Year(endC),
+                                                      Month(endC),
+                                                      Day(endC)
+                                                  ),
+                                                  RecurrenceID: varRecurrenceID,
+                                                  RecurrenceDayName: s.dow,
+                                                  RecurrenceTimes: Text(
+                                                      startC,
+                                                      "h:mm AM/PM"
+                                                  ),
+                                                  IsRecurring: false,
+                                                  OutlookSeriesID: varSubmissionID & "-" & GUID()
+                                              }
+                                          },
+                                          With(
+                                              {
+                                                  live: Max(CountRows(
+                                                      Filter(
+                                                          Filter(
+                                                              'Desk Reservations',
+                                                              reservationScenario_text = s.sc
+                                                          ) As r,
+                                                          Lower(r.Active_choice.Value) = "true" && Abs(
+                                                              DateDiff(
+                                                                  r.reservationStart_datetime,
+                                                                  startC,
+                                                                  TimeUnit.Minutes
+                                                              )
+                                                          ) < 1
+                                                      )
+                                                  ), Coalesce(Max(Filter(User_MasterScheduleList, ScenarioName_text = s.sc && TrainingCombinedDateTime_text = s.CombinedText), Max(Coalesce(RoomCapacityTaken_number, 0), Coalesce(RoomCapacityMax_number, 0) - Coalesce(RoomCapacityAvailable_number, RoomCapacityMax_number, 0))), 0))
+                                              },
+                                              If(
+                                                  live >= s.SeatMax,
+                                                  Collect(
+                                                      colHtmlSubmitResults,
+                                                      {
+                                                          key: s.key,
+                                                          sc: s.sc,
+                                                          role: s.role,
+                                                          whenTxt: s.CombinedText,
+                                                          ok: false,
+                                                          reason: "This session filled up before your request was saved (" & live & " of " & s.SeatMax & " seats taken). Please pick a different session."
+                                                      }
+                                                  ),
+                                                  With(
+                                                      {
+                                                          newId: IfError(
+                                                              Text(
+                                                                  Patch(
+                                                                      'Desk Reservations',
+                                                                      Defaults('Desk Reservations'),
+                                                                      rec
+                                                                  ).ID
+                                                              ),
+                                                              "ERR: " & FirstError.Message
+                                                          )
+                                                      },
+                                                      If(
+                                                          StartsWith(
+                                                              newId,
+                                                              "ERR"
+                                                          ),
+                                                          Collect(
+                                                              colHtmlSubmitResults,
+                                                              {
+                                                                  key: s.key,
+                                                                  sc: s.sc,
+                                                                  role: s.role,
+                                                                  whenTxt: s.CombinedText,
+                                                                  ok: false,
+                                                                  reason: "SharePoint could not save this request (" & Mid(
+                                                                      newId,
+                                                                      6
+                                                                  ) & "). Please try again or contact VHAHINInformaticsTrainingAndSupport@va.gov."
+                                                              }
+                                                          ),
+                                                          Collect(
+                                                              colHtmlSubmitResults,
+                                                              {
+                                                                  key: s.key,
+                                                                  sc: s.sc,
+                                                                  role: s.role,
+                                                                  whenTxt: s.CombinedText,
+                                                                  ok: true,
+                                                                  reason: "Request #" & newId & " submitted for approval."
+                                                              }
+                                                          );
+                                                          // Stamp the real Registration ID into the stored invite body.
+                                                          IsError(
+                                                              Patch(
+                                                                  'Desk Reservations',
+                                                                  LookUp(
+                                                                      'Desk Reservations',
+                                                                      ID = Value(newId)
+                                                                  ),
+                                                                  {
+                                                                      reservationInviteBody_multilinet: Substitute(
+                                                                          rec.reservationInviteBody_multilinet,
+                                                                          "[[REG_ID]]",
+                                                                          newId
+                                                                      )
+                                                                  }
+                                                              )
+                                                          );
+                                                          IsError(
+                                                              Patch(
+                                                                  backupList_DeskReservations,
+                                                                  Defaults(backupList_DeskReservations),
+                                                                  Patch(
+                                                                      rec,
+                                                                      {
+                                                                          reservationInviteBody_multilinet: Substitute(
+                                                                              rec.reservationInviteBody_multilinet,
+                                                                              "[[REG_ID]]",
+                                                                              newId
+                                                                          )
+                                                                      }
+                                                                  )
+                                                              )
+                                                          );
+                                                          // Outlook calendar event (ported from Confirm.btnOutlook_PostCalendarItem). Times are already Central; a calendar failure never fails the registration.
+                                                          IfError(
+                                                              Office365Outlook.V4CalendarPostItem(
+                                                                  LookUp(
+                                                                      Office365Outlook.CalendarGetTables().value,
+                                                                      DisplayName = "Calendar"
+                                                                  ).Name,
+                                                                  "578 EHRM Learning Lab - " & s.sc & If(
+                                                                      s.days > 1,
+                                                                      " (Day " & s.day & " of " & s.days & ")",
+                                                                      ""
+                                                                  ),
+                                                                  startC,
+                                                                  endC,
+                                                                  "Central Standard Time",
+                                                                  {
+                                                                      requiredAttendees: rec.studentEmail_text,
+                                                                      body: Substitute(
+                                                                          rec.reservationInviteBody_multilinet,
+                                                                          "[[REG_ID]]",
+                                                                          newId
+                                                                      ),
+                                                                      location: "Room #" & Coalesce(
+                                                                          s.rnum,
+                                                                          "?"
+                                                                      ) & ", Floor #" & Coalesce(
+                                                                          floorTxt,
+                                                                          "?"
+                                                                      ) & ", Building #" & Coalesce(
+                                                                          s.bnum,
+                                                                          "?"
+                                                                      ) & ", " & gblHtmlDivision,
+                                                                      importance: "high",
+                                                                      isAllDay: false,
+                                                                      reminderMinutesBeforeStart: 15,
+                                                                      isReminderOn: true,
+                                                                      showAs: "busy",
+                                                                      responseRequested: true,
+                                                                      sensitivity: "normal"
+                                                                  }
+                                                              ),
+                                                              UpdateIf(
+                                                                  colHtmlSubmitResults,
+                                                                  key = s.key,
+                                                                  {reason: "Request #" & newId & " submitted for approval (the Outlook calendar invite could not be added)."}
+                                                              )
+                                                          );
+                                                          // Seat bookkeeping on every role row of this session (room-wide): Taken = live active reservations incl. this one.
+                                                          // v1.8.37: Patch over a delegable Filter (UpdateIf is not delegable on this 1,000+ row list).
+                                                          IsError(
+                                                              Patch(
+                                                                  User_MasterScheduleList,
+                                                                  ForAll(
+                                                                      Filter(User_MasterScheduleList, ScenarioName_text = s.sc && TrainingCombinedDateTime_text = s.CombinedText) As msr,
+                                                                      {ID: msr.ID, RoomCapacityTaken_number: live + 1, RoomCapacityAvailable_number: Max(0, s.SeatMax - live - 1)}
+                                                                  )
+                                                              )
+                                                          )
+                                                      )
+                                                  )
+                                              )
+                                          )
+                                      )
+                                  )
+                              )
+                          );
+                          Set(
+                              varHtmlSubmittedCount,
+                              CountRows(
+                                  Filter(
+                                      colHtmlSubmitResults,
+                                      ok
+                                  )
+                              )
+                          );
+                          Set(
+                              varHtmlFailedCount,
+                              CountRows(
+                                  Filter(
+                                      colHtmlSubmitResults,
+                                      !ok
+                                  )
+                              )
+                          );
+                          Set(
+                              gblHtmlMode,
+                              false
+                          );
+                          Set(
+                              gblHtmlRole,
+                              Blank()
+                          );
+                          Clear(colHtmlSessions);
+                          Clear(colHtmlSessionsEnriched);
+                          Set(
+                              varHtmlAgreed,
+                              false
+                          );
+                          Navigate(
+                              scrnHtmlSuccess,
+                              ScreenTransition.None
+                          );
+                          Set(
+                              varHtmlSubmitting,
+                              false
+                          )
+                        Size: =14
+                        Text: =If(varHtmlSubmitting, "Submitting... please wait", "SUBMIT (" & CountRows(Filter(colHtmlSessionsEnriched, Eligible)) & ") Training Requests Now!")
+                        Width: =360
+            - htmlHtmlDebug:
+                Control: HtmlViewer
+                Properties:
+                  AutoHeight: =true
+                  Fill: =RGBA(0, 0, 0, 0)
+                  HtmlText: |-
+                    ="<div style='font-family:Consolas,monospace;font-size:11px;background:#fffbe6;border:1px dashed #b8860b;padding:6px 10px'><b>DEV DEBUG (visible to Kyle.Coder only) - HTML hand-off values (source: User_MasterScheduleList)</b><table style='border-collapse:collapse'>" & "<tr><td colspan='2' style='font-weight:600'>URL params</td></tr>" & Concat(
+                        Table(
+                            {
+                                k: "src",
+                                v: "" & Param("src")
+                            },
+                            {
+                                k: "ver",
+                                v: "" & Param("ver")
+                            },
+                            {
+                                k: "n",
+                                v: "" & Param("n")
+                            },
+                            {
+                                k: "role",
+                                v: "" & Param("role")
+                            },
+                            {
+                                k: "div",
+                                v: "" & Param("div")
+                            },
+                            {
+                                k: "cat",
+                                v: "" & Param("cat")
+                            },
+                            {
+                                k: "desk",
+                                v: "" & Param("desk")
+                            },
+                            {
+                                k: "asset",
+                                v: "" & Param("asset")
+                            }
+                        ),
+                        "<tr><td style='padding:1px 8px 1px 0;color:#555'>" & k & "</td><td>" & If(
+                            v = "",
+                            "<span style='color:#c00000;font-weight:600'>(blank)</span>",
+                            v
+                        ) & "</td></tr>"
+                    ) & Concat(
+                        Sequence(
+                            Max(
+                                1,
+                                Min(
+                                    6,
+                                    IfError(
+                                        Value(Param("n")),
+                                        0
+                                    )
+                                )
+                            )
+                        ) As i,
+                        With(
+                            {
+                                s: If(
+                                    i.Value = 1,
+                                    "",
+                                    "_" & i.Value
+                                )
+                            },
+                            "<tr><td colspan='2' style='padding-top:4px;font-weight:600'>URL session " & i.Value & "</td></tr>" & Concat(
+                                Table(
+                                    {
+                                        k: "sc" & s,
+                                        v: "" & Param("sc" & s)
+                                    },
+                                    {
+                                        k: "d" & s,
+                                        v: "" & Param("d" & s)
+                                    },
+                                    {
+                                        k: "st" & s,
+                                        v: "" & Param("st" & s)
+                                    },
+                                    {
+                                        k: "et" & s,
+                                        v: "" & Param("et" & s)
+                                    },
+                                    {
+                                        k: "sdt" & s,
+                                        v: "" & Param("sdt" & s)
+                                    },
+                                    {
+                                        k: "edt" & s,
+                                        v: "" & Param("edt" & s)
+                                    },
+                                    {
+                                        k: "loc" & s,
+                                        v: "" & Param("loc" & s)
+                                    },
+                                    {
+                                        k: "rnum" & s,
+                                        v: "" & Param("rnum" & s)
+                                    },
+                                    {
+                                        k: "day" & s,
+                                        v: "" & Param("day" & s)
+                                    },
+                                    {
+                                        k: "days" & s,
+                                        v: "" & Param("days" & s)
+                                    },
+                                    {
+                                        k: "key" & s,
+                                        v: "" & Param("key" & s)
+                                    }
+                                ),
+                                "<tr><td style='padding:1px 8px 1px 0;color:#555'>" & k & "</td><td>" & If(
+                                    v = "",
+                                    "<span style='color:#c00000;font-weight:600'>(blank)</span>",
+                                    v
+                                ) & "</td></tr>"
+                            )
+                        )
+                    ) & "<tr><td colspan='2' style='padding-top:4px;font-weight:600'>Globals / collections</td></tr>" & Concat(
+                        Table(
+                            {
+                                k: "gblHtmlSrc",
+                                v: "" & gblHtmlSrc
+                            },
+                            {
+                                k: "gblHtmlVer",
+                                v: "" & gblHtmlVer
+                            },
+                            {
+                                k: "gblHtmlMode",
+                                v: "" & If(
+                                    IsBlank(gblHtmlMode),
+                                    "",
+                                    If(
+                                        gblHtmlMode,
+                                        "true",
+                                        "false"
+                                    )
+                                )
+                            },
+                            {
+                                k: "gblHtmlCount",
+                                v: "" & gblHtmlCount
+                            },
+                            {
+                                k: "gblHtmlRole",
+                                v: "" & gblHtmlRole
+                            },
+                            {
+                                k: "varHtmlParsed",
+                                v: "" & If(
+                                    IsBlank(varHtmlParsed),
+                                    "",
+                                    If(
+                                        varHtmlParsed,
+                                        "true",
+                                        "false"
+                                    )
+                                )
+                            },
+                            {
+                                k: "varHtmlBlocked",
+                                v: "" & If(
+                                    IsBlank(varHtmlBlocked),
+                                    "",
+                                    If(
+                                        varHtmlBlocked,
+                                        "true",
+                                        "false"
+                                    )
+                                )
+                            },
+                            {
+                                k: "userAccessLevel_text",
+                                v: "" & userAccessLevel_text
+                            },
+                            {
+                                k: "varTargetEmail",
+                                v: "" & varTargetEmail
+                            },
+                            {
+                                k: "varTargetEntraID",
+                                v: "" & varTargetEntraID
+                            },
+                            {
+                                k: "varStudentProfile.mail",
+                                v: "" & varStudentProfile.mail
+                            },
+                            {
+                                k: "varStudentProfile.displayName",
+                                v: "" & varStudentProfile.displayName
+                            },
+                            {
+                                k: "varStudentMgrMail",
+                                v: "" & varStudentMgrMail
+                            },
+                            {
+                                k: "CountRows(colHtmlSessions)",
+                                v: "" & CountRows(colHtmlSessions)
+                            },
+                            {
+                                k: "CountRows(colHtmlSessionsEnriched)",
+                                v: "" & CountRows(colHtmlSessionsEnriched)
+                            },
+                            {
+                                k: "Eligible sessions",
+                                v: "" & CountRows(
+                                    Filter(
+                                        colHtmlSessionsEnriched,
+                                        Eligible
+                                    )
+                                )
+                            },
+                            {
+                                k: "CountRows(colHtmlMyReservations)",
+                                v: "" & CountRows(colHtmlMyReservations)
+                            }
+                        ),
+                        "<tr><td style='padding:1px 8px 1px 0;color:#555'>" & k & "</td><td>" & If(
+                            v = "",
+                            "<span style='color:#c00000;font-weight:600'>(blank)</span>",
+                            v
+                        ) & "</td></tr>"
+                    ) & Concat(
+                        colHtmlSessionsEnriched As e,
+                        "<tr><td colspan='2' style='padding-top:4px;font-weight:600'>Enriched #" & e.idx & ": " & e.sc & "</td></tr>" & Concat(
+                            Table(
+                                {
+                                    k: "role",
+                                    v: "" & e.role
+                                },
+                                {
+                                    k: "CombinedText",
+                                    v: "" & e.CombinedText
+                                },
+                                {
+                                    k: "StartLocal",
+                                    v: Text(
+                                        e.StartLocal,
+                                        "yyyy-mm-dd hh:mm"
+                                    )
+                                },
+                                {
+                                    k: "MasterRow.ID",
+                                    v: "" & e.MasterRow.ID
+                                },
+                                {
+                                    k: "DeskRow.ID (optional)",
+                                    v: "" & e.DeskRow.ID
+                                },
+                                {
+                                    k: "Seats taken / max",
+                                    v: e.LiveTaken & " / " & e.SeatMax
+                                },
+                                {
+                                    k: "AlreadyBooked",
+                                    v: If(
+                                        IsBlank(e.AlreadyBooked),
+                                        "",
+                                        If(
+                                            e.AlreadyBooked,
+                                            "true",
+                                            "false"
+                                        )
+                                    )
+                                },
+                                {
+                                    k: "IsFull",
+                                    v: If(
+                                        IsBlank(e.IsFull),
+                                        "",
+                                        If(
+                                            e.IsFull,
+                                            "true",
+                                            "false"
+                                        )
+                                    )
+                                },
+                                {
+                                    k: "Eligible",
+                                    v: If(
+                                        IsBlank(e.Eligible),
+                                        "",
+                                        If(
+                                            e.Eligible,
+                                            "true",
+                                            "false"
+                                        )
+                                    )
+                                }
+                            ),
+                            "<tr><td style='padding:1px 8px 1px 0;color:#555'>" & k & "</td><td>" & If(
+                                v = "",
+                                "<span style='color:#c00000;font-weight:600'>(blank)</span>",
+                                v
+                            ) & "</td></tr>"
+                        )
+                    ) & "</table></div>"
+                  LayoutMinWidth: =200
+                  PaddingLeft: =20
+                  PaddingRight: =20
+                  Size: =11
+                  Visible: =user_isAdmin
+            - lblHtmlGalDbg:
+                Control: ModernText
+                Properties:
+                  AccessibleLabel: ="Gallery debug"
+                  Height: =40
+                  Size: =12
+                  Text: ="DBG App.Width=" & App.Width & " Parent.Width=" & galHtmlSessions.Width & " TplW=" & galHtmlSessions.TemplateWidth & " TplH=" & galHtmlSessions.TemplateHeight & " Wrap=" & Max(1, RoundDown((App.Width - 32) / 360, 0)) & " GalH=" & galHtmlSessions.Height
+                  Visible: =User().Email = "Kyle.Coder@va.gov"
+            - conHtmlDevTools:
+                Control: GroupContainer
+                Variant: AutoLayout
+                Properties:
+                  DropShadow: =DropShadow.None
+                  Fill: =RGBA(255, 251, 230, 1)
+                  FillPortions: =0
+                  Height: =52
+                  LayoutAlignItems: =LayoutAlignItems.Center
+                  LayoutDirection: =LayoutDirection.Horizontal
+                  LayoutGap: =12
+                  PaddingLeft: =20
+                  PaddingRight: =20
+                  Visible: =user_isAdmin
+                Children:
+                  - btnHtmlDevLoad:
+                      Control: ModernButton
+                      Properties:
+                        AccessibleLabel: ="Developer only - load 6 test sessions"
+                        Height: =36
+                        OnSelect: |-
+                          =// DEV ONLY: fake an index.html hand-off using the next 6 real schedule rows for the current (or default) role.
+                          Set(gblHtmlSrc, "devtest");
+                          Set(gblHtmlVer, "devtest");
+                          Set(gblHtmlRole, Coalesce(gblHtmlRole, "Inpatient Nurse"));
+                          Set(gblHtmlDivision, Coalesce(gblHtmlDivision, "Edward Hines Jr. VA Hospital"));
+                          Set(gblHtmlCategory, Coalesce(gblHtmlCategory, "EHRM User Learning Lab"));
+                          Set(gblHtmlDesk, Coalesce(gblHtmlDesk, "Desk 1"));
+                          Set(gblHtmlAsset, Coalesce(gblHtmlAsset, "Desk"));
+                          Set(gblHtmlTzShiftHours, 0);
+                          With(
+                              {rows: FirstN(Sort(Filter(User_MasterScheduleList, RoleName_text = gblHtmlRole && TrainingDate_date >= Today()), TrainingDate_date, SortOrder.Ascending), 6)},
+                              ClearCollect(
+                                  colHtmlSessions,
+                                  ForAll(
+                                      Sequence(CountRows(rows)) As i,
+                                      With(
+                                          {m: Index(rows, i.Value)},
+                                          {
+                                              idx: i.Value,
+                                              sc: m.ScenarioName_text,
+                                              role: m.RoleName_text,
+                                              d: Text(m.TrainingDate_date, "yyyy-mm-dd"),
+                                              st: m.TrainingStartTime_text,
+                                              et: m.TrainingEndTime_text,
+                                              sdt: m.TrainingStart_text,
+                                              edt: m.TrainingEnd_text,
+                                              dow: m.TrainingDayOfWeek_text,
+                                              stx: m.TrainingStartTime_text,
+                                              etx: m.TrainingEndTime_text,
+                                              dur: 0,
+                                              durtxt: m.TrainingDuration_text,
+                                              bn: m.LocationBuildingName_text,
+                                              bnum: m.LocationBuildingNumber_number,
+                                              rn: m.LocationRoomName_text,
+                                              rnum: m.LocationRoomNumber_number,
+                                              fl: "",
+                                              loc: m.LocationCombined_text,
+                                              cap: m.RoomCapacityMax_number,
+                                              qty: m.RoleQTY_number,
+                                              grp: "",
+                                              day: Blank(),
+                                              days: Blank(),
+                                              run: "",
+                                              key: "devtest" & i.Value,
+                                              StartLocal: IfError(DateTimeValue(m.TrainingStart_text), Blank()),
+                                              EndLocal: IfError(DateTimeValue(m.TrainingEnd_text), Blank()),
+                                              SessionDate: m.TrainingDate_date,
+                                              CombinedText: m.TrainingCombinedDateTime_text
+                                          }
+                                      )
+                                  )
+                              )
+                          );
+                          Set(gblHtmlCount, CountRows(colHtmlSessions));
+                          Set(gblHtmlMode, gblHtmlCount > 0);
+                          Set(varHtmlParsed, true);
+                          ClearCollect(
+                              colHtmlMyReservations,
+                              Filter('Desk Reservations', studentEmail_text = Lower(Coalesce(varStudentProfile.mail, varTargetEmail)))
+                          );
+                          // v1.8.13: live seat count = active Desk Reservations for the same scenario + start time (room-wide, all roles).
+                          Clear(colHtmlSessionRes);
+                          ForAll(
+                              Distinct(colHtmlSessions, sc) As g,
+                              Collect(colHtmlSessionRes, Filter('Desk Reservations', reservationScenario_text = g.Value))
+                          );
+                          // v1.8.36: SharePoint seat counts for every role row of each session (respects manual edits / seat holds in the list).
+                          Clear(colHtmlSessionMaster);
+                          ForAll(
+                              Distinct(colHtmlSessions, sc) As g2,
+                              Collect(colHtmlSessionMaster, Filter(User_MasterScheduleList, ScenarioName_text = g2.Value))
+                          );
+                          ClearCollect(
+                              colHtmlSessionsEnriched,
+                              AddColumns(
+                                  AddColumns(
+                                      AddColumns(
+                                          AddColumns(
+                                              colHtmlSessions As s,
+                                              MasterRow, LookUp(User_MasterScheduleList, RoleName_text = s.role && ScenarioName_text = s.sc && TrainingCombinedDateTime_text = s.CombinedText),
+                                              DeskRow, LookUp(Desks, DeskNumber_number = 1 && RoomNumber_number = s.rnum),
+                                              AlreadyBooked, !IsBlank(
+                                                  LookUp(
+                                                      colHtmlMyReservations As r,
+                                                      r.reservationScenario_text = s.sc && r.reservationRole_text = s.role && Lower(r.Active_choice.Value) = "true" &&
+                                                      Abs(DateDiff(r.reservationStart_datetime, DateAdd(s.StartLocal, gblHtmlTzShiftHours, TimeUnit.Hours), TimeUnit.Minutes)) < 1
+                                                  )
+                                              ),
+                                              ResTaken, CountRows(
+                                                  Filter(
+                                                      colHtmlSessionRes As r,
+                                                      r.reservationScenario_text = s.sc && Lower(r.Active_choice.Value) = "true" &&
+                                                      Abs(DateDiff(r.reservationStart_datetime, DateAdd(s.StartLocal, gblHtmlTzShiftHours, TimeUnit.Hours), TimeUnit.Minutes)) < 1
+                                                  )
+                                              ),
+                                              ListTaken, Coalesce(Max(Filter(colHtmlSessionMaster As mx, mx.ScenarioName_text = s.sc && mx.TrainingCombinedDateTime_text = s.CombinedText), Max(Coalesce(RoomCapacityTaken_number, 0), Coalesce(RoomCapacityMax_number, 0) - Coalesce(RoomCapacityAvailable_number, RoomCapacityMax_number, 0))), 0)
+                                          ),
+                                          SeatMax, Coalesce(MasterRow.RoomCapacityMax_number, cap, 0),
+                                          LiveTaken, Max(ResTaken, ListTaken)
+                                      ),
+                                      SeatsOpen, Max(0, SeatMax - LiveTaken),
+                                      IsFull, !IsBlank(MasterRow) && (SeatMax - LiveTaken <= 0 || Lower(MasterRow.sessionActive_text) in ["false", "inactive", "cancelled"])
+                                  ),
+                                  Eligible, !IsBlank(MasterRow) && !AlreadyBooked && !IsFull,
+                                  StatusText, If(
+                                      IsBlank(MasterRow), "This session was not found in the current User Learning Lab schedule and will be skipped. Please pick it again from the schedule page.",
+                                      AlreadyBooked, "You already have an active registration for this session. It will be skipped.",
+                                      IsFull, "This session is full (" & LiveTaken & " of " & SeatMax & " seats taken) or no longer active and will be skipped.",
+                                      ""
+                                  )
+                              )
+                          );
+                          Set(varHtmlRegQueried, true)
+                        Size: =13
+                        Text: ="DEV - Load 6 test sessions"
+                        Width: =240
+                  - btnHtmlDevClear:
+                      Control: ModernButton
+                      Properties:
+                        AccessibleLabel: ="Developer only - clear test sessions"
+                        Appearance: =ButtonAppearance.Outline
+                        Height: =36
+                        OnSelect: |-
+                          =// DEV ONLY: undo the fake hand-off.
+                          Clear(colHtmlSessions);
+                          Clear(colHtmlSessionsEnriched);
+                          Clear(colHtmlSessionRes);
+                          Set(gblHtmlCount, 0);
+                          Set(gblHtmlMode, false);
+                          Set(gblHtmlSrc, Blank());
+                          Set(gblHtmlVer, Blank());
+                          Set(varHtmlParsed, false)
+                        Size: =13
+                        Text: ="DEV - Clear test sessions"
+                        Width: =240
+            - lblHtmlNotSubmitted:
+                Control: ModernText
+                Properties:
+                  AccessibleLabel: =Self.Text
+                  AutoHeight: =true
+                  BorderColor: =RGBA(240, 200, 90, 1)
+                  BorderStyle: =BorderStyle.Solid
+                  BorderThickness: =1
+                  Color: =RGBA(102, 60, 0, 1)
+                  Fill: =RGBA(255, 244, 206, 1)
+                  FontWeight: =FontWeight.Semibold
+                  PaddingBottom: =10
+                  PaddingLeft: =20
+                  PaddingRight: =20
+                  PaddingTop: =10
+                  Size: =14
+                  Text: |-
+                    ="NOT SUBMITTED YET: Your registration requests have not been sent. Review the sessions above, then press SUBMIT below. Your requests are sent for approval only when the confirmation screen appears."
+                  Visible: =gblHtmlMode && !varHtmlBlocked && CountRows(Filter(colHtmlSessionsEnriched, Eligible)) > 0
+      - tmrHtmlRegLoad:
+          Control: Timer
+          Properties:
+            AutoPause: =false
+            AutoStart: =true
+            Duration: =2000
+            OnTimerEnd: =Set(varHtmlRegLoading, false)
+            Start: =varHtmlRegQueried
+            Visible: =false
+      - cmpHtmlRegLoader:
+          Control: CanvasComponent
+          ComponentName: Preloader
+          Properties:
+            AnimatedGIF: ="https://aka.ms/preloadergif"
+            Color: =
+            Fill: =RGBA(255, 255, 255, 1)
+            Height: =Parent.Height
+            IsLoading: =true
+            Styles: =Table({Key:"Fill", Value:"#0086D0", Type:"Color"})
+            Text: =If(varHtmlSubmitting, "SUBMITTING YOUR REGISTRATION REQUESTS... PLEASE WAIT", "LOADING YOUR SESSIONS...")
+            Visible: =varHtmlRegLoading || varHtmlSubmitting
+            Width: =Parent.Width
+      - conHtmlAgreeOverlay:
+          Control: GroupContainer
+          Variant: AutoLayout
+          Properties:
+            DropShadow: =DropShadow.None
+            Fill: =RGBA(16, 37, 63, 0.62)
+            Height: =Parent.Height
+            LayoutAlignItems: =LayoutAlignItems.Center
+            LayoutDirection: =LayoutDirection.Vertical
+            LayoutJustifyContent: =LayoutJustifyContent.Center
+            Visible: |-
+              =//gblHtmlMode && !varHtmlAgreed && !varHtmlBlocked
+              If(
+                  varHtmlSubmitting,
+                      false,
+                  varHtmlAgreePopup_visible = false,
+                      false,
+                  cmpHtmlRegLoader.Visible = true,
+                      true,
+                  (!varHtmlAgreed && !varHtmlBlocked),
+                      true,
+                  false
+              )
+            Width: =Parent.Width
+          Children:
+            - conHtmlAgreeCard:
+                Control: GroupContainer
+                Variant: AutoLayout
+                Properties:
+                  DropShadow: =DropShadow.ExtraBold
+                  Fill: =RGBA(255, 255, 255, 1)
+                  FillPortions: =0
+                  Height: =Min(460, Parent.Height - 40)
+                  LayoutAlignItems: =LayoutAlignItems.Stretch
+                  LayoutDirection: =LayoutDirection.Vertical
+                  RadiusBottomLeft: =14
+                  RadiusBottomRight: =14
+                  RadiusTopLeft: =14
+                  RadiusTopRight: =14
+                  Width: =Min(760, Parent.Width - 32)
+                Children:
+                  - conHtmlAgreeHead:
+                      Control: GroupContainer
+                      Variant: AutoLayout
+                      Properties:
+                        DropShadow: =DropShadow.None
+                        Fill: =RGBA(0, 63, 114, 1)
+                        FillPortions: =0
+                        Height: =92
+                        LayoutAlignItems: =LayoutAlignItems.Stretch
+                        LayoutDirection: =LayoutDirection.Vertical
+                        LayoutGap: =4
+                        LayoutJustifyContent: =LayoutJustifyContent.Center
+                        PaddingLeft: =28
+                        PaddingRight: =28
+                        RadiusTopLeft: =14
+                        RadiusTopRight: =14
+                      Children:
+                        - lblHtmlAgreeTitle:
+                            Control: ModernText
+                            Properties:
+                              AccessibleLabel: =Self.Text
+                              AutoHeight: =true
+                              Color: =RGBA(255, 255, 255, 1)
+                              FontWeight: =FontWeight.Semibold
+                              Height: =32
+                              Size: =If(App.Width < 640, 16, 20)
+                              Text: ="Before you register - Learning Lab requirements"
+                        - lblHtmlAgreeSub:
+                            Control: ModernText
+                            Properties:
+                              AccessibleLabel: =Self.Text
+                              AutoHeight: =true
+                              Color: =RGBA(214, 230, 245, 1)
+                              Height: =24
+                              Size: =12
+                              Text: ="You are requesting " & Coalesce(gblHtmlCount, 0) & " session(s) as " & Coalesce(gblHtmlRole, "(role not selected)") & ". Please review and accept the requirements below."
+                  - conHtmlAgreeBody:
+                      Control: GroupContainer
+                      Variant: AutoLayout
+                      Properties:
+                        DropShadow: =DropShadow.None
+                        LayoutAlignItems: =LayoutAlignItems.Stretch
+                        LayoutDirection: =LayoutDirection.Vertical
+                        LayoutMinHeight: =100
+                        LayoutOverflowY: =LayoutOverflow.Scroll
+                        PaddingBottom: =12
+                        PaddingLeft: =20
+                        PaddingRight: =20
+                        PaddingTop: =16
+                      Children:
+                        - htmlHtmlAgreePop:
+                            Control: HtmlViewer
+                            Properties:
+                              AutoHeight: =true
+                              Fill: =RGBA(0, 0, 0, 0)
+                              HtmlText: =varHtmlAgreementHtml
+                              Size: =18
+                  - conHtmlAgreeBtns:
+                      Control: GroupContainer
+                      Variant: AutoLayout
+                      Properties:
+                        BorderColor: =RGBA(226, 231, 238, 1)
+                        BorderThickness: =1
+                        DropShadow: =DropShadow.None
+                        Fill: =RGBA(246, 248, 251, 1)
+                        FillPortions: =0
+                        Height: =If(App.Width < 640, 124, 72)
+                        LayoutAlignItems: =If(App.Width < 640, LayoutAlignItems.Stretch, LayoutAlignItems.Center)
+                        LayoutDirection: =If(App.Width < 640, LayoutDirection.Vertical, LayoutDirection.Horizontal)
+                        LayoutGap: =12
+                        LayoutJustifyContent: =LayoutJustifyContent.End
+                        PaddingLeft: =24
+                        PaddingRight: =24
+                        RadiusBottomLeft: =14
+                        RadiusBottomRight: =14
+                      Children:
+                        - btnHtmlAgreeNo:
+                            Control: ModernButton
+                            Properties:
+                              AccessibleLabel: ="Cancel and go to the Training App home screen"
+                              Appearance: =ButtonAppearance.Outline
+                              Height: =40
+                              LayoutMinHeight: =40
+                              OnSelect: |-
+                                =Set(gblHtmlMode, false);
+                                Set(gblHtmlRole, Blank());
+                                Clear(colHtmlSessions);
+                                Clear(colHtmlSessionsEnriched);
+                                Set(varHtmlAgreed, false);
+                                Navigate(Dashboard, ScreenTransition.None)
+                              Size: =14
+                              Text: ="Cancel"
+                              Width: =140
+                        - btnHtmlAgreeYes:
+                            Control: ModernButton
+                            Properties:
+                              AccessibleLabel: ="I agree to the Learning Lab requirements"
+                              FontWeight: =FontWeight.Semibold
+                              Height: =40
+                              LayoutMinHeight: =40
+                              OnSelect: |-
+                                =Set(varHtmlAgreed, true);
+                                Set(gblHtmlAgreementAccepted, varHtmlAgreementHtml);
+                                Set(gblHtmlAgreementAcceptedAt, Now());
+                                Set(varHtmlAgreePopup_visible, false);
+                              Size: =14
+                              Text: ="I agree to the requirements"
+                              Width: =260
+      - conHtmlPickOverlay:
+          Control: GroupContainer
+          Variant: AutoLayout
+          Properties:
+            DropShadow: =DropShadow.None
+            Fill: =RGBA(0, 0, 0, 0.45)
+            Height: =Parent.Height
+            LayoutAlignItems: =LayoutAlignItems.Center
+            LayoutDirection: =LayoutDirection.Vertical
+            LayoutJustifyContent: =LayoutJustifyContent.Center
+            Visible: =!IsBlank(varHtmlPickMode)
+            Width: =Parent.Width
+          Children:
+            - conHtmlPickCard:
+                Control: GroupContainer
+                Variant: AutoLayout
+                Properties:
+                  DropShadow: =DropShadow.Bold
+                  Fill: =RGBA(255, 255, 255, 1)
+                  FillPortions: =0
+                  Height: =Min(600, Parent.Height - 48)
+                  LayoutAlignItems: =LayoutAlignItems.Stretch
+                  LayoutDirection: =LayoutDirection.Vertical
+                  LayoutGap: =10
+                  PaddingBottom: =20
+                  PaddingLeft: =20
+                  PaddingRight: =20
+                  PaddingTop: =20
+                  RadiusBottomLeft: =12
+                  RadiusBottomRight: =12
+                  RadiusTopLeft: =12
+                  RadiusTopRight: =12
+                  Width: =Min(640, Parent.Width - 32)
+                Children:
+                  - lblHtmlPickTitle:
+                      Control: ModernText
+                      Properties:
+                        AccessibleLabel: =Self.Text
+                        Color: =RGBA(0, 63, 114, 1)
+                        FontWeight: =FontWeight.Semibold
+                        Height: =32
+                        Size: =20
+                        Text: =If(varHtmlPickMode = "manager", "Choose a different supervisor", "Choose a different employee/student")
+                  - lblHtmlPickHelp:
+                      Control: ModernText
+                      Properties:
+                        AccessibleLabel: =Self.Text
+                        AutoHeight: =true
+                        Color: =RGBA(68, 76, 89, 1)
+                        Height: =40
+                        Size: =13
+                        Text: |-
+                          =If(
+                              varHtmlPickMode = "manager",
+                              "Search the VA directory by name or email. The supervisor you pick receives the approval requests. The student does not change.",
+                              "Search the VA directory by name or email. Picking a student also looks up that employee's supervisor automatically."
+                          )
+                  - txtHtmlPickSearch:
+                      Control: ModernTextInput
+                      Properties:
+                        AccessibleLabel: ="Search the VA directory by name or email"
+                        Height: =40
+                        LayoutMinHeight: =40
+                        LayoutMinWidth: =0
+                        Placeholder: ="Type at least 3 letters of a name or email..."
+                        Size: =14
+                        TriggerOutput: =TriggerOutput.Delayed
+                        Type: =TextInputType.Search
+                  - lblHtmlPickHint:
+                      Control: ModernText
+                      Properties:
+                        AccessibleLabel: =Self.Text
+                        Color: =RGBA(68, 76, 89, 1)
+                        Height: =24
+                        Size: =12
+                        Text: |-
+                          =If(
+                              Len(Trim(txtHtmlPickSearch.Text)) < 3, "Results appear after you type 3 or more characters.",
+                              CountRows(galHtmlPick.AllItems) = 0, "No matching people found. Try a last name or full email address.",
+                              CountRows(galHtmlPick.AllItems) & " match(es). Select the correct person."
+                          )
+                  - galHtmlPick:
+                      Control: Gallery
+                      Variant: Vertical
+                      Properties:
+                        AccessibleLabel: ="Directory search results"
+                        BorderColor: =RGBA(214, 222, 232, 1)
+                        BorderThickness: =1
+                        Items: |-
+                          =If(
+                              Len(Trim(txtHtmlPickSearch.Text)) >= 3,
+                              Office365Users.SearchUserV2({searchTerm: Trim(txtHtmlPickSearch.Text), top: 25, isSearchTermRequired: true}).value
+                          )
+                        LayoutMinHeight: =120
+                        Selectable: =false
+                        TemplatePadding: =0
+                        TemplateSize: =64
+                      Children:
+                        - lblHtmlPickName:
+                            Control: ModernText
+                            Properties:
+                              AccessibleLabel: =Self.Text
+                              Color: =RGBA(27, 27, 27, 1)
+                              FontWeight: =FontWeight.Semibold
+                              Height: =30
+                              Size: =14
+                              Text: =ThisItem.DisplayName
+                              Width: =Parent.TemplateWidth - 140
+                              X: =12
+                              Y: =3
+                        - lblHtmlPickInfo:
+                            Control: ModernText
+                            Properties:
+                              AccessibleLabel: =Self.Text
+                              Color: =RGBA(68, 76, 89, 1)
+                              Height: =28
+                              Size: =12
+                              Text: =Lower(ThisItem.Mail) & If(IsBlank(ThisItem.JobTitle), "", " · " & ThisItem.JobTitle) & If(IsBlank(ThisItem.Department), "", " · " & ThisItem.Department)
+                              Width: =Parent.TemplateWidth - 140
+                              X: =12
+                              Y: =lblHtmlPickName.Y + lblHtmlPickName.Height
+                        - btnHtmlPickSelect:
+                            Control: ModernButton
+                            Properties:
+                              AccessibleLabel: ="Select " & ThisItem.DisplayName
+                              Appearance: =ButtonAppearance.Outline
+                              Height: =36
+                              OnSelect: |-
+                                =If(
+                                    varHtmlPickMode = "manager",
+                                    // SUPERVISOR CHANGED: only the manager globals change; the student stays the same.
+                                    Set(varStudentMgrProfile, ThisItem);
+                                    Set(varStudentMgrMail, Lower(ThisItem.Mail));
+                                    Set(selectedManager, varStudentMgrProfile);
+                                    Set(var_ManagerEmail, varStudentMgrMail),
+                                    // STUDENT CHANGED: refresh every employee global, then ALWAYS refresh the supervisor.
+                                    Set(varStudentProfile, IfError(Office365Users.UserProfileV2(ThisItem.Id), Blank()));
+                                    Set(varTargetEmail, Lower(Coalesce(varStudentProfile.mail, ThisItem.Mail)));
+                                    Set(varTargetEntraID, ThisItem.Id);
+                                    Set(var_Attendees, varTargetEmail);
+                                    Set(varStudentMgrMail, IfError(Lower(Office365Users.ManagerV2(ThisItem.Id).mail), Blank()));
+                                    Set(varStudentMgrProfile, IfError(First(Office365Users.SearchUserV2({searchTerm: varStudentMgrMail, top: 1, isSearchTermRequired: true}).value), Blank()));
+                                    Set(selectedManager, varStudentMgrProfile);
+                                    Set(var_ManagerEmail, varStudentMgrMail);
+                                    // Re-check duplicate bookings for the newly selected student.
+                                    ClearCollect(colHtmlMyReservations, Filter('Desk Reservations', studentEmail_text = varTargetEmail));
+                                    UpdateIf(
+                                        colHtmlSessionsEnriched,
+                                        true,
+                                        {
+                                            AlreadyBooked: !IsBlank(
+                                                LookUp(
+                                                    colHtmlMyReservations As r,
+                                                    r.reservationScenario_text = sc && r.reservationRole_text = role && Lower(r.Active_choice.Value) = "true" &&
+                                                    Abs(DateDiff(r.reservationStart_datetime, DateAdd(StartLocal, gblHtmlTzShiftHours, TimeUnit.Hours), TimeUnit.Minutes)) < 1
+                                                )
+                                            )
+                                        }
+                                    );
+                                    UpdateIf(
+                                        colHtmlSessionsEnriched,
+                                        true,
+                                        {
+                                            Eligible: !IsBlank(MasterRow) && !AlreadyBooked && !IsFull,
+                                            StatusText: If(
+                                                IsBlank(MasterRow), "This session was not found in the current User Learning Lab schedule and will be skipped. Please pick it again from the schedule page.",
+                                                AlreadyBooked, "You already have an active registration for this session. It will be skipped.",
+                                                IsFull, "This session is full (" & LiveTaken & " of " & SeatMax & " seats taken) or no longer active and will be skipped.",
+                                                ""
+                                            )
+                                        }
+                                    )
+                                );
+                                Reset(txtHtmlPickSearch);
+                                Set(varHtmlPickMode, Blank())
+                              Size: =14
+                              Text: ="Select"
+                              Width: =100
+                              X: =Parent.TemplateWidth - 125
+                              Y: =14
+                        - Button18:
+                            Control: ModernButton
+                            Properties:
+                              Appearance: =ButtonAppearance.Transparent
+                              BorderColor: =RGBA(180, 214, 250, 1)
+                              BorderStyle: =BorderStyle.Solid
+                              BorderThickness: =3
+                              Height: =Parent.TemplateHeight - 6
+                              OnSelect: =Select(btnHtmlPickSelect)
+                              RadiusBottomLeft: =10
+                              RadiusBottomRight: =10
+                              RadiusTopLeft: =10
+                              RadiusTopRight: =10
+                              Text: =
+                              Width: |
+                                =Parent.Width - 16
+                              X: =3
+                              Y: =3
+                  - btnHtmlPickClose:
+                      Control: ModernButton
+                      Properties:
+                        AccessibleLabel: ="Close without changing"
+                        Appearance: =ButtonAppearance.Outline
+                        Height: =40
+                        LayoutMinHeight: =40
+                        OnSelect: |-
+                          =Reset(txtHtmlPickSearch);
+                          Set(varHtmlPickMode, Blank())
+                        Size: =14
+                        Text: ="Close without changing"

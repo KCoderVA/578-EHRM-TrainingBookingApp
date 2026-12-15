@@ -30,9 +30,9 @@ from collections import defaultdict
 from datetime import datetime
 from pathlib import Path
 
-EXPLORER_VERSION = "v7"
+EXPLORER_VERSION = "v7.1"
 
-DEFAULT_SCHEDULE = r"src\sharePoint\list\users_MasterScheduleList\2026.12.08_User_MasterScheduleList.csv"
+DEFAULT_SCHEDULE = r"src\sharePoint\list\users_MasterScheduleList\2026.12.11_User_MasterScheduleList.csv"
 DEFAULT_MASTER = r"src\sharePoint\list\masterScheduleList\local\2026.12.08_MasterScheduleList.csv"
 DEFAULT_SCENARIOS = r"src\sharePoint\list\nationalEHRM\sandbox\ehrmScenarios\local\Scenario.csv"
 DEFAULT_IMAGES = r"assets\images\learningLabExplorer"
@@ -667,9 +667,10 @@ details.wf ul{margin:8px 0 2px;padding-left:20px;columns:2 240px}
       <h1>Learning Lab Class Registration</h1>
       <p class="hero-sub" id="heroSub">Edward Hines Jr. VA Hospital</p>
       <ol class="steps" aria-label="How registration works">
-        <li>Choose your role</li>
+        <li>Choose your EHRM role</li>
         <li>Add up to 6 class sessions to your pending list</li>
-        <li>Submit &ndash; the Training App opens with your choices filled in</li>
+        <li>Select <strong>Review Selections &amp; Confirm Availability</strong> &ndash; the Training App opens and checks your seats</li>
+        <li>Press <strong>SUBMIT</strong> in the Training App &ndash; you are not registered until you see its confirmation screen</li>
       </ol>
       <div class="stats" id="stats"></div>
     </div>
@@ -726,7 +727,7 @@ details.wf ul{margin:8px 0 2px;padding-left:20px;columns:2 240px}
         <button type="button" class="link" id="clearFilters" hidden>Clear all filters</button>
       </div>
       <div id="results" tabindex="-1"></div>
-      <p class="result-note">Class times and rooms can change. The Training App shows the final details before you submit.</p>
+      <p class="result-note">Class times and rooms can change. Seats are shared by everyone in the classroom, whatever their role, and are checked live in the Training App before you submit.</p>
     </div>
 
     <aside class="panel" id="panel" aria-label="More filters" hidden>
@@ -787,11 +788,11 @@ details.wf ul{margin:8px 0 2px;padding-left:20px;columns:2 240px}
     <section aria-labelledby="fHow">
       <h2 id="fHow">How registration works</h2>
       <ol>
-        <li>Choose your role, then add up to 6 class sessions to your pending list.</li>
-        <li>Select <strong>Submit Registration Requests</strong>. The Training App opens with your sessions filled in.</li>
-        <li>Review the details and press <strong>SUBMIT</strong> in the app to send your requests for approval.</li>
+        <li><strong>On this page:</strong> choose your EHRM role, then add up to 6 class sessions to your pending list.</li>
+        <li>Select <strong>Review Selections &amp; Confirm Availability</strong>. The Training App opens with your sessions filled in and checks that each one still has an open seat.</li>
+        <li><strong>In the Training App:</strong> accept the agreement, review your sessions, and press <strong>SUBMIT</strong>. Your requests are sent for approval only when the app shows its confirmation screen.</li>
       </ol>
-      <p class="fine" style="margin-top:10px">Your pending list is saved only in this browser. Nothing is sent until you press SUBMIT in the Training App.</p>
+      <p class="fine" style="margin-top:10px">This page does not register you. Your pending list is saved only in this browser, and nothing is sent until you press SUBMIT in the Training App.</p>
     </section>
     <section aria-labelledby="fAbout">
       <h2 id="fAbout" class="sr-only">About this tool</h2>
@@ -824,6 +825,7 @@ details.wf ul{margin:8px 0 2px;padding-left:20px;columns:2 240px}
     </div>
     <div class="dlg-body" id="rolePick">
       <div class="continue" id="roleContinue" hidden></div>
+      <div class="notice notice-info"><strong>Check your role name carefully.</strong> Some roles have similar names but different class lists. For example, <em>Inpatient Nurse</em> and <em>Mental Health Nurse</em> share some classes, and each also has classes of its own. Pick the EHRM role you were assigned. If you are not sure, ask your supervisor.</div>
       <label for="roleSearch" class="sr-only">Search roles</label>
       <input id="roleSearch" class="role-search" type="search" placeholder="Type to search roles (for example: nurse, pharmacy, scheduler)" autocomplete="off">
       <div class="role-list" id="roleList"></div>
@@ -988,7 +990,7 @@ const sameClassPending = s => pendingClasses().filter(f => f !== s.first && f.cl
 function addSession(s, prefix){
   const f = s.first, add = f.parts.filter(x => !isPending(x));
   if (state.pending.length + add.length > MAX_PENDING){
-    toast('Your pending list holds up to ' + MAX_PENDING + ' sessions. Submit or remove one first.');
+    toast('Your pending list holds up to ' + MAX_PENDING + ' sessions. Remove one, or finish registering for these in the Training App first.');
     return false;
   }
   state.pending.push(...add.map(x => x.key)); saveState(); refresh();
@@ -1316,7 +1318,7 @@ function pickRole(r){
     const c = $('#roleConfirm'); c.hidden = false;
     c.innerHTML = '<div class="notice notice-warn"><strong>'+(r === ALL ? 'Showing all sessions' : 'Changing your role')+' will clear your pending list.</strong><br>'
       + 'You have '+plural(state.pending.length, 'session')+' saved for <strong>'+esc(state.role)+'</strong>. Registrations are submitted one role at a time.'
-      + ' To keep them, submit them first, then come back.</div>'
+      + ' To keep them, finish registering for them in the Training App first (press SUBMIT there), then come back.</div>'
       + '<div class="confirm-actions"><button type="button" class="btn" id="roleKeep">Keep '+esc(state.role)+'</button>'
       + '<button type="button" class="btn btn-primary" id="roleSwitch">'+(r === ALL ? 'Show all sessions' : 'Change to '+esc(r))+' and clear my list</button></div>';
     $('#roleKeep').focus();
@@ -1357,9 +1359,12 @@ function renderDetail(s){
   else h += fact('Date', esc(fmtDate(s.d))) + fact('Time', esc(s.stx) + ' &ndash; ' + esc(s.etx));
   h += fact(multi ? 'Total class time' : 'Length', fmtLen(s.parts.reduce((t, x) => t + x.dur, 0)))
     + fact('Location', rooms.map(esc).join('<br>'))
-    + fact('Room seats', s.cap || '&ndash;')
+    + fact('Classroom seats', s.cap ? s.cap + ' in total' + (s.roles.length > 1 ? ', shared by all roles' : '') : '&ndash;')
     + fact(isAll() ? 'Offered to' : 'Your role', isAll() ? plural(s.roles.length, 'role') : esc(state.role))
     + '</dl>';
+  if (s.roles.length > 1) h += '<div class="notice notice-info"><strong>One classroom, one instructor.</strong> '
+    + (s.cap ? 'The ' + s.cap + ' seats in this session are' : 'The seats in this session are') + ' shared by everyone attending from all '
+    + s.roles.length + ' roles it is offered to. When the room is full, no one can register, whatever their role. The Training App checks open seats live before you submit.</div>';
   if (added) h += '<div class="notice notice-ok">&#10003; ' + (multi ? 'All ' + s.parts.length + ' days of this class are' : 'This session is') + ' on your pending list.</div>';
   if (multi) h += '<div class="notice notice-info"><strong>One sign-up covers all ' + s.parts.length + ' days.</strong> You sign up through Day 1, and '
     + (s.parts.length === 2 ? 'Day 2 is' : 'Days 2&ndash;' + s.parts.length + ' are') + ' added to your pending list automatically (' + s.parts.length + ' of your ' + MAX_PENDING + ' spots). Plan to attend every day:<ul>'
@@ -1372,7 +1377,7 @@ function renderDetail(s){
   const track = [...new Set([d.track, d.svc].filter(Boolean))];
   if (track.length) h += '<p><strong>Track:</strong> ' + esc(track.join(' \u00b7 ')) + '</p>';
   if (d.wf && d.wf.length) h += '<details class="wf"' + (d.t ? '' : ' open') + '><summary>Workflows practiced (' + d.wf.length + ')</summary><ul>' + d.wf.map(w => '<li>' + esc(w) + '</li>').join('') + '</ul></details>';
-  if (isAll()) h += '<details class="wf"><summary>Roles this class is offered to (' + s.roles.length + ')</summary><ul>' + s.roles.map(i => '<li>' + esc(ROLES[i]) + '</li>').join('') + '</ul></details>';
+  if (isAll() || s.roles.length > 1) h += '<details class="wf"><summary>' + (isAll() ? 'Roles this class is offered to' : 'Roles sharing this session') + ' (' + s.roles.length + ')</summary><ul>' + s.roles.map(i => '<li>' + esc(ROLES[i]) + '</li>').join('') + '</ul></details>';
   h += '</section>';
   const others = ctx.scope.filter(x => x.cls === s.cls && x !== s).sort(cmpDate);
   if (others.length) h += '<section class="other"><h3>Other dates for this class</h3><div class="other-list">'
@@ -1393,7 +1398,7 @@ function renderDetail(s){
   } else if (dup.length){
     f = '<span class="note">Your pending list keeps one date per class.</span><button type="button" class="btn" data-close>Close</button><button type="button" class="btn btn-primary" data-act="switch">Switch to this date</button>';
   } else if (state.pending.length + needed > MAX_PENDING){
-    f = '<span class="note">Your pending list is full (' + state.pending.length + ' of ' + MAX_PENDING + (needed > 1 ? '; this class needs ' + needed + ' spots' : '') + '). Submit or remove a session first.</span>'
+    f = '<span class="note">Your pending list is full (' + state.pending.length + ' of ' + MAX_PENDING + (needed > 1 ? '; this class needs ' + needed + ' spots' : '') + '). Remove a session, or finish registering for these in the Training App first.</span>'
       + '<button type="button" class="btn" data-act="viewlist">View my pending list</button>';
   } else {
     f = '<span class="note">' + (state.pending.length + needed) + ' of ' + MAX_PENDING + ' after adding</span><button type="button" class="btn" data-close>Close</button>'
@@ -1411,18 +1416,20 @@ function renderPending(){
     ? plural(count, 'session') + ' of ' + MAX_PENDING + ' &middot; Registering as <strong>' + esc(state.role) + '</strong> &middot; <button type="button" class="link" data-role-open>Change role</button>'
     : 'You choose your role when you add your first session.';
   if (submitted){
-    $('#pendingBody').innerHTML = '<div class="notice notice-ok"><strong>The Training App is opening in a new tab.</strong> Your sessions are filled in there.'
-      + ' Review them and press <strong>SUBMIT</strong> in the app to send your registration requests for approval.</div>'
+    $('#pendingBody').innerHTML = '<div class="notice notice-warn"><strong>You are not registered yet. Step 2 of 2: finish in the Training App.</strong><br>'
+      + 'The Training App is opening in a new tab with your sessions filled in. It checks that each session still has an open seat.'
+      + ' Accept the agreement, review your sessions, and press <strong>SUBMIT</strong>. Your requests are sent for approval only when the app shows its confirmation screen.</div>'
       + '<p>Did the app not open? Your browser may have blocked it. <a href="' + esc(registrationUrl()) + '" target="_blank" rel="noopener">Open the Training App again</a>.</p>'
-      + '<p>After you submit in the app, clear this list. You can come back any time to register for more classes, or for a different role.</p>';
-    $('#pendingFoot').innerHTML = '<button type="button" class="btn" data-act="back">Back to my list</button><button type="button" class="btn btn-primary" data-act="clear">I submitted &ndash; clear my list</button>';
+      + '<p>After you see the confirmation screen in the app, clear this list. You can come back any time to register for more classes, or for a different role.</p>';
+    $('#pendingFoot').innerHTML = '<button type="button" class="btn" data-act="back">Back to my list</button><button type="button" class="btn btn-primary" data-act="clear">I pressed SUBMIT in the app &ndash; clear my list</button>';
     return;
   }
   let h;
   if (!groups.length){
     h = '<div class="empty">Your pending list is empty.<br>Open any class and choose <strong>Add this session to my pending list</strong>.</div>';
   } else {
-    h = '<ul class="pend">' + groups.map(f => {
+    h = '<div class="notice notice-warn"><strong>Not submitted yet.</strong> These sessions are only saved in this browser. To request them, select <strong>Review Selections &amp; Confirm Availability</strong>, then press <strong>SUBMIT</strong> in the Training App.</div>'
+      + '<ul class="pend">' + groups.map(f => {
       const multi = f.parts.length > 1, rooms = [...new Set(f.parts.map(x => x.loc))];
       return '<li><button type="button" class="open" data-id="' + f.id + '"><span class="what">' + esc(f.cls)
         + (multi ? '<span class="pill pill-multi">' + f.parts.length + '-day class &middot; uses ' + f.parts.length + ' spots</span>' : '') + '</span>'
@@ -1436,13 +1443,13 @@ function renderPending(){
     }));
     if (warn.length) h += '<div class="notice notice-warn" style="margin-top:12px"><strong>Please check:</strong><ul>' + warn.map(w => '<li>' + w + '</li>').join('') + '</ul></div>';
     h += '<div class="next"><strong>What happens next</strong><ol>'
-      + '<li>Select <strong>Submit Registration Requests</strong>. The Training App opens in a new tab with these sessions filled in.</li>'
-      + '<li>Review your details in the app and press <strong>SUBMIT</strong> to send your requests for approval.</li>'
-      + '<li>The app keeps your role as <strong>' + esc(state.role) + '</strong> until you submit. To register for a different role, come back to this page afterward.</li></ol></div>';
+      + '<li>Select <strong>Review Selections &amp; Confirm Availability</strong>. The Training App opens in a new tab with these sessions filled in, and checks that each one still has an open seat. Seats are shared by everyone in the classroom, whatever their role.</li>'
+      + '<li>In the app, accept the agreement, review your sessions, and press <strong>SUBMIT</strong>. <strong>You are not registered until the app shows its confirmation screen.</strong></li>'
+      + '<li>The app keeps your role as <strong>' + esc(state.role) + '</strong>. To register for a different role, come back to this page afterward.</li></ol></div>';
   }
   $('#pendingBody').innerHTML = h;
   $('#pendingFoot').innerHTML = groups.length
-    ? '<button type="button" class="btn" data-close>Keep browsing</button><a class="btn btn-primary" id="submitBtn" href="' + esc(registrationUrl()) + '" target="_blank" rel="noopener">Submit Registration Requests</a>'
+    ? '<button type="button" class="btn" data-close>Keep browsing</button><a class="btn btn-primary" id="submitBtn" href="' + esc(registrationUrl()) + '" target="_blank" rel="noopener" title="Opens the Training App in a new tab. Nothing is submitted yet.">Review Selections &amp; Confirm Availability &#8599;</a>'
     : '<button type="button" class="btn btn-primary" data-close>Browse classes</button>';
 }
 
@@ -1495,8 +1502,9 @@ document.addEventListener('click', e => {
   const act = t.dataset.act;
   if (!act) return;
   const s = byKey[$('#detailDlg').dataset.key];
-  if (act === 'add') addSession(s);
-  else if (act === 'addAs'){ const r = $('#addRole').value; if (!r) return; setRole(r, {keep:true, quiet:true}); addSession(s, 'Your role is now ' + r + '. '); }
+  const added = () => { $('#detailDlg').close(); openPending(); };
+  if (act === 'add'){ if (addSession(s)) added(); }
+  else if (act === 'addAs'){ const r = $('#addRole').value; if (!r) return; setRole(r, {keep:true, quiet:true}); if (addSession(s, 'Your role is now ' + r + '. ')) added(); }
   else if (act === 'remove') removeSession(s);
   else if (act === 'switch') switchTo(s);
   else if (act === 'viewlist'){ $('#detailDlg').close(); openPending(); }
