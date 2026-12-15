@@ -119,7 +119,10 @@ src/scripts/
 [`python/learningLabExplorer/buildLearningLabExplorer.py`](python/learningLabExplorer/buildLearningLabExplorer.py) (v1.8.7) writes
 [`docs/index.html`](../../docs/index.html), the self-contained page where employees pick their role, browse classes,
 collect up to 6 sessions, and open the Training canvas app with those sessions in the URL. The page template is embedded
-in the script, so **edit the script and rerun it — never edit `docs/index.html` by hand**.
+in the script, so **edit the script and rerun it — never edit `docs/index.html` by hand**. The current page is
+**Explorer v8** (shopping-style *My Class List*, *Proceed to Checkout* that clears the list, *My Active Classes* link,
+CST/CDT times, virtual Microsoft Teams classes for building 888/999 with the optional `VirtualEvent_TeamsLink_url` link,
+and a fresh start on every visit: nothing is saved in the browser, and old `llRegistration_*` keys are deleted on load).
 
 ```powershell
 python src\scripts\python\learningLabExplorer\buildLearningLabExplorer.py

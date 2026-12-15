@@ -6,7 +6,7 @@
 #
 # Unless required by applicable law or agreed to in writing, software distributed under the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See the License for the specific language governing permissions and limitations under the License.
 #
-# Reference snapshot of the live canvas app v1.8.40 (Canvas Authoring coauthoring sync, 2026-12-15).
+# Reference snapshot of the live canvas app v1.8.42 (Canvas Authoring coauthoring sync, 2026-12-15).
 # NOT in the tracked v1.8.7 .msapp. Personal e-mail addresses replaced with placeholders. Do not pack.
 Screens:
   MyAppts:
@@ -206,7 +206,7 @@ Screens:
                   Text: |-
                     =Text(ThisItem.'Check Out From Text') & " to " & Text(ThisItem.'Check Out To Text') & " (Central)"
                     & "
-                    " & ThisItem.reservationRoom_text & " - " & ThisItem.reservationBuilding_text
+                    " & If("888" in ThisItem.reservationBuilding_text || "999" in ThisItem.reservationBuilding_text || "Virtual" in ThisItem.reservationBuilding_text, "Virtual class - Microsoft Teams (join link emailed before class)", ThisItem.reservationRoom_text & " - " & ThisItem.reservationBuilding_text)
                   VerticalAlign: =VerticalAlign.Top
                   Width: =289
                   X: =lbl_Year2.X
@@ -496,7 +496,7 @@ Screens:
                   Text: |-
                     =Text(ThisItem.'Check Out From Text') & " to " & Text(ThisItem.'Check Out To Text') & " (Central)"
                     & "
-                    " & ThisItem.reservationRoom_text & " - " & ThisItem.reservationBuilding_text
+                    " & If("888" in ThisItem.reservationBuilding_text || "999" in ThisItem.reservationBuilding_text || "Virtual" in ThisItem.reservationBuilding_text, "Virtual class - Microsoft Teams (join link emailed before class)", ThisItem.reservationRoom_text & " - " & ThisItem.reservationBuilding_text)
                   Width: =289
                   X: =lbl_Year1.X
                   Y: =lbl_Year1.Y + lbl_Year1.Height

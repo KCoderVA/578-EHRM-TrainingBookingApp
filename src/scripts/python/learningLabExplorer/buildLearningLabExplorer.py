@@ -30,7 +30,7 @@ from collections import defaultdict
 from datetime import datetime
 from pathlib import Path
 
-EXPLORER_VERSION = "v7.1"
+EXPLORER_VERSION = "v8"
 
 DEFAULT_SCHEDULE = r"src\sharePoint\list\users_MasterScheduleList\2026.12.11_User_MasterScheduleList.csv"
 DEFAULT_MASTER = r"src\sharePoint\list\masterScheduleList\local\2026.12.08_MasterScheduleList.csv"
@@ -50,6 +50,15 @@ MIME_TYPES = {".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg", 
 BLANK_IMAGE = "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7"
 
 DAY_RE = re.compile(r"^(.*?)\s*[-\u2013\u2014]\s*Day\s*(\d+)\s*$", re.I)
+
+
+def central_tz(day: datetime) -> str:
+    """CST or CDT for a date in US Central time (DST runs from the 2nd Sunday of March to the 1st Sunday of November)."""
+    march = datetime(day.year, 3, 8)
+    nov = datetime(day.year, 11, 1)
+    dst_start = march.replace(day=8 + (6 - march.weekday()) % 7)
+    dst_end = nov.replace(day=1 + (6 - nov.weekday()) % 7)
+    return "CDT" if dst_start <= day.replace(hour=0, minute=0, second=0) < dst_end else "CST"
 
 
 def find_repo_root(start: Path) -> Path:
@@ -112,7 +121,7 @@ def link_multi_day_runs(sessions: list[dict]) -> None:
 
     Day 1 starts a run. Each later day joins the closest earlier run of the same class that is still
     waiting for that day (within 7 days, preferring the same room). The page only lets people sign up
-    for Day 1; adding it puts every day of its run on the pending list. A class repeated on several
+    for Day 1; adding it puts every day of its run in My Class List. A class repeated on several
     dates without "Day N" in its name is a single-session class offered more than once, not a run.
     """
     by_series = defaultdict(list)
@@ -186,9 +195,12 @@ def build_data(schedule_path: Path, master_path: Path | None, scenario_path: Pat
                 "dow": start.strftime("%A"),
                 "stx": r["TrainingStartTime_text"].strip(),
                 "etx": r["TrainingEndTime_text"].strip(),
+                "tz": central_tz(start),
                 "dur": int((end - start).total_seconds() // 60),
                 "bn": bn, "bnum": bnum, "rn": rn, "rnum": rnum, "fl": fl, "loc": loc,
                 "virt": 1 if bnum in ("888", "999") else 0,
+                # SharePoint hyperlink exports look like "url, description"; blank until the instructor sends the link.
+                "tl": (r.get("VirtualEvent_TeamsLink_url") or "").split(", ")[0].strip() if bnum in ("888", "999") else "",
                 "cap": int(float(r["RoomCapacityMax_number"] or 0)),
                 "qty": int(float(r["RoleQTY_number"] or 0)),
                 "dt": r["TrainingCombinedDateTime_text"].strip(),
@@ -197,6 +209,9 @@ def build_data(schedule_path: Path, master_path: Path | None, scenario_path: Pat
         g["roles"].add(role_idx[r["RoleName_text"].strip()])
 
     sessions = sorted(groups.values(), key=lambda s: (s["d"], s["st"], s["sc"].lower(), s["loc"]))
+    for s in sessions:
+        if not s["tl"]:
+            del s["tl"]
     for i, s in enumerate(sessions):
         s["id"] = i
         s["roles"] = sorted(s["roles"])
@@ -313,6 +328,9 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
 <title>Learning Lab Class Registration | Edward Hines Jr. VA Hospital</title>
 <link rel="icon" type="image/png" href="__IMG_ICON__">
 <style>
@@ -370,6 +388,8 @@ body.phone .ico-phone,body:not(.phone) .ico-desk{display:none}
 .btn-primary:hover{background:var(--blue-d)}
 .btn-on-dark{background:transparent;color:#fff;border-color:rgba(255,255,255,.55)}
 .btn-on-dark:hover{background:rgba(255,255,255,.12)}
+.btn-active{background:var(--gold);border-color:var(--gold);color:var(--night)}
+.btn-active:hover{background:#ffd25e}
 .btn-remove{color:var(--danger);border-color:#e7b4b4}
 .btn-remove:hover{background:#fbeaea}
 .link{background:none;border:0;padding:0;color:var(--blue-d);text-decoration:underline;cursor:pointer;font-weight:600}
@@ -384,18 +404,16 @@ body.phone .ico-phone,body:not(.phone) .ico-desk{display:none}
 .hero-sub{margin:0 0 14px;color:#d5deea}
 .steps{display:flex;flex-wrap:wrap;gap:8px 24px;margin:0 0 16px;padding:0;list-style:none;counter-reset:step;font-size:.95rem;color:#dbe4f0}
 .steps li::before{content:counter(step);counter-increment:step;display:inline-grid;place-items:center;width:1.55em;height:1.55em;margin-right:7px;border-radius:50%;background:var(--gold);color:var(--night);font-size:.8rem;font-weight:800}
-.stats{display:flex;flex-wrap:wrap;gap:10px}
-.stat{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);border-radius:10px;padding:8px 14px;min-width:120px}
-.stat b{display:block;font-size:1.45rem;line-height:1.1}
-.stat span{font-size:.72rem;text-transform:uppercase;letter-spacing:.06em;color:#c9d3e0}
 .hero-art{display:block;height:240px;width:auto}
 
 /* quick filters */
 main{padding-bottom:36px}
-.filters{margin-top:18px;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:12px;display:grid;grid-template-columns:minmax(220px,2.4fr) repeat(4,minmax(140px,1fr)) auto;gap:10px;align-items:end}
-.field label{display:block;font-size:.78rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.4px;margin-bottom:3px}
-.field input,.field select{width:100%;padding:8px 10px;border:1px solid #aeb5bf;border-radius:7px;background:#fff;color:var(--ink);height:40px}
-.more-btn{height:40px;white-space:nowrap}
+.filters{margin-top:14px;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:8px 10px;display:flex;flex-wrap:wrap;gap:8px 10px;align-items:flex-end;width:fit-content;max-width:100%}
+.field label{display:block;font-size:.7rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.4px;margin-bottom:2px}
+.field input,.field select{width:100%;padding:4px 8px;border:1px solid #aeb5bf;border-radius:7px;background:#fff;color:var(--ink);height:34px;font-size:.9rem}
+.field-sort{width:170px}
+.field-class{width:290px;max-width:100%}
+.more-btn{height:34px;padding:4px 12px;font-size:.9rem;white-space:nowrap}
 .more-btn[aria-expanded="true"]{background:var(--blue-l);border-color:#9cbfdc}
 .active-filters{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:10px 2px 0}
 .active-filters[hidden]{display:none}
@@ -405,7 +423,7 @@ main{padding-bottom:36px}
 
 /* layout: results + collapsible filter panel */
 .layout{display:grid;grid-template-columns:minmax(0,1fr);gap:20px;align-items:start}
-.layout.with-panel{grid-template-columns:minmax(0,1fr) 340px}
+.layout.with-panel{grid-template-columns:minmax(0,1fr) 290px}
 .result-bar{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:14px 2px 2px;color:var(--muted);font-size:.92rem;flex-wrap:wrap}
 .result-bar strong{color:var(--ink)}
 .result-note{color:var(--muted);font-size:.85rem;margin:18px 2px 0}
@@ -436,6 +454,7 @@ main{padding-bottom:36px}
 .sess.cont.added{border-left-color:var(--ok)}
 .sess-when{justify-content:space-between;align-items:baseline;gap:2px 8px;flex-wrap:wrap}
 .sess-time{font-weight:700;color:var(--navy);font-size:.93rem}
+abbr.tz{text-decoration:none;font-size:.78em;font-weight:600;color:var(--muted);letter-spacing:.02em}
 .sess-len{color:var(--muted);font-size:.82rem;white-space:nowrap}
 .sess-name{font-weight:700;font-size:1.02rem;line-height:1.3}
 .sess-meta{color:var(--muted);font-size:.88rem}
@@ -453,10 +472,12 @@ main{padding-bottom:36px}
 /* filter panel */
 .panel{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);position:sticky;top:calc(var(--appbar-h) + 12px);max-height:calc(100vh - var(--appbar-h) - 24px);overflow:auto;margin-top:14px}
 .panel[hidden]{display:none}
-.panel-head{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 14px;border-bottom:1px solid var(--line);position:sticky;top:0;background:#fff;z-index:1}
+.panel{font-size:.92rem}
+.panel-head{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 12px;border-bottom:1px solid var(--line);position:sticky;top:0;background:#fff;z-index:1}
 .panel-head h2{margin:0;font-size:1.02rem;color:var(--navy)}
 .panel-head div{display:flex;align-items:center;gap:10px}
-.psec{padding:12px 14px;border-bottom:1px solid var(--line)}
+.psec{padding:9px 12px;border-bottom:1px solid var(--line)}
+.psec select{width:100%;padding:4px 8px;border:1px solid #aeb5bf;border-radius:7px;height:32px;background:#fff}
 .psec:last-child{border-bottom:0}
 .psec h3{margin:0 0 8px;font-size:.78rem;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);display:flex;justify-content:space-between;align-items:center;gap:8px}
 .psec h3 .link,.psec h3 small{font-size:.8rem;text-transform:none;letter-spacing:0}
@@ -552,8 +573,10 @@ details.wf ul{margin:8px 0 2px;padding-left:20px;columns:2 240px}
 .pend .open{background:none;border:0;padding:0;text-align:left;cursor:pointer;color:inherit}
 .pend .open > span{display:block}
 .pend .open:hover .what{text-decoration:underline}
-.next{margin-top:14px;font-size:.92rem;color:#333}
-.next ol{margin:6px 0 0;padding-left:20px}
+details.next{margin-top:14px;font-size:.92rem;color:#333;border-top:1px solid var(--line);padding-top:10px}
+details.next summary{cursor:pointer;font-weight:600;color:var(--blue-d)}
+details.next ol{margin:8px 0 0;padding-left:20px}
+.cart-total{margin-right:auto;font-weight:700;color:var(--navy)}
 
 /* footer */
 .site-footer{background:var(--night);color:#c9d3e0;border-top:4px solid var(--gold);font-size:.92rem;margin-top:12px}
@@ -569,7 +592,8 @@ details.wf ul{margin:8px 0 2px;padding-left:20px;columns:2 240px}
 .foot-btn:hover{filter:brightness(1.06)}
 .team-logo{display:block;width:230px;height:auto;margin:2px 0 12px}
 .fine{font-size:.82rem;color:#9fb0c5}
-.foot-bottom{border-top:1px solid rgba(255,255,255,.12);padding-top:14px;padding-bottom:18px;display:flex;flex-wrap:wrap;gap:8px 28px;justify-content:space-between;font-size:.8rem;color:#9fb0c5}
+.foot-bottom{border-top:1px solid rgba(255,255,255,.12);padding-top:14px;padding-bottom:18px;display:flex;flex-wrap:wrap;gap:8px 28px;justify-content:space-between;align-items:center;font-size:.8rem;color:#9fb0c5}
+.foot-view{padding:5px 10px;font-size:.8rem}
 
 /* toast */
 .toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(30px);opacity:0;background:#1b1b1b;color:#fff;padding:10px 16px;border-radius:8px;box-shadow:0 6px 20px rgba(0,0,0,.3);transition:.25s;z-index:50;max-width:calc(100vw - 32px);pointer-events:none}
@@ -582,9 +606,6 @@ details.wf ul{margin:8px 0 2px;padding-left:20px;columns:2 240px}
 @container page (max-width:1000px){
   .layout.with-panel{grid-template-columns:minmax(0,1fr)}
   .panel{position:static;max-height:none;order:-1}
-  .filters{grid-template-columns:repeat(3,minmax(0,1fr))}
-  .filters .field-search{grid-column:1/-1}
-  .more-btn{grid-column:auto}
 }
 @container page (max-width:760px){
   .hero-art{height:180px}
@@ -600,9 +621,9 @@ details.wf ul{margin:8px 0 2px;padding-left:20px;columns:2 240px}
   .hero-text{padding-bottom:6px}
   .hero-art{height:auto;width:100%;max-width:270px;justify-self:center}
   .steps{flex-direction:column;gap:6px}
-  .stat{min-width:0;flex:1 1 40%}
-  .filters{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .more-btn{grid-column:1/-1}
+  .filters{width:100%}
+  .field-sort,.field-class{width:100%}
+  .more-btn{width:100%}
   .list{grid-template-columns:minmax(0,1fr)}
   .foot-grid{grid-template-columns:minmax(0,1fr);gap:22px}
 }
@@ -650,12 +671,10 @@ details.wf ul{margin:8px 0 2px;padding-left:20px;columns:2 240px}
     <div class="appbar-title"><strong>Learning Lab Class Registration</strong><span id="appbarSub"></span></div>
     <div class="appbar-actions">
       <button type="button" class="btn btn-on-dark role-chip" id="roleChip">Choose your role</button>
-      <button type="button" class="btn btn-on-dark" id="viewBtn" aria-pressed="false">
-        <svg class="ico ico-phone" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/></svg>
-        <svg class="ico ico-desk" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="2" y="4" width="20" height="13" rx="2"/><path d="M8 21h8M12 17v4"/></svg>
-        <span class="view-label" id="viewLabel">Phone view</span>
-      </button>
-      <button type="button" class="btn btn-primary" id="pendingBtn">My pending list <span class="count" id="pendingCount">0/6</span></button>
+      <a class="btn btn-active" id="activeBtn" href="#" target="_blank" rel="noopener" title="Opens the Training App home screen in a new tab, where you can see and cancel your registrations">My Active Classes &#8599;</a>
+      <button type="button" class="btn btn-primary" id="pendingBtn">
+        <svg class="ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11"/><path d="M4 6l1 1 2-2M4 12l1 1 2-2M4 18l1 1 2-2"/></svg>
+        My Class List <span class="count" id="pendingCount">0/6</span></button>
     </div>
   </div>
 </header>
@@ -668,11 +687,10 @@ details.wf ul{margin:8px 0 2px;padding-left:20px;columns:2 240px}
       <p class="hero-sub" id="heroSub">Edward Hines Jr. VA Hospital</p>
       <ol class="steps" aria-label="How registration works">
         <li>Choose your EHRM role</li>
-        <li>Add up to 6 class sessions to your pending list</li>
-        <li>Select <strong>Review Selections &amp; Confirm Availability</strong> &ndash; the Training App opens and checks your seats</li>
-        <li>Press <strong>SUBMIT</strong> in the Training App &ndash; you are not registered until you see its confirmation screen</li>
+        <li>Add up to 6 classes to <strong>My Class List</strong></li>
+        <li>Open My Class List and select <strong>Proceed to Checkout</strong></li>
+        <li>Finish checkout in the Training App by pressing <strong>SUBMIT</strong></li>
       </ol>
-      <div class="stats" id="stats"></div>
     </div>
     <img class="hero-art" src="__IMG_HERO__" width="345" height="240" alt="Race into the future: Federal EHR at Edward Hines Jr. VA Hospital, with the cheetah mascot sprinting in a racing suit">
   </div>
@@ -680,38 +698,17 @@ details.wf ul{margin:8px 0 2px;padding-left:20px;columns:2 240px}
 
 <main class="wrap" id="main">
   <section class="filters" aria-label="Find a class">
-    <div class="field field-search">
-      <label for="q">Search</label>
-      <input id="q" type="search" placeholder="Class name, topic, workflow, or room" autocomplete="off">
-    </div>
-    <div class="field">
-      <label for="fDate">Date</label>
-      <select id="fDate"><option value="">All dates</option></select>
-    </div>
-    <div class="field">
-      <label for="fLoc">Location</label>
-      <select id="fLoc">
-        <option value="">All locations</option>
-        <option value="person">In person (Building 20)</option>
-        <option value="virtual">Virtual</option>
-      </select>
-    </div>
-    <div class="field">
-      <label for="fTod">Time of day</label>
-      <select id="fTod">
-        <option value="">Any time</option>
-        <option value="am">Morning (before noon)</option>
-        <option value="pm">Afternoon (noon &ndash; 5 PM)</option>
-        <option value="eve">Evening (after 5 PM)</option>
-      </select>
-    </div>
-    <div class="field">
+    <div class="field field-sort">
       <label for="fSort">Sort by</label>
-      <select id="fSort">
+      <select id="fSort" autocomplete="off">
         <option value="date">Date and time</option>
         <option value="name">Class name (A&ndash;Z)</option>
         <option value="loc">Location</option>
       </select>
+    </div>
+    <div class="field field-class">
+      <label for="fClass">Class</label>
+      <select id="fClass" autocomplete="off"><option value="">All classes</option></select>
     </div>
     <button type="button" class="btn more-btn" id="moreBtn" aria-expanded="false" aria-controls="panel">
       <svg class="ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="18" r="2"/></svg>
@@ -727,13 +724,21 @@ details.wf ul{margin:8px 0 2px;padding-left:20px;columns:2 240px}
         <button type="button" class="link" id="clearFilters" hidden>Clear all filters</button>
       </div>
       <div id="results" tabindex="-1"></div>
-      <p class="result-note">Class times and rooms can change. Seats are shared by everyone in the classroom, whatever their role, and are checked live in the Training App before you submit.</p>
+      <p class="result-note">All times are Central Time (CST/CDT). Class times and rooms can change. Open seats are checked in the Training App when you check out.</p>
     </div>
 
     <aside class="panel" id="panel" aria-label="More filters" hidden>
       <div class="panel-head">
         <h2>More filters</h2>
         <div><button type="button" class="link" id="panelReset">Reset all</button><button type="button" class="x" id="panelClose" aria-label="Hide more filters">&times;</button></div>
+      </div>
+      <div class="psec">
+        <h3><label for="fLoc">Location</label> <button type="button" class="link" data-reset="loc">Clear</button></h3>
+        <select id="fLoc" autocomplete="off">
+          <option value="">In person and virtual</option>
+          <option value="person">In person (Building 20)</option>
+          <option value="virtual">Virtual (Microsoft Teams)</option>
+        </select>
       </div>
       <div class="psec">
         <h3>Calendar <button type="button" class="link" data-reset="when">Clear</button></h3>
@@ -756,10 +761,10 @@ details.wf ul{margin:8px 0 2px;padding-left:20px;columns:2 240px}
       </div>
       <div class="psec opts">
         <h3>Options</h3>
-        <label class="check"><input type="checkbox" data-opt="multiOnly"> Multi-day classes only</label>
-        <label class="check"><input type="checkbox" data-opt="repeatOnly"> Classes offered on more than one date</label>
-        <label class="check"><input type="checkbox" data-opt="hideClash"> Hide sessions that overlap my pending list</label>
-        <label class="check"><input type="checkbox" data-opt="hidePending"> Hide classes already on my pending list</label>
+        <label class="check"><input type="checkbox" autocomplete="off" data-opt="multiOnly"> Multi-day classes only</label>
+        <label class="check"><input type="checkbox" autocomplete="off" data-opt="repeatOnly"> Classes offered on more than one date</label>
+        <label class="check"><input type="checkbox" autocomplete="off" data-opt="hideClash"> Hide sessions that overlap My Class List</label>
+        <label class="check"><input type="checkbox" autocomplete="off" data-opt="hidePending"> Hide classes already in My Class List</label>
       </div>
     </aside>
   </div>
@@ -788,11 +793,12 @@ details.wf ul{margin:8px 0 2px;padding-left:20px;columns:2 240px}
     <section aria-labelledby="fHow">
       <h2 id="fHow">How registration works</h2>
       <ol>
-        <li><strong>On this page:</strong> choose your EHRM role, then add up to 6 class sessions to your pending list.</li>
-        <li>Select <strong>Review Selections &amp; Confirm Availability</strong>. The Training App opens with your sessions filled in and checks that each one still has an open seat.</li>
-        <li><strong>In the Training App:</strong> accept the agreement, review your sessions, and press <strong>SUBMIT</strong>. Your requests are sent for approval only when the app shows its confirmation screen.</li>
+        <li><strong>Shop:</strong> choose your EHRM role, then add up to 6 classes to <strong>My Class List</strong>.</li>
+        <li><strong>Check out:</strong> open My Class List and select <strong>Proceed to Checkout</strong>. The Training App opens with your classes filled in and checks for open seats.</li>
+        <li><strong>Finish:</strong> in the Training App, accept the agreement, review your classes, and press <strong>SUBMIT</strong>. You are registered when the app shows its confirmation screen.</li>
       </ol>
-      <p class="fine" style="margin-top:10px">This page does not register you. Your pending list is saved only in this browser, and nothing is sent until you press SUBMIT in the Training App.</p>
+      <p class="fine" style="margin-top:10px">Already registered? Select <strong>My Active Classes</strong> at the top of this page to see or cancel your classes in the Training App.</p>
+      <p class="fine" style="margin-top:6px">Need step-by-step help with pictures? <a href="userGuides/" target="_blank" rel="noopener">Read the registration user guide</a>.</p>
     </section>
     <section aria-labelledby="fAbout">
       <h2 id="fAbout" class="sr-only">About this tool</h2>
@@ -801,6 +807,7 @@ details.wf ul{margin:8px 0 2px;padding-left:20px;columns:2 240px}
       <p class="fine">Developer: Kyle J. Coder, Health Informatics</p>
       <ul class="plain">
         <li><a id="footApp" href="#" target="_blank" rel="noopener">Open the Training App</a></li>
+        <li><a href="userGuides/" target="_blank" rel="noopener">Registration user guide</a></li>
         <li><a href="https://github.com/KCoderVA/578-EHRM-TrainingBookingApp" target="_blank" rel="noopener">Project source code (GitHub)</a></li>
         <li><a href="https://github.com/KCoderVA/578-EHRM-TrainingBookingApp/blob/main/LICENSE" target="_blank" rel="noopener">Apache 2.0 License</a></li>
       </ul>
@@ -808,6 +815,11 @@ details.wf ul{margin:8px 0 2px;padding-left:20px;columns:2 240px}
   </div>
   <div class="wrap foot-bottom">
     <span id="footStats"></span>
+    <button type="button" class="btn btn-on-dark foot-view" id="viewBtn" aria-pressed="false">
+      <svg class="ico ico-phone" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/></svg>
+      <svg class="ico ico-desk" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="2" y="4" width="20" height="13" rx="2"/><path d="M8 21h8M12 17v4"/></svg>
+      <span class="view-label" id="viewLabel">Phone view</span>
+    </button>
     <span><a href="https://www.va.gov/hines-health-care/" target="_blank" rel="noopener">Edward Hines Jr. VA Hospital</a> &middot; 5000 S. 5th Avenue, Hines, IL 60141 &middot; <a href="https://www.va.gov/" target="_blank" rel="noopener">U.S. Department of Veterans Affairs</a></span>
   </div>
 </footer>
@@ -853,12 +865,12 @@ details.wf ul{margin:8px 0 2px;padding-left:20px;columns:2 240px}
   </div>
 </dialog>
 
-<!-- Pending list -->
+<!-- My Class List -->
 <dialog id="pendingDlg" aria-labelledby="pendingTitle">
   <div class="dlg">
     <div class="dlg-head">
       <div>
-        <h2 id="pendingTitle">My pending list</h2>
+        <h2 id="pendingTitle">My Class List</h2>
         <p id="pendingSub"></p>
       </div>
       <button type="button" class="x" data-close aria-label="Close">&times;</button>
@@ -906,8 +918,23 @@ const plural = (n, w, p) => n + ' ' + (n === 1 ? w : (p || w + 's'));
 const toggleIn = (set, v) => { if (set.has(v)) set.delete(v); else set.add(v); };
 const byRoom = (a, b) => a.localeCompare(b, undefined, {numeric:true});
 function toast(msg){ const t = $('#toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove('show'), 3600); }
-function store(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch(e){} }
-function recall(k){ try { return JSON.parse(localStorage.getItem(k)); } catch(e){ return null; } }
+// Every visit starts fresh: choices live in memory only and are gone when the page closes or reloads.
+const MEM = new Map();
+function store(k, v){ MEM.set(k, JSON.stringify(v)); }
+function recall(k){ try { return MEM.has(k) ? JSON.parse(MEM.get(k)) : null; } catch(e){ return null; } }
+// Removes choices that versions up to v7.1 saved in the browser. Only this page's keys: other kcoderva.github.io pages share the same storage.
+function purgeSaved(){
+  ['localStorage', 'sessionStorage'].forEach(n => { try {
+    const st = window[n];
+    for (let i = st.length - 1; i >= 0; i--) { const k = st.key(i); if (k && k.indexOf('llRegistration') === 0) st.removeItem(k); }
+  } catch(e){} });
+}
+// Undo any form values the browser restored on reload or Back.
+function resetControls(){
+  document.querySelectorAll('input[type=checkbox], input[type=radio]').forEach(el => { el.checked = false; });
+  document.querySelectorAll('input[type=search], input[type=text]').forEach(el => { el.value = ''; });
+  document.querySelectorAll('select').forEach(el => { el.selectedIndex = 0; });
+}
 
 /* ---------- data model ---------- */
 const ROLES = DATA.roles, S = DATA.sessions, DESC = DATA.desc, META = DATA.meta;
@@ -916,14 +943,12 @@ S.forEach(s => {
   s.key = [s.sc, s.d, s.st, s.rnum].join('|');
   s.cls = s.grp || s.sc;                       // the days of a multi-day class share one class name
   s.roleNames = new Set(s.roles.map(i => ROLES[i]));
-  const d = DESC[s.sc] || {};
-  s.hay = [s.cls, s.loc, d.t || '', (d.wf || []).join(' '), d.track || '', d.svc || ''].join(' | ').toLowerCase();
-  s.hayRoles = [...s.roleNames].join(' | ').toLowerCase();
+  s.where = s.virt ? s.loc + ' \u00b7 Microsoft Teams' : s.loc;
   byKey[s.key] = s;
   if (s.runId != null) (byRun[s.runId] ||= []).push(s);
 });
-/* Multi-day classes: people sign up through Day 1 only (s.first). Adding it puts every day (s.parts) on the
-   pending list, and each day is sent to the Training App as its own session. Day 2+ sessions (s.cont) appear
+/* Multi-day classes: people sign up through Day 1 only (s.first). Adding it puts every day (s.parts) in
+   My Class List, and each day is sent to the Training App as its own session. Day 2+ sessions (s.cont) appear
    only as "continues from Day 1" cards that open the Day 1 details. */
 S.forEach(s => {
   s.parts = s.runId != null ? byRun[s.runId].slice().sort((a, b) => a.day - b.day) : [s];
@@ -934,7 +959,9 @@ S.forEach(s => {
 const ENTRIES = S.filter(s => !s.cont);
 const LENS = [['short','Up to 2 hours'], ['mid','2 to 4 hours'], ['long','More than 4 hours']];
 const lenOf = s => s.dur <= 120 ? 'short' : s.dur <= 240 ? 'mid' : 'long';
-const todOf = s => { const m = mins(s.st); return m < 720 ? 'am' : m < 1020 ? 'pm' : 'eve'; };
+// Session times are Central; tz is CST or CDT for that date.
+const tm = x => esc(x.stx) + ' &ndash; ' + esc(x.etx) + ' <abbr class="tz" title="Central Time">' + x.tz + '</abbr>';
+const tmText = x => x.stx + ' \u2013 ' + x.etx + ' ' + x.tz;
 const OPTS = { multiOnly:'Multi-day classes only', repeatOnly:'Offered on more than one date', hideClash:'Hiding overlaps with my list', hidePending:'Hiding classes on my list' };
 const cmpDate = (a, b) => a.d.localeCompare(b.d) || a.st.localeCompare(b.st) || a.cls.localeCompare(b.cls);
 const SORTS = {
@@ -945,7 +972,7 @@ const SORTS = {
 
 const state = {
   role:null, pending:[], phone:false, panel:false,
-  q:'', dates:new Set(), loc:'', tod:'', sort:'date',
+  dates:new Set(), loc:'', sort:'date',
   classes:new Set(), rooms:new Set(), lens:new Set(), dows:new Set(),
   multiOnly:false, repeatOnly:false, hideClash:false, hidePending:false
 };
@@ -990,24 +1017,24 @@ const sameClassPending = s => pendingClasses().filter(f => f !== s.first && f.cl
 function addSession(s, prefix){
   const f = s.first, add = f.parts.filter(x => !isPending(x));
   if (state.pending.length + add.length > MAX_PENDING){
-    toast('Your pending list holds up to ' + MAX_PENDING + ' sessions. Remove one, or finish registering for these in the Training App first.');
+    toast('My Class List holds up to ' + MAX_PENDING + ' sessions. Remove one, or check out the classes already in it first.');
     return false;
   }
   state.pending.push(...add.map(x => x.key)); saveState(); refresh();
-  toast((prefix || '') + (add.length > 1 ? 'Added all ' + add.length + ' days of ' + f.cls : 'Added ' + f.cls) + ' to your pending list (' + state.pending.length + ' of ' + MAX_PENDING + ').');
+  toast((prefix || '') + (add.length > 1 ? 'Added all ' + add.length + ' days of ' + f.cls : 'Added ' + f.cls) + ' to My Class List (' + state.pending.length + ' of ' + MAX_PENDING + ').');
   return true;
 }
 function removeSession(s){
   const f = s.first, drop = new Set(f.parts.map(x => x.key));
   state.pending = state.pending.filter(k => !drop.has(k)); saveState(); refresh();
-  toast(f.parts.length > 1 ? 'Removed all ' + f.parts.length + ' days of ' + f.cls + '.' : 'Removed ' + f.cls + ' from your pending list.');
+  toast(f.parts.length > 1 ? 'Removed all ' + f.parts.length + ' days of ' + f.cls + '.' : 'Removed ' + f.cls + ' from My Class List.');
 }
 function switchTo(s){
   const f = s.first;
   const freed = new Set(sameClassPending(f).flatMap(o => o.parts.map(x => x.key)));
   const keep = state.pending.filter(k => !freed.has(k));
   const add = f.parts.map(x => x.key).filter(k => !keep.includes(k));
-  if (keep.length + add.length > MAX_PENDING){ toast('Not enough room on your pending list to switch dates.'); return; }
+  if (keep.length + add.length > MAX_PENDING){ toast('Not enough room in My Class List to switch dates.'); return; }
   state.pending = keep.concat(add); saveState(); refresh();
   toast('Switched to ' + f.parts.map(x => fmtDate(x.d, true)).join(' + ') + '.');
 }
@@ -1065,7 +1092,7 @@ function buildCtx(){
   const scope = state.role == null ? [] : ENTRIES.filter(inScope);
   const offers = {}; scope.forEach(s => { offers[s.cls] = (offers[s.cls] || 0) + 1; });
   const pc = pendingClasses();
-  ctx = { scope, offers, tokens: state.q.trim().toLowerCase().split(/\s+/).filter(Boolean),
+  ctx = { scope, offers,
           pendFirst: new Set(pc.map(f => f.key)), pendCls: new Set(pc.map(f => f.cls)) };
 }
 function whenOk(s, skip){
@@ -1075,10 +1102,8 @@ function whenOk(s, skip){
 }
 // skip leaves one filter out so its own options can show how many sessions each choice would give.
 function matches(s, skip){
-  if (ctx.tokens.length){ const h = isAll() ? s.hay + ' | ' + s.hayRoles : s.hay; if (!ctx.tokens.every(w => h.includes(w))) return false; }
   if (skip !== 'when' && !whenOk(s, skip)) return false;
   if (state.loc && (state.loc === 'virtual') !== !!s.virt) return false;
-  if (state.tod && todOf(s) !== state.tod) return false;
   if (skip !== 'classes' && state.classes.size && !state.classes.has(s.cls)) return false;
   if (skip !== 'rooms' && state.rooms.size && !state.rooms.has(s.loc)) return false;
   if (skip !== 'lens' && state.lens.size && !state.lens.has(lenOf(s))) return false;
@@ -1091,14 +1116,16 @@ function matches(s, skip){
 const visibleEntries = () => ctx.scope.filter(s => matches(s)).sort(SORTS[state.sort]);
 const visibleConts = () => S.filter(s => s.cont && inScope(s) && whenOk(s) && matches(s.first, 'when'));
 function facet(skip, keyOf){ const c = {}; ctx.scope.forEach(s => { if (matches(s, skip)){ const k = keyOf(s); c[k] = (c[k] || 0) + 1; } }); return c; }
-const panelCount = () => state.classes.size + state.rooms.size + state.lens.size + state.dows.size + (state.dates.size > 1 ? 1 : 0) + Object.keys(OPTS).filter(k => state[k]).length;
-const anyFilter = () => !!(state.q.trim() || state.dates.size || state.loc || state.tod || panelCount());
+// Classes are left out: they are usually picked from the Class drop-down on the main filter bar.
+const panelCount = () => state.rooms.size + state.lens.size + state.dows.size + (state.dates.size ? 1 : 0) + (state.loc ? 1 : 0) + Object.keys(OPTS).filter(k => state[k]).length;
+const anyFilter = () => !!(state.classes.size || panelCount());
 function resetPanelFilters(){
+  state.loc = '';
   ['dates','classes','rooms','lens','dows'].forEach(k => state[k].clear());
   Object.keys(OPTS).forEach(k => { state[k] = false; });
   $('#classSearch').value = '';
 }
-function resetFilters(){ state.q = state.loc = state.tod = ''; $('#q').value = ''; resetPanelFilters(); }
+const resetFilters = resetPanelFilters;
 function pruneFilters(){
   const scope = ENTRIES.filter(inScope);
   const keep = (set, vals) => [...set].forEach(v => { if (!vals.has(v)) set.delete(v); });
@@ -1108,18 +1135,20 @@ function pruneFilters(){
 }
 function unset(f, v){
   if (f === 'opt') state[v] = false;
+  else if (f === 'loc') state.loc = '';
   else if (f === 'dows') state.dows.delete(+v);
   else state[f].delete(v);
 }
 function resetFacet(k){
   if (k === 'when'){ state.dates.clear(); state.dows.clear(); }
+  else if (k === 'loc') state.loc = '';
   else state[k].clear();
 }
 
 /* ---------- rendering ---------- */
 function refresh(){
   buildCtx();
-  renderHeader(); renderStats(); renderQuick(); renderActive(); renderList();
+  renderHeader(); renderQuick(); renderActive(); renderList();
   if (state.panel) renderPanel();
   if ($('#detailDlg').open) renderDetail(byKey[$('#detailDlg').dataset.key]);
   if ($('#pendingDlg').open) renderPending();
@@ -1131,25 +1160,13 @@ function renderHeader(){
   $('#appbarSub').textContent = state.role == null ? '' : isAll() ? 'Showing every role' : 'Role: ' + state.role;
   $('#pendingCount').textContent = state.pending.length + '/' + MAX_PENDING;
 }
-function renderStats(){
-  const ents = state.role == null ? ENTRIES : ctx.scope, days = new Set();
-  ents.forEach(s => s.parts.forEach(p => days.add(p.d)));
-  const tiles = [
-    [ents.length, hasRole() ? 'Sessions for your role' : 'Class sessions'],
-    [new Set(ents.map(s => s.cls)).size, 'Classes'],
-    [days.size, 'Class days'],
-    hasRole() ? [MAX_PENDING, 'Max per request'] : [ROLES.length, 'Roles']
-  ];
-  $('#stats').innerHTML = tiles.map(([n, l]) => '<div class="stat"><b>'+n+'</b><span>'+l+'</span></div>').join('');
-}
 function renderQuick(){
-  const dates = [...new Set(ctx.scope.map(s => s.d))].sort(), sel = $('#fDate');
-  let h = '<option value="">All dates</option>';
-  if (state.dates.size > 1) h += '<option value="__multi">' + state.dates.size + ' dates selected</option>';
-  sel.innerHTML = h + dates.map(d => '<option value="'+d+'">'+esc(fmtDate(d, true))+'</option>').join('');
-  sel.value = state.dates.size > 1 ? '__multi' : state.dates.size ? [...state.dates][0] : '';
-  $('#fLoc').value = state.loc; $('#fTod').value = state.tod; $('#fSort').value = state.sort;
-  $('#q').placeholder = isAll() ? 'Class name, topic, room, or role' : 'Class name, topic, workflow, or room';
+  const names = [...new Set(ctx.scope.map(s => s.cls))].sort((a, b) => a.localeCompare(b)), sel = $('#fClass');
+  let h = '<option value="">All classes (' + names.length + ')</option>';
+  if (state.classes.size > 1) h += '<option value="__multi">' + state.classes.size + ' classes selected</option>';
+  sel.innerHTML = h + names.map(n => '<option value="'+esc(n)+'">'+esc(n)+'</option>').join('');
+  sel.value = state.classes.size > 1 ? '__multi' : state.classes.size ? [...state.classes][0] : '';
+  $('#fLoc').value = state.loc; $('#fSort').value = state.sort;
   const n = panelCount(), badge = $('#moreCount');
   badge.textContent = n; badge.hidden = !n;
   $('#moreBtn').setAttribute('aria-expanded', String(state.panel));
@@ -1157,7 +1174,8 @@ function renderQuick(){
 }
 function renderActive(){
   const chips = [];
-  if (state.dates.size > 1) [...state.dates].sort().forEach(d => chips.push(['dates', d, fmtDate(d, true)]));
+  if (state.loc) chips.push(['loc', state.loc, state.loc === 'virtual' ? 'Virtual only' : 'In person only']);
+  [...state.dates].sort().forEach(d => chips.push(['dates', d, fmtDate(d, true)]));
   [...state.dows].sort().forEach(d => chips.push(['dows', d, DAYS[d] + 's only']));
   [...state.classes].sort().forEach(c => chips.push(['classes', c, c]));
   [...state.rooms].sort(byRoom).forEach(r => chips.push(['rooms', r, r]));
@@ -1165,7 +1183,7 @@ function renderActive(){
   Object.entries(OPTS).forEach(([k, l]) => { if (state[k]) chips.push(['opt', k, l]); });
   const box = $('#activeFilters');
   box.hidden = !chips.length;
-  box.innerHTML = chips.length ? '<span class="af-label">More filters:</span>'
+  box.innerHTML = chips.length ? '<span class="af-label">Filters:</span>'
     + chips.map(([f, v, l]) => '<button type="button" class="af-chip" data-unset="'+f+'" data-val="'+esc(v)+'" aria-label="Remove filter: '+esc(l)+'">'+esc(l)+' <span aria-hidden="true">&times;</span></button>').join('')
     + '<button type="button" class="link" data-clear>Clear all filters</button>' : '';
 }
@@ -1173,26 +1191,26 @@ function card(s, withDate){
   const added = ctx.pendFirst.has(s.key), multi = s.parts.length > 1, clash = !added && clashes(s).length;
   const tags = [];
   if (multi) tags.push('<span class="pill pill-multi">' + s.parts.length + '-day class</span>');
-  if (s.virt) tags.push('<span class="pill pill-virtual">Virtual</span>');
+  if (s.virt) tags.push('<span class="pill pill-virtual">Virtual &middot; Teams</span>');
   if (isAll()) tags.push('<span class="pill pill-roles">' + plural(s.roles.length, 'role') + '</span>');
-  if (added) tags.push('<span class="pill pill-ok">&#10003; On my pending list</span>');
-  else if (clash) tags.push('<span class="pill pill-warn">Overlaps my list</span>');
-  const later = multi ? '<span class="sess-days">' + s.parts.slice(1).map(x => '+ Day '+x.day+': '+esc(fmtDate(x.d, true))+', '+esc(x.stx)+' &ndash; '+esc(x.etx)).join('<br>') + '</span>' : '';
+  if (added) tags.push('<span class="pill pill-ok">&#10003; In My Class List</span>');
+  else if (clash) tags.push('<span class="pill pill-warn">Overlaps My Class List</span>');
+  const later = multi ? '<span class="sess-days">' + s.parts.slice(1).map(x => '+ Day '+x.day+': '+esc(fmtDate(x.d, true))+', '+tm(x)).join('<br>') + '</span>' : '';
   return '<button type="button" class="sess'+(multi ? ' multi' : '')+(added ? ' added' : '')+'" data-id="'+s.id+'">'
-    + '<span class="sess-when"><span class="sess-time">'+(withDate ? esc(fmtDate(s.d, true))+' &middot; ' : '')+(multi ? 'Day 1: ' : '')+esc(s.stx)+' &ndash; '+esc(s.etx)+'</span>'
+    + '<span class="sess-when"><span class="sess-time">'+(withDate ? esc(fmtDate(s.d, true))+' &middot; ' : '')+(multi ? 'Day 1: ' : '')+tm(s)+'</span>'
     + '<span class="sess-len">'+fmtLen(s.dur)+'</span></span>'
     + '<span class="sess-name">'+esc(s.cls)+'</span>'
-    + '<span class="sess-meta">'+esc(s.loc)+'</span>' + later
+    + '<span class="sess-meta">'+esc(s.where)+'</span>' + later
     + (tags.length ? '<span class="sess-tags">'+tags.join('')+'</span>' : '') + '</button>';
 }
 function contCard(c){
   const f = c.first, added = ctx.pendFirst.has(f.key);
   return '<button type="button" class="sess cont'+(added ? ' added' : '')+'" data-id="'+f.id+'" aria-label="'
     + esc(c.cls + ', day ' + c.day + ' of ' + f.parts.length + '. Sign up through day 1 on ' + fmtDate(f.d) + '.') + '">'
-    + '<span class="sess-when"><span class="sess-time">Day '+c.day+': '+esc(c.stx)+' &ndash; '+esc(c.etx)+'</span><span class="pill pill-multi">Day '+c.day+' of '+f.parts.length+'</span></span>'
+    + '<span class="sess-when"><span class="sess-time">Day '+c.day+': '+tm(c)+'</span><span class="pill pill-multi">Day '+c.day+' of '+f.parts.length+'</span></span>'
     + '<span class="sess-name">'+esc(c.cls)+'</span>'
-    + '<span class="sess-meta">'+esc(c.loc)+'</span>'
-    + '<span class="sess-days">'+(added ? '&#10003; On my pending list with Day 1' : 'Continues from Day 1 on '+esc(fmtDate(f.d, true))+'. Sign up through Day 1.')+'</span></button>';
+    + '<span class="sess-meta">'+esc(c.where)+'</span>'
+    + '<span class="sess-days">'+(added ? '&#10003; In My Class List with Day 1' : 'Continues from Day 1 on '+esc(fmtDate(f.d, true))+'. Sign up through Day 1.')+'</span></button>';
 }
 function renderList(){
   const box = $('#results');
@@ -1316,9 +1334,9 @@ function pickRole(r){
     roleTarget = r;
     $('#rolePick').hidden = true; $('#roleFoot').hidden = true;
     const c = $('#roleConfirm'); c.hidden = false;
-    c.innerHTML = '<div class="notice notice-warn"><strong>'+(r === ALL ? 'Showing all sessions' : 'Changing your role')+' will clear your pending list.</strong><br>'
-      + 'You have '+plural(state.pending.length, 'session')+' saved for <strong>'+esc(state.role)+'</strong>. Registrations are submitted one role at a time.'
-      + ' To keep them, finish registering for them in the Training App first (press SUBMIT there), then come back.</div>'
+    c.innerHTML = '<div class="notice notice-warn"><strong>'+(r === ALL ? 'Showing all sessions' : 'Changing your role')+' will empty My Class List.</strong><br>'
+      + 'You have '+plural(state.pending.length, 'session')+' in My Class List for <strong>'+esc(state.role)+'</strong>. You check out one role at a time.'
+      + ' To keep them, check out first (press SUBMIT in the Training App), then come back.</div>'
       + '<div class="confirm-actions"><button type="button" class="btn" id="roleKeep">Keep '+esc(state.role)+'</button>'
       + '<button type="button" class="btn btn-primary" id="roleSwitch">'+(r === ALL ? 'Show all sessions' : 'Change to '+esc(r))+' and clear my list</button></div>';
     $('#roleKeep').focus();
@@ -1333,7 +1351,7 @@ function setRole(r, opt){
   if (opt.keep) pruneFilters(); else resetFilters();
   saveState(); refresh();
   if ($('#roleDlg').open) $('#roleDlg').close();
-  if (!opt.quiet) toast((r === ALL ? 'Showing every session for every role.' : 'Showing classes for ' + r + '.') + (cleared ? ' Your pending list was cleared.' : ''));
+  if (!opt.quiet) toast((r === ALL ? 'Showing every session for every role.' : 'Showing classes for ' + r + '.') + (cleared ? ' My Class List was emptied.' : ''));
 }
 
 /* ---------- details popup ---------- */
@@ -1353,25 +1371,25 @@ function renderDetail(s){
   const clash = clashes(s), dup = added ? [] : sameClassPending(s), rooms = [...new Set(s.parts.map(x => x.loc))];
   $('#detailTitle').textContent = s.cls;
   $('#detailSub').textContent = multi ? s.parts.length + '-day class \u00b7 ' + s.parts.map(x => fmtDate(x.d, true)).join(' and ')
-                                      : fmtDate(s.d) + ' \u00b7 ' + s.stx + ' \u2013 ' + s.etx;
+                                      : fmtDate(s.d) + ' \u00b7 ' + tmText(s);
   let h = '<dl class="facts">';
-  if (multi) s.parts.forEach(x => { h += fact('Day ' + x.day, esc(fmtDate(x.d, true)) + '<br>' + esc(x.stx) + ' &ndash; ' + esc(x.etx)); });
-  else h += fact('Date', esc(fmtDate(s.d))) + fact('Time', esc(s.stx) + ' &ndash; ' + esc(s.etx));
+  if (multi) s.parts.forEach(x => { h += fact('Day ' + x.day, esc(fmtDate(x.d, true)) + '<br>' + tm(x)); });
+  else h += fact('Date', esc(fmtDate(s.d))) + fact('Time (Central)', tm(s));
   h += fact(multi ? 'Total class time' : 'Length', fmtLen(s.parts.reduce((t, x) => t + x.dur, 0)))
-    + fact('Location', rooms.map(esc).join('<br>'))
-    + fact('Classroom seats', s.cap ? s.cap + ' in total' + (s.roles.length > 1 ? ', shared by all roles' : '') : '&ndash;')
+    + fact('Location', [...new Set(s.parts.map(x => x.where))].map(esc).join('<br>'))
     + fact(isAll() ? 'Offered to' : 'Your role', isAll() ? plural(s.roles.length, 'role') : esc(state.role))
     + '</dl>';
-  if (s.roles.length > 1) h += '<div class="notice notice-info"><strong>One classroom, one instructor.</strong> '
-    + (s.cap ? 'The ' + s.cap + ' seats in this session are' : 'The seats in this session are') + ' shared by everyone attending from all '
-    + s.roles.length + ' roles it is offered to. When the room is full, no one can register, whatever their role. The Training App checks open seats live before you submit.</div>';
-  if (added) h += '<div class="notice notice-ok">&#10003; ' + (multi ? 'All ' + s.parts.length + ' days of this class are' : 'This session is') + ' on your pending list.</div>';
+  if (added) h += '<div class="notice notice-ok">&#10003; ' + (multi ? 'All ' + s.parts.length + ' days of this class are' : 'This session is') + ' in My Class List.</div>';
+  const virt = s.parts.find(x => x.virt);
+  if (virt) h += '<div class="notice notice-info"><strong>Virtual class on Microsoft Teams.</strong> '
+    + (virt.tl ? '<a href="' + esc(virt.tl) + '" target="_blank" rel="noopener">Join the Teams meeting</a> at class time. The link is also emailed to you.'
+               : 'No classroom visit is needed. Your instructor will email you the Teams &ldquo;Join meeting&rdquo; link before class.') + '</div>';
   if (multi) h += '<div class="notice notice-info"><strong>One sign-up covers all ' + s.parts.length + ' days.</strong> You sign up through Day 1, and '
-    + (s.parts.length === 2 ? 'Day 2 is' : 'Days 2&ndash;' + s.parts.length + ' are') + ' added to your pending list automatically (' + s.parts.length + ' of your ' + MAX_PENDING + ' spots). Plan to attend every day:<ul>'
-    + s.parts.map(x => '<li><strong>Day ' + x.day + ':</strong> ' + esc(fmtDate(x.d)) + ', ' + esc(x.stx) + ' &ndash; ' + esc(x.etx) + (rooms.length > 1 ? ' (' + esc(x.loc) + ')' : '') + '</li>').join('') + '</ul></div>';
+    + (s.parts.length === 2 ? 'Day 2 is' : 'Days 2&ndash;' + s.parts.length + ' are') + ' added to My Class List automatically (' + s.parts.length + ' of your ' + MAX_PENDING + ' spots). Plan to attend every day:<ul>'
+    + s.parts.map(x => '<li><strong>Day ' + x.day + ':</strong> ' + esc(fmtDate(x.d)) + ', ' + tm(x) + (rooms.length > 1 ? ' (' + esc(x.loc) + ')' : '') + '</li>').join('') + '</ul></div>';
   if (clash.length) h += '<div class="notice notice-warn"><strong>Time conflict:</strong> this overlaps with '
-    + clash.map(c => esc(c.cls) + (c.parts.length > 1 ? ' (Day ' + c.day + ')' : '') + ' on ' + esc(fmtDate(c.d, true)) + ', ' + esc(c.stx) + ' &ndash; ' + esc(c.etx)).join('; ') + ' on your pending list.</div>';
-  if (dup.length) h += '<div class="notice notice-warn">You already have <strong>' + esc(s.cls) + '</strong> on your pending list for ' + esc(dup[0].parts.map(x => fmtDate(x.d, true)).join(' + ')) + '. You can switch to this date instead.</div>';
+    + clash.map(c => esc(c.cls) + (c.parts.length > 1 ? ' (Day ' + c.day + ')' : '') + ' on ' + esc(fmtDate(c.d, true)) + ', ' + tm(c)).join('; ') + ' in My Class List.</div>';
+  if (dup.length) h += '<div class="notice notice-warn">You already have <strong>' + esc(s.cls) + '</strong> in My Class List for ' + esc(dup[0].parts.map(x => fmtDate(x.d, true)).join(' + ')) + '. You can switch to this date instead.</div>';
   h += '<section class="about"><h3>About this class</h3>';
   h += d.t ? d.t.split(/\n\n+/).map(p => '<p>' + esc(p) + '</p>').join('') : '<p class="soon">A full description for this class is coming soon.</p>';
   const track = [...new Set([d.track, d.svc].filter(Boolean))];
@@ -1388,53 +1406,43 @@ function renderDetail(s){
   let f;
   if (isAll()){
     const names = s.roles.map(i => ROLES[i]).sort((a, b) => a.localeCompare(b));
-    f = '<label class="role-inline">Your role <select id="addRole"><option value="">Choose your role&hellip;</option>'
+    f = '<label class="role-inline">Your role <select id="addRole" autocomplete="off"><option value="">Choose your role&hellip;</option>'
       + names.map(r => '<option value="' + esc(r) + '">' + esc(r) + '</option>').join('') + '</select></label>'
-      + '<button type="button" class="btn btn-primary" data-act="addAs" id="addAsBtn" disabled>Add this session to my pending list' + (multi ? ' (all ' + s.parts.length + ' days)' : '') + '</button>';
+      + '<button type="button" class="btn btn-primary" data-act="addAs" id="addAsBtn" disabled>Add to My Class List' + (multi ? ' (all ' + s.parts.length + ' days)' : '') + '</button>';
   } else if (added){
     f = '<span class="note">' + (multi ? 'Removing it removes all ' + s.parts.length + ' days.' : '') + '</span>'
-      + '<button type="button" class="btn btn-remove" data-act="remove">Remove from my pending list</button>'
-      + '<button type="button" class="btn btn-primary" data-act="viewlist">View my pending list</button>';
+      + '<button type="button" class="btn btn-remove" data-act="remove">Remove from My Class List</button>'
+      + '<button type="button" class="btn btn-primary" data-act="viewlist">View My Class List</button>';
   } else if (dup.length){
-    f = '<span class="note">Your pending list keeps one date per class.</span><button type="button" class="btn" data-close>Close</button><button type="button" class="btn btn-primary" data-act="switch">Switch to this date</button>';
+    f = '<span class="note">My Class List keeps one date per class.</span><button type="button" class="btn" data-close>Close</button><button type="button" class="btn btn-primary" data-act="switch">Switch to this date</button>';
   } else if (state.pending.length + needed > MAX_PENDING){
-    f = '<span class="note">Your pending list is full (' + state.pending.length + ' of ' + MAX_PENDING + (needed > 1 ? '; this class needs ' + needed + ' spots' : '') + '). Remove a session, or finish registering for these in the Training App first.</span>'
-      + '<button type="button" class="btn" data-act="viewlist">View my pending list</button>';
+    f = '<span class="note">My Class List is full (' + state.pending.length + ' of ' + MAX_PENDING + (needed > 1 ? '; this class needs ' + needed + ' spots' : '') + '). Remove a class, or check out first.</span>'
+      + '<button type="button" class="btn" data-act="viewlist">View My Class List</button>';
   } else {
     f = '<span class="note">' + (state.pending.length + needed) + ' of ' + MAX_PENDING + ' after adding</span><button type="button" class="btn" data-close>Close</button>'
-      + '<button type="button" class="btn btn-primary" data-act="add">Add this session to my pending list' + (needed > 1 ? ' (all ' + needed + ' days)' : '') + '</button>';
+      + '<button type="button" class="btn btn-primary" data-act="add">Add to My Class List' + (needed > 1 ? ' (all ' + needed + ' days)' : '') + '</button>';
   }
   $('#detailFoot').innerHTML = f;
 }
 
-/* ---------- pending list popup ---------- */
-let submitted = false;
-function openPending(){ submitted = false; renderPending(); const dlg = $('#pendingDlg'); showDlg(dlg); dlg.querySelector('.x').focus(); }
+/* ---------- My Class List popup (works like a shopping cart; checkout opens the Training App) ---------- */
+function openPending(){ renderPending(); const dlg = $('#pendingDlg'); showDlg(dlg); dlg.querySelector('.x').focus(); }
 function renderPending(){
   const groups = pendingClasses(), count = state.pending.length;
   $('#pendingSub').innerHTML = hasRole()
-    ? plural(count, 'session') + ' of ' + MAX_PENDING + ' &middot; Registering as <strong>' + esc(state.role) + '</strong> &middot; <button type="button" class="link" data-role-open>Change role</button>'
-    : 'You choose your role when you add your first session.';
-  if (submitted){
-    $('#pendingBody').innerHTML = '<div class="notice notice-warn"><strong>You are not registered yet. Step 2 of 2: finish in the Training App.</strong><br>'
-      + 'The Training App is opening in a new tab with your sessions filled in. It checks that each session still has an open seat.'
-      + ' Accept the agreement, review your sessions, and press <strong>SUBMIT</strong>. Your requests are sent for approval only when the app shows its confirmation screen.</div>'
-      + '<p>Did the app not open? Your browser may have blocked it. <a href="' + esc(registrationUrl()) + '" target="_blank" rel="noopener">Open the Training App again</a>.</p>'
-      + '<p>After you see the confirmation screen in the app, clear this list. You can come back any time to register for more classes, or for a different role.</p>';
-    $('#pendingFoot').innerHTML = '<button type="button" class="btn" data-act="back">Back to my list</button><button type="button" class="btn btn-primary" data-act="clear">I pressed SUBMIT in the app &ndash; clear my list</button>';
-    return;
-  }
+    ? 'Role: <strong>' + esc(state.role) + '</strong> &middot; <button type="button" class="link" data-role-open>Change role</button>'
+    : 'You choose your role when you add your first class.';
   let h;
   if (!groups.length){
-    h = '<div class="empty">Your pending list is empty.<br>Open any class and choose <strong>Add this session to my pending list</strong>.</div>';
+    h = '<div class="empty">My Class List is empty.<br>Open any class and choose <strong>Add to My Class List</strong>.</div>';
   } else {
-    h = '<div class="notice notice-warn"><strong>Not submitted yet.</strong> These sessions are only saved in this browser. To request them, select <strong>Review Selections &amp; Confirm Availability</strong>, then press <strong>SUBMIT</strong> in the Training App.</div>'
-      + '<ul class="pend">' + groups.map(f => {
-      const multi = f.parts.length > 1, rooms = [...new Set(f.parts.map(x => x.loc))];
+    h = '<ul class="pend">' + groups.map(f => {
+      const multi = f.parts.length > 1;
       return '<li><button type="button" class="open" data-id="' + f.id + '"><span class="what">' + esc(f.cls)
-        + (multi ? '<span class="pill pill-multi">' + f.parts.length + '-day class &middot; uses ' + f.parts.length + ' spots</span>' : '') + '</span>'
-        + f.parts.map(x => '<span class="when">' + (multi ? 'Day ' + x.day + ' &middot; ' : '') + esc(fmtDate(x.d, true)) + ' &middot; ' + esc(x.stx) + ' &ndash; ' + esc(x.etx) + '</span>').join('')
-        + '<span class="where">' + rooms.map(esc).join(', ') + ' &middot; ' + fmtLen(f.parts.reduce((t, x) => t + x.dur, 0)) + (multi ? ' in total' : '') + '</span></button>'
+        + (multi ? '<span class="pill pill-multi">' + f.parts.length + '-day class</span>' : '')
+        + (f.virt ? '<span class="pill pill-virtual">Virtual &middot; Teams</span>' : '') + '</span>'
+        + f.parts.map(x => '<span class="when">' + (multi ? 'Day ' + x.day + ' &middot; ' : '') + esc(fmtDate(x.d, true)) + ' &middot; ' + tm(x) + '</span>').join('')
+        + '<span class="where">' + [...new Set(f.parts.map(x => x.where))].map(esc).join(', ') + '</span></button>'
         + '<button type="button" class="btn btn-remove" data-remove="' + f.id + '" aria-label="Remove ' + esc(f.cls) + '">Remove</button></li>';
     }).join('') + '</ul>';
     const items = pendingSessions(), warn = [];
@@ -1442,15 +1450,24 @@ function renderPending(){
       if (a.first !== b.first && a.d === b.d && mins(a.st) < mins(b.et) && mins(b.st) < mins(a.et)) warn.push(esc(a.cls) + ' and ' + esc(b.cls) + ' overlap on ' + esc(fmtDate(a.d, true)) + '.');
     }));
     if (warn.length) h += '<div class="notice notice-warn" style="margin-top:12px"><strong>Please check:</strong><ul>' + warn.map(w => '<li>' + w + '</li>').join('') + '</ul></div>';
-    h += '<div class="next"><strong>What happens next</strong><ol>'
-      + '<li>Select <strong>Review Selections &amp; Confirm Availability</strong>. The Training App opens in a new tab with these sessions filled in, and checks that each one still has an open seat. Seats are shared by everyone in the classroom, whatever their role.</li>'
-      + '<li>In the app, accept the agreement, review your sessions, and press <strong>SUBMIT</strong>. <strong>You are not registered until the app shows its confirmation screen.</strong></li>'
-      + '<li>The app keeps your role as <strong>' + esc(state.role) + '</strong>. To register for a different role, come back to this page afterward.</li></ol></div>';
+    h += '<details class="next"><summary>What happens at checkout?</summary><ol>'
+      + '<li>The Training App opens in a new tab with these classes filled in, and this list empties.</li>'
+      + '<li>The app checks that each class still has an open seat.</li>'
+      + '<li>Accept the agreement, review your classes, and press <strong>SUBMIT</strong>. You are registered when the app shows its confirmation screen.</li></ol></details>';
   }
   $('#pendingBody').innerHTML = h;
   $('#pendingFoot').innerHTML = groups.length
-    ? '<button type="button" class="btn" data-close>Keep browsing</button><a class="btn btn-primary" id="submitBtn" href="' + esc(registrationUrl()) + '" target="_blank" rel="noopener" title="Opens the Training App in a new tab. Nothing is submitted yet.">Review Selections &amp; Confirm Availability &#8599;</a>'
+    ? '<span class="cart-total">' + plural(count, 'session') + ' of ' + MAX_PENDING + '</span>'
+      + '<button type="button" class="btn" data-close>Keep Browsing For More Classes</button>'
+      + '<a class="btn btn-primary" id="submitBtn" href="' + esc(registrationUrl()) + '" target="_blank" rel="noopener" title="Opens the Training App in a new tab to finish checkout">Proceed to Checkout &#8599;</a>'
     : '<button type="button" class="btn btn-primary" data-close>Browse classes</button>';
+}
+// After checkout the Training App owns the request, so the page starts fresh (the role is kept).
+function checkedOut(){
+  state.pending = []; resetFilters(); saveState(); refresh();
+  ['pendingDlg','detailDlg'].forEach(id => { const d = document.getElementById(id); if (d.open) d.close(); });
+  window.scrollTo(0, 0);
+  toast('The Training App opened in a new tab. Press SUBMIT there to finish.');
 }
 
 /* ---------- page chrome ---------- */
@@ -1470,7 +1487,7 @@ function renderFooter(){
   const classes = new Set(ENTRIES.map(s => s.cls)).size;
   $('#footStats').textContent = 'Schedule updated ' + META.updated + ' \u00b7 ' + plural(ENTRIES.length, 'class session') + ' \u00b7 '
     + plural(classes, 'class', 'classes') + ' \u00b7 ' + plural(ROLES.length, 'role') + ' \u00b7 Page ' + APP.version + ', built ' + META.built;
-  $('#footApp').href = APP.base + '?tenantId=' + APP.tenantId;
+  $('#footApp').href = $('#activeBtn').href = APP.base + '?tenantId=' + APP.tenantId;
 }
 
 /* ---------- events ---------- */
@@ -1485,7 +1502,7 @@ document.addEventListener('click', e => {
   if (t.id === 'roleSwitch'){ setRole(roleTarget); return; }
   if (t.dataset.remove != null){ removeSession(S[+t.dataset.remove]); return; }
   if (t.dataset.id != null){ openDetail(S[+t.dataset.id]); return; }
-  if (t.id === 'submitBtn'){ submitted = true; setTimeout(renderPending, 0); return; }
+  if (t.id === 'submitBtn'){ setTimeout(checkedOut, 0); return; }
   if (t.id === 'moreBtn' || t.id === 'panelClose'){ togglePanel(); return; }
   if (t.id === 'panelReset'){ resetPanelFilters(); refresh(); return; }
   if (t.id === 'viewBtn'){ state.phone = !state.phone; saveState(); applyView(); return; }
@@ -1508,8 +1525,6 @@ document.addEventListener('click', e => {
   else if (act === 'remove') removeSession(s);
   else if (act === 'switch') switchTo(s);
   else if (act === 'viewlist'){ $('#detailDlg').close(); openPending(); }
-  else if (act === 'back'){ submitted = false; renderPending(); }
-  else if (act === 'clear'){ state.pending = []; saveState(); submitted = false; refresh(); $('#pendingDlg').close(); toast('Your pending list was cleared.'); }
 });
 document.addEventListener('change', e => {
   const t = e.target;
@@ -1534,16 +1549,10 @@ $('#roleSearch').addEventListener('input', renderRoles);
 $('#roleSearch').addEventListener('keydown', e => { if (e.key === 'Enter'){ const b = $('#roleList .role-btn'); if (b){ e.preventDefault(); b.click(); } } });
 $('#roleChip').addEventListener('click', openRole);
 $('#pendingBtn').addEventListener('click', openPending);
-let qTimer;
-$('#q').addEventListener('input', e => { clearTimeout(qTimer); qTimer = setTimeout(() => { state.q = e.target.value; refresh(); }, 150); });
-$('#fDate').addEventListener('change', e => { const v = e.target.value; if (v === '__multi') return; state.dates.clear(); if (v) state.dates.add(v); refresh(); });
-$('#fLoc').addEventListener('change', e => { state.loc = e.target.value; refresh(); });
-$('#fTod').addEventListener('change', e => { state.tod = e.target.value; refresh(); });
+$('#fClass').addEventListener('change', e => { const v = e.target.value; if (v === '__multi') return; state.classes.clear(); if (v) state.classes.add(v); refresh(); });
+$('#fLoc').addEventListener('change', e => { keepFocus(() => { state.loc = e.target.value; refresh(); }); });
 $('#fSort').addEventListener('change', e => { state.sort = e.target.value; refresh(); });
 $('#classSearch').addEventListener('input', () => { if (ctx) renderClassList(); });
-document.addEventListener('keydown', e => {
-  if (e.key === '/' && !e.target.closest('input,select,textarea') && !document.querySelector('dialog[open]')){ e.preventDefault(); $('#q').focus(); }
-});
 window.addEventListener('resize', setAppbarHeight);
 if ('IntersectionObserver' in window){
   new IntersectionObserver(es => { $('#appbar').classList.toggle('scrolled', !es[0].isIntersecting); }, {rootMargin:'-80px 0px 0px 0px'}).observe($('#hero'));
@@ -1553,9 +1562,15 @@ if ('IntersectionObserver' in window){
 (function init(){
   $('#heroSub').textContent = 'Edward Hines Jr. VA Hospital \u00b7 ' + fmtDate(META.first, true) + ' \u2013 ' + fmtDate(META.last, true) + ', ' + META.last.slice(0, 4)
     + ' \u00b7 Schedule updated ' + META.updated;
+  purgeSaved();
+  if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+  if (location.search || location.hash) history.replaceState(null, '', location.pathname);
+  resetControls(); window.scrollTo(0, 0);
   loadState(); applyView(); renderFooter(); refresh();
   if (state.role == null) openRole();
 })();
+// Back/Forward can show a frozen copy of the page from the browser's memory; reload it so it starts fresh.
+window.addEventListener('pageshow', e => { if (e.persisted) location.reload(); });
 </script>
 </body>
 </html>
