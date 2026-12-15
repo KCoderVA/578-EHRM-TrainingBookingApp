@@ -18,30 +18,33 @@ git until the next Studio export refreshes [`../.msapp/`](../.msapp/) and [`../.
 > remain the canonical component source. Do not edit these snapshots to change the app; edit the app in
 > Studio (or through a coauthoring session) and refresh them from a new sync.
 
-## Files (project release v1.8.7, synced 2026-12-10)
+## Files (live app v1.8.40, synced 2026-12-15 — release v1.8.40)
 
-| File | What it contains | In the v1.8.7 export? |
+| File | What it contains | In a Studio export yet? |
 |---|---|---|
-| [`v1.8.7_App.pa.yaml`](v1.8.7_App.pa.yaml) | `App` properties, including the `App.OnStart` section that reads the Learning Lab registration page's URL parameters (`n`, then `sc`/`role`/`d`/`st`/`et`/… with `_2` … `_6` suffixes) into globals (`gblHtmlMode`, `gblHtmlRole`, `gblHtmlCount`, …) and the `colHtmlSessions` collection, and `App.StartScreen` (opens `scrnHtmlRegistration` when `src=html`). | ✅ Yes — identical to the exported `App.OnStart` apart from the e-mail redaction below. |
-| [`v1.8.7_scrnHtmlRegistration.pa.yaml`](v1.8.7_scrnHtmlRegistration.pa.yaml) | The rebuilt registration review screen the hand-off lands on (26 controls: `conHtml*`, `galHtmlSessions`, `chkHtmlAgreement`, `btnHtmlSubmit`, …). | ❌ No — the export has a different, older `scrnHtmlRegistration` (377 controls, `Bn_*` names, a 67-card form). |
-| [`v1.8.7_scrnHtmlSuccess.pa.yaml`](v1.8.7_scrnHtmlSuccess.pa.yaml) | The rebuilt confirmation screen shown after a successful submit (10 controls, `btnHtmlOk*` buttons and help links). | ❌ No — the export has a 4-control `scrnHtmlSuccess`. |
+| [`v1.8.40_App.pa.yaml`](v1.8.40_App.pa.yaml) | `App` properties: `App.OnStart` (`varRepoVersion` = `1.8.40`, Learning Lab deep-link parameter parsing into `gblHtml*` globals and `colHtmlSessions`, Central-time handling) and `App.StartScreen` (opens `scrnHtmlRegistration` when `src=html`). | ❌ Not yet: export planned for the next release (v1.9.0 / v2.0.0). |
+| [`v1.8.40_scrnHtmlRegistration.pa.yaml`](v1.8.40_scrnHtmlRegistration.pa.yaml) | Registration review screen. Includes the agreement pop-up over the loading spinner and timer, and Employee / Manager people pickers. Session cards show open seats shared across roles: the larger of the active *Desk Reservations* count for that class and start time (all roles) and the highest Taken on its `User_MasterScheduleList` role rows. Also has the *NOT SUBMITTED YET* banner, the *SUBMIT n registration request(s) now* button, the submit spinner, a final seat check at SUBMIT that writes to every role row, the DEV *Load 6 test sessions* button, and the debug panel. | ❌ Not yet. |
+| [`v1.8.40_scrnHtmlSuccess.pa.yaml`](v1.8.40_scrnHtmlSuccess.pa.yaml) | Confirmation screen: success / error outcome. Failed sessions are listed first as dark-red cards, with a failure pop-up (`conHtmlFailPop`, `varHtmlFailPopOpen`) and a red *Pick a different session* button. Also has the results spinner and timer and the two-column debug panel. | ❌ Not yet. |
+| [`v1.8.40_MyAppts.pa.yaml`](v1.8.40_MyAppts.pa.yaml) | My Appointments: *Confirm & Cancel* (`btnConfirmDelete_1`) sets `Active_choice` to false and gives one shared seat back on every role row of that class + start time. It falls back to legacy rows stored one hour later. | ❌ Not yet. |
+| [`v1.8.40_Reservation.pa.yaml`](v1.8.40_Reservation.pa.yaml) | Reservation details: both cancel buttons (`btnConfirmDelete_2`, `btnConfirmDelete_6`) give the seat back the same way as `MyAppts`. | ❌ Not yet. |
+| [`v1.8.40_ReleaseNotes.pa.yaml`](v1.8.40_ReleaseNotes.pa.yaml) | Help screen: 14-step illustrated user guide (`galHelpSteps`, `htmlHelpBody`, screenshots from GitHub Pages `userGuides/images/`), admin toggle, and `htmlText_releaseNotes` generated from the changelog. | ❌ Not yet. |
 
-Each file starts with an Apache 2.0 header comment. In `v1.8.7_App.pa.yaml`, one personal e-mail address
-inside a commented-out developer line was replaced with `first.last@va.gov`; no formula changed.
+Each file starts with an Apache 2.0 header comment. Third-party e-mail addresses that appear in formulas or
+commented developer lines were replaced with `first.last@va.gov` / `manager.name@va.gov` placeholders, so these
+copies are **reference only**; the live app keeps the real values. The `Kyle.Coder@va.gov` developer gate on
+the debug panels and DEV buttons is functional code and was left as is (remove it before production).
 
-> ⚠️ **Export status (checked 2026-12-11 against `../.unpacked/layoutSourceCode/`):** the rebuilt screens
-> above, and the clean-up described with them (deleting `Screen2`, `scrn_UserRegistration`, and `MainScreen1`;
-> compile errors 143 → 0; the `var_activeReservationsCurrentQTY_number` fix), are **not** in the v1.8.7 Studio
-> export. The export still contains all three old screens and reports `BindingErrorCount` 153. Either the
-> coauthoring edits were never saved/published, or the export came from a different copy of the app (the
-> exported `CanvasManifest` App Id also differs from v1.3.5). Keep these snapshots as the pending design until
-> the live app is confirmed and re-exported — see [`../v1.8.7_knownIssues.md`](../v1.8.7_knownIssues.md) KI-01.
+> ⚠️ **Export status (2026-12-15):** the live app is at **v1.8.40**, but the tracked `.msapp` and
+> `../.unpacked/` are still the **v1.8.7** export. Until the app is exported and unpacked
+> (`CLI-UnpackCanvasLayouts.ps1`), these snapshots are the only reviewable copy of the v1.8.9 → v1.8.40 work. The export is planned for the next release (v1.9.0 or v2.0.0).
+> The v1.8.34 and v1.8.37 snapshots were moved to the git-ignored `archive/snapshots/2026-12-15/src/powerApps/coauthoring/`.
+
 ## How the hand-off works
 
 1. An employee picks sessions on the Learning Lab class registration page
    ([`docs/index.html`](../../../docs/index.html), generated by
    [`buildLearningLabExplorer.py`](../../scripts/python/learningLabExplorer/buildLearningLabExplorer.py))
-   and selects **Submit Registration Requests**. The page opens the app with one numbered parameter set per
+   and selects **Review Selections & Confirm Availability ↗** (nothing is submitted yet). The page opens the app with one numbered parameter set per
    session (up to 6; multi-day classes send every day).
 2. `App.OnStart` turns the parameters into globals and `colHtmlSessions`; `App.StartScreen` opens
    **`scrnHtmlRegistration`**.
@@ -52,17 +55,20 @@ inside a commented-out developer line was replaced with `first.last@va.gov`; no 
 4. The screen lists every session as a card (class, day badge, date/time, location, open seats,
    description, and any warning). **Remove** drops a session (all days of a multi-day class together).
    The student must accept the Learning Lab requirements before **Submit** is enabled.
-5. **Submit** writes one `Desk Reservations` row per eligible session (same columns and time-text
-   conventions as the existing `Confirm` screen), mirrors it to `backupList_DeskReservations`, and
-   updates `MasterScheduleList` capacity (`RoomCapacityTaken_number` + 1, `RoomCapacityAvailable_number`,
-   and `sessionActive_text = "FULL"` when the room fills). On success it clears the hand-off state and
-   opens **`scrnHtmlSuccess`**; on failure it shows an error and keeps the list.
+5. **Submit** (*SUBMIT n registration request(s) now*, with a spinner while saving) re-checks each session's
+   shared seats, writes one `Desk Reservations` row per eligible session, mirrors it to
+   `backupList_DeskReservations`, and updates **every** role row of that class + start time in
+   `User_MasterScheduleList` (`RoomCapacityTaken_number`, `RoomCapacityAvailable_number`) with
+   `Patch(…, ForAll(Filter(…)))`. It then opens **`scrnHtmlSuccess`**, which lists failed (full) sessions first
+   in red and opens a pop-up asking the student to pick a different session.
+6. Cancelling on `MyAppts` or `Reservation` sets `Active_choice` to false and gives the seat back on every
+   role row of that session.
 
 ## Refreshing these snapshots
 
 1. Connect a coauthoring session to the app and run `sync_canvas` into an **empty** scratch folder
    (never into this folder; the sync overwrites every file it writes).
-2. Copy `App.pa.yaml`, `scrnHtmlRegistration.pa.yaml`, and `scrnHtmlSuccess.pa.yaml` here with the
+2. Copy the changed screens (currently `App`, `MyAppts`, `Reservation`, `scrnHtmlRegistration`, `scrnHtmlSuccess`, and `ReleaseNotes`) here with the
    current project version prefix, re-add the header comment, and archive the previous copies under the
    git-ignored `archive/` folder first.
 3. After the app is saved and published in Studio, export the `.msapp` and unpack it as described in
@@ -72,4 +78,7 @@ inside a commented-out developer line was replaced with `first.last@va.gov`; no 
 
 | Version | Notes |
 |---|---|
+| v1.8.40 | Refreshed all six changed screens from the live app (sync 2026-12-15): failure pop-up and red cards on `scrnHtmlSuccess`, seat give-back on every role row from the `MyAppts` and `Reservation` cancel buttons, and `Reservation` added. Apache header restored; v1.8.34 / v1.8.37 copies archived. |
+| v1.8.37 | Added `App`, `scrnHtmlRegistration` and `MyAppts` from the live app (sync 2026-12-15): clearer final SUBMIT step, submit spinner, and room-wide shared seat counts on submit and cancel. Third-party e-mails replaced with placeholders. |
+| v1.8.34 | Refreshed from the live app (sync 2026-12-11) after the v1.8.9 → v1.8.34 coauthoring work: deep-link/timezone match fix, `scrnHtmlRegistration` and `scrnHtmlSuccess` redesigns, people pickers, debug panels, and the illustrated Help screen. Adds `ReleaseNotes.pa.yaml`; third-party e-mails replaced with placeholders. |
 | v1.8.7 | First snapshots: Learning Lab HTML hand-off (`App.OnStart` parameters, rebuilt `scrnHtmlRegistration` and `scrnHtmlSuccess`). File names and headers corrected from a mistaken `v1.3.9_` prefix; export-status column added after the v1.8.7 export showed the rebuilt screens are not in it. |

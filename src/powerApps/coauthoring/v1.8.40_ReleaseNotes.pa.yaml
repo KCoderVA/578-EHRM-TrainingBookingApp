@@ -1,0 +1,920 @@
+# Copyright 2026-12-15 Coder, Kyle J. (github.com/KCoderVA)
+#
+# Licensed under the Apache License, Version 2.0 (the "License"); you may not use this file except in compliance with the License. You may obtain a copy of the License at
+#
+#     http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software distributed under the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See the License for the specific language governing permissions and limitations under the License.
+#
+# Reference snapshot of the live canvas app v1.8.40 (Canvas Authoring coauthoring sync, 2026-12-15).
+# NOT in the tracked v1.8.7 .msapp. Personal e-mail addresses replaced with placeholders. Do not pack.
+Screens:
+  ReleaseNotes:
+    Properties:
+      Fill: =RGBA(236, 236, 236, 1)
+      Height: =Max(App.Height, App.DesignHeight)
+      Width: =Max(App.Width, App.DesignWidth)
+    Children:
+      - bgRounded_13:
+          Control: HtmlViewer
+          Properties:
+            DisabledBorderColor: =RGBA(56, 56, 56, 1)
+            Font: =Font.'Open Sans'
+            Height: |-
+              =//640
+              htmlText_userGuide.Height + 10
+            HtmlText: |-
+              =//"<div style='border-radius:10%;height:800px;width:100%;background-color:#FCFCFC'></div>"
+              "<div style='border-radius:10%;height:590px;width:100%;background-color:#FCFCFC'></div>"
+            Size: =24
+            Width: |-
+              =//610
+              htmlText_userGuide.Width + 20
+            X: |-
+              =//15
+              htmlText_userGuide.X - 20
+            Y: =htmlText_userGuide.Y - 15
+      - htmlText_userGuide:
+          Control: HtmlViewer
+          Properties:
+            DisabledBorderColor: =RGBA(56, 56, 56, 1)
+            Font: =Font.'Open Sans'
+            Height: =495
+            HtmlText: |-
+              ="<div style='font-family:Segoe UI, Arial, sans-serif; color:#1b1b1b; padding:10px; font-size:14px; line-height:1.45;'>
+
+              <h2 style='color:#005ea2; margin:0 0 2px 0;'>EHRM Learning Lab &mdash; Quick Start Guide</h2>
+              <p style='margin:0 0 14px 0; color:#3d3d3d;'>Booking a class takes about a minute. Follow the steps below. Tap <b>Help</b> at any time to come back to this guide.</p>
+
+              <div style='background:#eef5fb; border-left:4px solid #005ea2; padding:8px 12px; margin:0 0 8px 0; border-radius:4px;'>
+              <b style='color:#005ea2;'>Step 1 &mdash; Pick your role</b><br>
+              Open the <a href='https://kcoderva.github.io/578-EHRM-TrainingBookingApp/' target='_blank'>class schedule page</a>. Type part of your role name (for example Nurse or Pharmacist) and select it from the list. You will then see only the classes for that role. Not sure of your role? Select <b>Show all sessions</b>.<br>
+              <a href='https://github.com/KCoderVA/578-EHRM-TrainingBookingApp/blob/main/docs/userGuides/v0.7.4_providerUserGuide.pdf' target='_blank' style='font-size:12px; color:#005ea2;'>Click here to view advanced user guide</a>
+              </div>
+
+              <div style='background:#f4f8fc; border-left:4px solid #4f9ad6; padding:8px 12px; margin:0 0 8px 0; border-radius:4px;'>
+              <b style='color:#005ea2;'>Step 2 &mdash; Find a class</b><br>
+              The schedule is a week calendar. Use <b>Search</b>, <b>Date</b>, <b>Location</b>, <b>Time of day</b>, or <b>More filters</b> to narrow it down. Two-day classes show a Day 1 and a Day 2 card. Sign up through Day 1 and both days are added for you.<br>
+              <a href='https://github.com/KCoderVA/578-EHRM-TrainingBookingApp/blob/main/docs/userGuides/v0.7.4_providerUserGuide.pdf' target='_blank' style='font-size:12px; color:#005ea2;'>Click here to view advanced user guide</a>
+              </div>
+
+              <div style='background:#f4f8fc; border-left:4px solid #4f9ad6; padding:8px 12px; margin:0 0 8px 0; border-radius:4px;'>
+              <b style='color:#005ea2;'>Step 3 &mdash; Read the class details</b><br>
+              Select a class card to read its description, room, and open seats. Choose a date if more than one is offered, then select <b>Add this session to my pending list</b>. Nothing is booked yet.<br>
+              <a href='https://github.com/KCoderVA/578-EHRM-TrainingBookingApp/blob/main/docs/userGuides/v0.7.4_providerUserGuide.pdf' target='_blank' style='font-size:12px; color:#005ea2;'>Click here to view advanced user guide</a>
+              </div>
+
+              <div style='background:#f4f8fc; border-left:4px solid #4f9ad6; padding:8px 12px; margin:0 0 8px 0; border-radius:4px;'>
+              <b style='color:#005ea2;'>Step 4 &mdash; Send your pending list</b><br>
+              Open <b>My pending list</b> to check your picks (up to 6 sessions; a two-day class counts as 2). Remove any you don't want, then select <b>Submit Registration Requests</b>. The Training App opens in a new tab. Sign in with your VA account if asked.<br>
+              <a href='https://github.com/KCoderVA/578-EHRM-TrainingBookingApp/blob/main/docs/userGuides/v0.7.4_providerUserGuide.pdf' target='_blank' style='font-size:12px; color:#005ea2;'>Click here to view advanced user guide</a>
+              </div>
+
+              <div style='background:#f4f8fc; border-left:4px solid #4f9ad6; padding:8px 12px; margin:0 0 8px 0; border-radius:4px;'>
+              <b style='color:#005ea2;'>Step 5 &mdash; Agree to the requirements</b><br>
+              Read the Learning Lab requirements, especially the EHRM Sandbox access requirement. Select <b>I agree to the requirements</b> to continue.<br>
+              <a href='https://github.com/KCoderVA/578-EHRM-TrainingBookingApp/blob/main/docs/userGuides/v0.7.4_providerUserGuide.pdf' target='_blank' style='font-size:12px; color:#005ea2;'>Click here to view advanced user guide</a>
+              </div>
+
+              <div style='background:#f4f8fc; border-left:4px solid #4f9ad6; padding:8px 12px; margin:0 0 8px 0; border-radius:4px;'>
+              <b style='color:#005ea2;'>Step 6 &mdash; Review your sessions</b><br>
+              Each session appears as a card. A card marked in red cannot be booked and will be skipped. Select <b>Remove</b> to drop a session. Check the <b>Employee/Student</b> and <b>Manager/Supervisor</b> buttons at the top.<br>
+              <a href='https://github.com/KCoderVA/578-EHRM-TrainingBookingApp/blob/main/docs/userGuides/v0.7.4_providerUserGuide.pdf' target='_blank' style='font-size:12px; color:#005ea2;'>Click here to view advanced user guide</a>
+              </div>
+
+              <div style='background:#f4f8fc; border-left:4px solid #4f9ad6; padding:8px 12px; margin:0 0 8px 0; border-radius:4px;'>
+              <b style='color:#005ea2;'>Step 7 &mdash; Change the student or manager (optional)</b><br>
+              Booking for someone you support, or is the wrong manager shown? Select the <b>Employee/Student</b> or <b>Manager/Supervisor</b> button, type at least 3 letters of a name, and select <b>Select</b> next to the right person. Changing the student fills in that person's manager automatically.<br>
+              <a href='https://github.com/KCoderVA/578-EHRM-TrainingBookingApp/blob/main/docs/userGuides/v0.7.4_providerUserGuide.pdf' target='_blank' style='font-size:12px; color:#005ea2;'>Click here to view advanced user guide</a>
+              </div>
+
+              <div style='background:#eef7ee; border-left:4px solid #2e8540; padding:8px 12px; margin:0 0 8px 0; border-radius:4px;'>
+              <b style='color:#2e8540;'>Step 8 &mdash; Submit</b><br>
+              Select <b>SUBMIT registration request(s)</b>. A confirmation screen shows the result for each session. If a session failed (for example, the class filled up), pick a different date from the schedule page.<br>
+              <a href='https://github.com/KCoderVA/578-EHRM-TrainingBookingApp/blob/main/docs/userGuides/v0.7.4_providerUserGuide.pdf' target='_blank' style='font-size:12px; color:#005ea2;'>Click here to view advanced user guide</a>
+              </div>
+
+              <div style='background:#eef7ee; border-left:4px solid #2e8540; padding:8px 12px; margin:0 0 8px 0; border-radius:4px;'>
+              <b style='color:#2e8540;'>Step 9 &mdash; Check your confirmations</b><br>
+              You will get a <b>Teams message</b>, a <b>calendar invitation</b> in Outlook (it includes your Registration ID), and a <b>reminder email</b> one week before class. Before class, complete TMS course <b>4686318</b> (EHRM Sandbox Login and Orientation Video) and log in to the Sandbox to confirm your access.<br>
+              <a href='https://github.com/KCoderVA/578-EHRM-TrainingBookingApp/blob/main/docs/userGuides/v0.7.4_providerUserGuide.pdf' target='_blank' style='font-size:12px; color:#005ea2;'>Click here to view advanced user guide</a>
+              </div>
+
+              <div style='background:#eef7ee; border-left:4px solid #2e8540; padding:8px 12px; margin:0 0 12px 0; border-radius:4px;'>
+              <b style='color:#2e8540;'>Step 10 &mdash; View or cancel a class</b><br>
+              Select <b>Items</b> on the menu bar to open <b>My Reservations</b>. <b>Upcoming</b> shows future classes and <b>Previous</b> shows past ones. Select <b>View This</b> for details or <b>Cancel This</b> if you can't attend. For a two-day class, cancel each day.<br>
+              <a href='https://github.com/KCoderVA/578-EHRM-TrainingBookingApp/blob/main/docs/userGuides/v0.7.4_providerUserGuide.pdf' target='_blank' style='font-size:12px; color:#005ea2;'>Click here to view advanced user guide</a>
+              </div>
+
+              <h3 style='color:#005ea2; margin:14px 0 4px 0;'>Handy tips</h3>
+              <ul style='margin:0 0 8px 0; padding-left:18px;'>
+              <li><b>Nothing is booked</b> until you select <b>SUBMIT</b>.</li>
+              <li><b>Booking in this app:</b> on the <b>Home</b> screen, select <b>+ NEW</b> to book one class at a time.</li>
+              <li><b>Made a mistake?</b> Use <b>Back</b> or <b>Remove</b> before you submit.</li>
+              </ul>
+
+              <h3 style='color:#005ea2; margin:14px 0 4px 0;'>Need help?</h3>
+              <ul style='margin:0 0 8px 0; padding-left:18px;'>
+              <li>Clinical Informatics help line: <b>(708) 202-2777</b></li>
+              <li>Email: <a href='mailto:VHAHINInformaticsTrainingAndSupport@va.gov' target='_blank'>VHAHINInformaticsTrainingAndSupport@va.gov</a></li>
+              <li>Can't sign in to the Sandbox? Email the <a href='mailto:VAEHRMSandbox@va.gov' target='_blank'>VA EHRM Sandbox team</a>.</li>
+              </ul>
+
+              <p style='margin:10px 0 0 0; font-size:12px; color:#6b6b6b;'>EHRM Training &amp; Booking App &middot; Edward Hines Jr. VA Hospital (Station 578) &middot; VISN 12</p>
+
+              </div>"
+
+
+
+              //KYLE: Removed this previous HTML Text content with v1.8.35:
+              /*
+                  "<div style='font-family:Segoe UI, Arial, sans-serif; color:#1b1b1b; padding:10px; font-size:14px; line-height:1.45;'>
+
+                      <h2 style='color:#005ea2; margin:0 0 2px 0;'>EHRM Learning Lab &mdash; Quick Start Guide</h2>
+                      <p style='margin:0 0 14px 0; color:#3d3d3d;'>Registering for a training session takes about a minute. Follow the steps below. You can tap <b>Help</b> at any time to come back to this guide.</p>
+
+                      <div style='background:#eef5fb; border-left:4px solid #005ea2; padding:8px 12px; margin:0 0 8px 0; border-radius:4px;'>
+                      <span style='display:inline-block; background:#005ea2; color:#ffffff; border-radius:50%; width:22px; height:22px; text-align:center; line-height:22px; font-weight:bold; margin-right:6px;'>1</span>
+                      <b style='color:#005ea2;'>From the app's 'HOME' screen/dashboard:</b><br>
+                      This is the app's landing page & home screen. To start a new registration, tap the <b>+ NEW</b> button to begin a new request...
+                      </div>
+
+                      <div style='background:#f4f8fc; border-left:4px solid #4f9ad6; padding:8px 12px; margin:0 0 8px 0; border-radius:4px;'>
+                      <span style='display:inline-block; background:#4f9ad6; color:#ffffff; border-radius:50%; width:22px; height:22px; text-align:center; line-height:22px; font-weight:bold; margin-right:6px;'>2</span>
+                      <b style='color:#005ea2;'>Once you are on the 'Create a new reservation...' screen:</b><br>
+                      Search & select the person who needs training, &mdash; either <b>yourself</b>, or a <b>staff member you support</b> &mdash;, Then be sure that the <b>Manager</b> shown and <b>Service Line</b> boxes auto-populate correctly depending on the person you selected. Then, you can use the drop-down input to select the <b>training type</b> for your selected user...
+                      </div>
+
+                      <div style='background:#f4f8fc; border-left:4px solid #4f9ad6; padding:8px 12px; margin:0 0 8px 0; border-radius:4px;'>
+                      <span style='display:inline-block; background:#4f9ad6; color:#ffffff; border-radius:50%; width:22px; height:22px; text-align:center; line-height:22px; font-weight:bold; margin-right:6px;'>3</span>
+                      <b style='color:#005ea2;'>Click the <b>CONTINUE</b> button</b><br>
+                      Once your employee, manager, service line, and training type selections all look correct, click the <b>'CONTINUE'</b> to continue.
+                      </div>
+
+                      <div style='background:#f4f8fc; border-left:4px solid #4f9ad6; padding:8px 12px; margin:0 0 8px 0; border-radius:4px;'>
+                      <span style='display:inline-block; background:#4f9ad6; color:#ffffff; border-radius:50%; width:22px; height:22px; text-align:center; line-height:22px; font-weight:bold; margin-right:6px;'>4</span>
+                      <b style='color:#005ea2;'>Choose the details</b><br>
+                      Use the drop-downs to set the <b>Role</b>, <b>Scenario</b> (class), <b>Date &amp; Time</b>, and <b>Location</b> for the session. As you make a selection in each of the drop-down boxes, the next question will become visible & will automatically filter according to your previous selections.
+                      </div>
+
+                      <div style='background:#f4f8fc; border-left:4px solid #4f9ad6; padding:8px 12px; margin:0 0 8px 0; border-radius:4px;'>
+                      <span style='display:inline-block; background:#4f9ad6; color:#ffffff; border-radius:50%; width:22px; height:22px; text-align:center; line-height:22px; font-weight:bold; margin-right:6px;'>5</span>
+                      <b style='color:#005ea2;'>Click the next <b>CONTINUE</b> button</b><br>
+                      Tap <b>'CONTINUE'</b> button (which has now become selectable), to move on to the agreement page.
+                      </div>
+
+                      <div style='background:#f4f8fc; border-left:4px solid #4f9ad6; padding:8px 12px; margin:0 0 8px 0; border-radius:4px;'>
+                      <span style='display:inline-block; background:#4f9ad6; color:#ffffff; border-radius:50%; width:22px; height:22px; text-align:center; line-height:22px; font-weight:bold; margin-right:6px;'>6</span>
+                      <b style='color:#005ea2;'>Accept the terms</b><br>
+                      Read the <b>Terms &amp; Conditions</b>, then tap <b>Accept</b> to confirm.
+                      </div>
+
+                      <div style='background:#f4f8fc; border-left:4px solid #4f9ad6; padding:8px 12px; margin:0 0 8px 0; border-radius:4px;'>
+                      <span style='display:inline-block; background:#4f9ad6; color:#ffffff; border-radius:50%; width:22px; height:22px; text-align:center; line-height:22px; font-weight:bold; margin-right:6px;'>7</span>
+                      <b style='color:#005ea2;'>Review before you submit</b><br>
+                      Check everything on the summary. Need to change something? Tap <b>Back</b> to fix it &mdash; nothing is saved yet.
+                      </div>
+
+                      <div style='background:#eef7ee; border-left:4px solid #2e8540; padding:8px 12px; margin:0 0 8px 0; border-radius:4px;'>
+                      <span style='display:inline-block; background:#2e8540; color:#ffffff; border-radius:50%; width:22px; height:22px; text-align:center; line-height:22px; font-weight:bold; margin-right:6px;'>8</span>
+                      <b style='color:#2e8540;'>Submit</b><br>
+                      When everything is correct, tap <b>Submit</b> to book the session.
+                      </div>
+
+                      <div style='background:#eef7ee; border-left:4px solid #2e8540; padding:8px 12px; margin:0 0 8px 0; border-radius:4px;'>
+                      <span style='display:inline-block; background:#2e8540; color:#ffffff; border-radius:50%; width:22px; height:22px; text-align:center; line-height:22px; font-weight:bold; margin-right:6px;'>9</span>
+                      <b style='color:#2e8540;'>Confirmation</b><br>
+                      You will see a <b>success screen</b>. A <b>calendar invite</b> and a <b>confirmation email</b> are sent to you automatically.
+                      </div>
+
+                      <div style='background:#eef7ee; border-left:4px solid #2e8540; padding:8px 12px; margin:0 0 12px 0; border-radius:4px;'>
+                      <span style='display:inline-block; background:#2e8540; color:#ffffff; border-radius:50%; width:22px; height:22px; text-align:center; line-height:22px; font-weight:bold; margin-right:6px;'>10</span>
+                      <b style='color:#2e8540;'>Return to the Dashboard</b><br>
+                      Tap <b>Return to Dashboard</b> to go back to the home screen. You are all set!
+                      </div>
+
+                      <h3 style='color:#005ea2; margin:14px 0 4px 0;'>Handy tips</h3>
+                      <ul style='margin:0 0 8px 0; padding-left:18px;'>
+                      <li><b>My Items</b> &mdash; view, review, or cancel your existing reservations.</li>
+                      <li><b>Menu bar</b> &mdash; the buttons along the edge switch between the main screens.</li>
+                      <li><b>Made a mistake?</b> Use the <b>Back</b> button any time <i>before</i> you submit.</li>
+                      <li><b>Need help?</b> Contact your training POC or the app administrator.</li>
+                      </ul>
+
+                      <p style='margin:10px 0 0 0; font-size:12px; color:#6b6b6b;'>EHRM Training &amp; Booking App &middot; Edward Hines Jr. VA Hospital (Station 578) &middot; VISN 12</p>
+
+                      </div>"
+              */
+            Size: =12
+            Visible: |-
+              =If(
+                  user_isAdmin = true,
+                  false,
+                  true
+              )
+            Width: |-
+              =//560
+              Parent.Width - 50
+            X: |-
+              =//40
+              25
+            Y: |-
+              =//0
+              Image2_10.Y + Image2_10.Height + 20
+      - Image2_10:
+          Control: Image
+          Properties:
+            Height: =Tabs_11.Height
+            Image: =abstractBackground
+            ImagePosition: =ImagePosition.Fill
+            Width: =Parent.Width
+      - Rectangle2_9:
+          Control: Rectangle
+          Properties:
+            Fill: =RGBA(135, 78, 181, 0.65)
+            Height: =Image2_10.Height
+            Width: =600
+            X: =536
+      - lblSuccess_2:
+          Control: Label
+          Properties:
+            Color: =RGBA(255, 255, 255, 1)
+            FontWeight: =FontWeight.Bold
+            Height: =Image2_10.Height
+            Size: =32
+            Text: ="   Release Notes"
+            Width: =Image2_10.Width
+      - Tabs_11:
+          Control: CanvasComponent
+          ComponentName: Tabs
+          Properties:
+            Height: =120
+            HomePage: =App.ActiveScreen
+            Items: |-
+              =colMenu
+              /*Table(
+                  {
+                      Name: "Home",
+                      Icon: Icon.DetailList,
+                      Page: App.ActiveScreen,
+                      Visible:true
+                  },
+                  {
+                      Name: "Items",
+                      Icon: Icon.Bookmark,
+                      Page: App.ActiveScreen,
+                      Visible:true
+                  },
+                  {
+                      Name: "Desks",
+                      Icon: Icon.ComputerDesktop,
+                      Page: App.ActiveScreen,
+                      Visible:true
+                  },
+                  {
+                      Name: "Users",
+                      Icon: Icon.People,
+                      Page: App.ActiveScreen,
+                      Visible:true
+                  },
+                  {
+                      Name: "New",
+                      Icon: Icon.Add,
+                      Page: App.ActiveScreen,
+                      Visible:true
+                  }
+              )*/
+            Width: =600
+            X: =536
+      - htmlText_releaseNotes:
+          Control: HtmlViewer
+          Properties:
+            DisabledBorderColor: =RGBA(56, 56, 56, 1)
+            Font: =Font.'Open Sans'
+            Height: =490
+            HtmlText: |-
+              =/*
+              # ============================================================================
+              # PROPOSED Canvas App "Release Notes" — FULL CHANGELOG edition  (draft for a future v1.1.0)
+              # ----------------------------------------------------------------------------
+              # Author: Kyle J. Coder (github.com/KCoderVA) | Apache-2.0 (see root LICENSE)
+              #
+              # WHAT THIS IS:
+              #   ALTERNATIVE #2 to v1.1.0_proposedUpdatedReleaseNotes.yaml. Instead of a short,
+              #   end-user, step-by-step quick-start guide, this stand-alone `htmlViewer` control
+              #   renders the COMPLETE, verbose project CHANGELOG.md — every version entry from
+              #   [Unreleased] back to [0.0.1] — as richly-formatted HTML, for use on the in-app
+              #   `ReleaseNotes` (Help) screen.
+              #
+              #   Source of truth: the repository-root CHANGELOG.md (Keep a Changelog format,
+              #   Semantic Versioning). This is a POINT-IN-TIME rendering — re-sync it whenever
+              #   CHANGELOG.md changes. This file lives in local/ (git-ignored) for review only;
+              #   it is NOT yet wired into the live app.
+              #
+              # HOW TO USE:
+              #   1. In Power Apps Studio, open the ReleaseNotes (Help) screen.
+              #   2. Insert an HTML text control (or select the existing htmlViewer).
+              #   3. Copy the HtmlText formula below into its HtmlText property.
+              #   4. Adjust Width/Height/X/Y/Fill to fit the screen. The content is long, so
+              #      place the control inside a scrollable container (or keep AutoHeight = true
+              #      inside a vertical-scroll gallery/container).
+              #
+              # RENDERING NOTES:
+              #   * This version uses ONE <style> block (CSS classes) instead of repeating inline
+              #     styles on hundreds of list items, to keep the (already very long) formula
+              #     manageable. The Power Apps HTML text control supports <style> blocks. If your
+              #     tenant's control ever fails to honor it, the markup still degrades to clean,
+              #     readable structured HTML; you can then fall back to inline styles as done in
+              #     the companion quick-start alternative file.
+              #   * Literal double-quotes from the changelog text are encoded as &quot; so they
+              #     do not terminate the Power Apps string. Angle brackets, ampersands, arrows,
+              #     and dashes are HTML-encoded (&lt; &gt; &amp; &rarr; &mdash; &ndash;).
+              #   * Color key: Added = green, Changed = blue, Fixed = amber, Removed = red,
+              #     Notes = gray, Validation = teal; version banners = VA blue (gray = Unreleased).
+              #   * The source CHANGELOG.md is missing the "## [0.3.6]" heading for one entry
+              #     (its content sits un-headed between [0.3.7] and [0.3.5]); it is rendered here
+              #     under a [0.3.6] banner so the document does not appear broken.
+              # ============================================================================
+              htmlChangelogViewer As htmlViewer:
+                # --- Suggested layout properties (adjust to your screen) ---
+                AutoHeight: =true
+                Width: =Parent.Width - 40
+                X: =20
+                Y: =20
+                Fill: =RGBA(255, 255, 255, 1)
+                # Font/size/color are controlled by the inline <style> block in HtmlText above.
+                # NOTE: content is long — host this control inside a vertically scrollable
+                # container (or a single-column gallery) so users can scroll the full history.
+                HtmlText: |
+                  =*/
+              "<style>
+              .cl, .cl div, .cl p, .cl li, .cl h1, .cl h2, .cl h3 { font-family:'Segoe UI', Arial, sans-serif; }
+              .cl { color:#1b1b1b; padding:10px; font-size:13px; line-height:1.45; }
+              .cl h1.title { color:#005ea2; font-size:20px; margin:0 0 4px 0; }
+              .cl p.intro { color:#3d3d3d; margin:0 0 6px 0; }
+              .cl p.meta { color:#6b6b6b; font-size:12px; margin:0 0 14px 0; }
+              .cl h2.ver { color:#ffffff; background:#005ea2; padding:6px 10px; border-radius:4px; margin:20px 0 8px 0; font-size:16px; }
+              .cl h2.ver .date { font-weight:normal; font-size:13px; opacity:0.9; }
+              .cl h2.unrel { background:#6b6b6b; }
+              .cl div.note { background:#eef5fb; border-left:4px solid #4f9ad6; padding:8px 12px; margin:0 0 10px 0; border-radius:4px; color:#3d3d3d; }
+              .cl h3.sec { margin:12px 0 2px 0; font-size:12px; text-transform:uppercase; letter-spacing:0.04em; }
+              .cl h3.added { color:#2e8540; }
+              .cl h3.changed { color:#005ea2; }
+              .cl h3.fixed { color:#b8860b; }
+              .cl h3.removed { color:#b50909; }
+              .cl h3.notes { color:#6b6b6b; }
+              .cl h3.validation { color:#1a7f7f; }
+              .cl ul { margin:2px 0 10px 0; padding-left:20px; }
+              .cl ul ul { margin:3px 0 3px 0; }
+              .cl li { margin:3px 0; }
+              .cl code { background:#f0f0f0; padding:0 3px; border-radius:3px; font-family:Consolas,'Courier New',monospace; font-size:12px; color:#333333; }
+              .cl a { color:#005ea2; }
+              .cl hr { border:0; border-top:1px solid #d9d9d9; margin:16px 0; }
+              </style>
+              <div class='cl'>
+              <h1 class='title'>578 EHRM Training App &mdash; Release Notes</h1>
+              <p class='intro'>Developer-facing change history from the repository <code>CHANGELOG.md</code> (<a href='https://keepachangelog.com/en/1.0.0/'>Keep a Changelog</a> format, <a href='https://semver.org/spec/v2.0.0.html'>Semantic Versioning</a>). Project version <b>1.8.8</b>.</p>
+              <p class='meta'>Showing the newest 12 of 26 released versions. Generated 2026-12-15 by <code>Convert-ChangelogToPowerFxHtml.ps1</code>. <a href='https://github.com/KCoderVA/578-EHRM-TrainingBookingApp/blob/main/CHANGELOG.md'>Open the full CHANGELOG</a>.</p>
+              <hr/>
+              <h2 class='ver unrel'>[Unreleased]</h2>
+              <div class='note'>Next release target: <b>v1.8.34</b> (repo <code>VERSION</code> is still 1.8.8 and the README badge 1.8.7 — align both, fill the release drafts, and export/unpack the live canvas app before tagging). The live canvas app reached <b>v1.8.34</b> on 2026-12-11 through Canvas Authoring coauthoring; none of the canvas items below are in the tracked v1.8.7 <code>.msapp</code> yet. </div>
+              <h3 class='sec added'>Added</h3>
+              <ul>
+              <li><b>Canvas app (app v1.8.33 → v1.8.34) — illustrated Help screen:</b> v1.8.33 regenerated <code>htmlText_releaseNotes</code> from this changelog with the new converter. v1.8.34 expands the user tutorial on <code>ReleaseNotes</code> to <b>14 steps</b> (Welcome, the 12-step registration journey, Questions and help) with a screenshot on each step served from GitHub Pages (<code>userGuides/images/</code>), a scrollable step list, and <code>varRepoVersion</code> 1.8.34. The images only load after the public mirror (GitHub Pages) is updated.</li>
+              <li><b><code>docs/userGuides/</code></b> — new Learning Lab registration user guide: <a href='https://github.com/KCoderVA/578-EHRM-TrainingBookingApp/blob/main/docs/userGuides/v1.8.33_learningLabRegistrationGuide.md'><code>v1.8.33_learningLabRegistrationGuide.md</code></a> (repo), <a href='https://github.com/KCoderVA/578-EHRM-TrainingBookingApp/blob/main/docs/userGuides/index.html'><code>index.html</code></a> (GitHub Pages <code>/userGuides/</code>), and 13 web-sized screenshots in <code>docs/userGuides/images/</code>, walking through role choice, browsing and filtering, class details, the pending list, the hand-off to the app, the agreement, the people pickers, submitting, the success screen, the Teams chatbot confirmation, the 1-week reminder e-mail, the Outlook invite, and <i>My Reservations</i>.</li>
+              <li><b><code>assets/images/screenshots/v1.8.33_registrationGuide/</code></b> — the 13 source screenshots (other people's names and e-mail addresses redacted; unredacted originals kept only in the git-ignored <code>local/originals/</code> folder).</li>
+              <li><b><code>src/scripts/python/userGuide/buildRegistrationGuide.py</code></b> — generator that holds the guide's step text once and writes the guide markdown, the Pages HTML, the resized images, and the Power Fx <code>galHelpSteps.Items</code> / <code>htmlHelpBody.HtmlText</code> text for the Help screen (to the git-ignored <code>tmp/userGuide/</code>). Rerun it when screenshots or steps change.</li>
+              <li><b><code>.github/agents/canvasCoauthoring.agent.md</code></b> — reusable agent instructions for live canvas coauthoring on the VA / GCC network: new-machine prerequisites (winget, .NET 10 SDK for <code>dnx</code>, plugin install), the MCP <code>connect</code> / <code>sync_canvas</code> / <code>compile_canvas</code> order, the edit → push → verify loop, the rules learned from Studio crashes, recovery, and export/unpack. A copy is installed in the maintainer's user-level agent folders so other workspaces can use it.</li>
+              <li><b><code>src/powerApps/coauthoring/v1.8.34_*.pa.yaml</code></b> — refreshed reference snapshots of <code>App</code>, <code>scrnHtmlRegistration</code>, <code>scrnHtmlSuccess</code>, and (new) <code>ReleaseNotes</code> from the live v1.8.34 app; the v1.8.7 snapshots moved to the git-ignored archive.</li>
+              <li><b>Canvas app (live coauthoring, app v1.8.9 → v1.8.32) — Help screen tutorial (first version):</b> the <code>ReleaseNotes</code> (Help) screen now shows users a 9-step interactive guide (step list, Back / Next / Start over, <i>Open the schedule page</i> link) covering the Learning Lab registration page, the pending list, <code>scrnHtmlRegistration</code>, <code>scrnHtmlSuccess</code>, the in-app <i>+NEW</i> path, and help contacts. Admins still see the release notes and get a <i>Show user guide</i> toggle.</li>
+              <li><b>Canvas app — developer debug panels:</b> a developer-only (<code>Kyle.Coder@va.gov</code>) HTML panel at the bottom of <code>scrnHtmlRegistration</code> lists every deep-link parameter, global, and <code>colHtmlSessions</code> value. The matching panel on <code>scrnHtmlSuccess</code> adds a second column with the new <i>Desk Reservations</i> rows and the updated <code>User_MasterScheduleList</code> seats taken / available.</li>
+              <li><b><code>src/scripts/pwsh/repoMaintenance/Convert-ChangelogToPowerFxHtml.ps1</code></b> (link labels that contain code spans fixed 2026-12-11) — converts <code>CHANGELOG.md</code> into the Power Fx <code>HtmlText</code> formula for the Help screen's <code>htmlText_releaseNotes</code> control (newest 12 versions by default, <code>-MaxVersions 0</code> for all). It writes the formula to <code>tmp/releaseNotes/</code>, and can copy it to the clipboard (<code>-CopyToClipboard</code>) or patch a synced <code>.pa.yaml</code> (<code>-PaYamlPath</code>).</li>
+              </ul>
+              <h3 class='sec changed'>Changed</h3>
+              <ul>
+              <li><b>Canvas app — <code>scrnHtmlRegistration</code> redesign:</b> a full-screen agreement pop-up with a loading spinner and timer replaces the always-visible agreement text, so the sessions load in the background. The Employee/Student and Manager/Supervisor details are now badge buttons that open a people-picker pop-up (<code>Office365Users</code> search), which updates every target-employee and target-manager variable. Sessions show as horizontal cards, and the action button colours no longer blend into the background.</li>
+              <li><b>Canvas app — <code>scrnHtmlSuccess</code> redesign:</b> success / error icon and message chosen from the submission results, a summary of any sessions that failed, a loading spinner and timer while the SharePoint results load, and readable navigation buttons.</li>
+              </ul>
+              <h3 class='sec fixed'>Fixed</h3>
+              <ul>
+              <li><b>Canvas app — Learning Lab deep link:</b> sessions picked on the registration page now reach <code>colHtmlSessions</code> (parameter parsing in <code>App.OnStart</code>), and they match their <code>User_MasterScheduleList</code> and <i>Desk Reservations</i> rows instead of being skipped as &quot;no longer matches the current schedule&quot;. The new User Learning Lab schedule is already in Central time and is no longer shifted an extra hour.</li>
+              <li><b>Canvas app — <code>POCSUPERVISOR</code> pickers:</b> <i>Reserved By</i> defaults to the current user and <i>Manager</i> to that user's manager. Both can be searched and changed; changing the employee always refreshes the manager.</li>
+              </ul>
+              <h3 class='sec notes'>Known issues / follow-ups (found while testing on 2026-12-11)</h3>
+              <ul>
+              <li>The 1-week reminder e-mail (Power Automate flow) shows the class time as raw UTC ISO text (for example <code>2027-03-09T19:00:00Z - 2027-03-09T13:30:00Z</code>); it should be formatted in Central time.</li>
+              <li><i>My Reservations</i> (<code>MyAppts</code>) labels the new User Learning Lab classes as &quot;Super User Learning Lab&quot;.</li>
+              <li>The developer-only debug panels on <code>scrnHtmlRegistration</code> and <code>scrnHtmlSuccess</code> (gated to <code>Kyle.Coder@va.gov</code>) are still in the app; remove or hide them before production.</li>
+              <li>Help screen screenshots are served from GitHub Pages and show a blank image until the public mirror is pushed; HtmlViewer scrolling of the image pages is not yet verified at runtime.</li>
+              <li>Power Apps Studio crashed repeatedly right after large coauthoring pushes (big <code>HtmlText</code> / image blocks); the server kept every pushed version, but Save / Publish in Studio is still required.</li>
+              <li>Multi-day (Day 1 / Day 2) registrations are separate <i>Desk Reservations</i> rows, invites, and reminders; cancelling one day in <code>MyAppts</code> leaves the other. Proposed: a shared group key column written on submit and a cascade cancel (design only, not built).</li>
+              <li>The user guide does not yet include a screenshot of the app's home / landing page.</li>
+              </ul>
+              <h2 class='ver'>[1.8.7] <span class='date'>&mdash; 2026-12-11</span></h2>
+              <div class='note'>Release type: Feature (canvas app re-export v1.3.5 → v1.8.7 + Learning Lab class registration page)<br/><br/><b>Canvas re-export and Learning Lab registration release.</b> The Training canvas app is re-exported from Power Apps Studio as <b>v1.8.7</b> (was v1.3.5): Learning Lab deep-link landing screens, <code>MasterScheduleList</code> room-capacity tracking with an overbooked guard, a manager-lookup fallback, and new schedule-admin screens (20 → 28 screens). The export ships with <b>known issues</b> — <code>BindingErrorCount</code> 3 → 153, a capacity update that reads a variable that is never set, and the coauthoring rebuild of the hand-off screens is not in it (see <code>src/powerApps/v1.8.7_knownIssues.md</code>). The GitHub Pages site becomes the <b>Learning Lab class registration page</b>. A new script works around the <code>pac canvas unpack</code> <b>PA3999 <code>modernDataGrid</code></b> error, and <code>release.yml</code> no longer fails after every release. This entry <b>replaces the provisional <code>[1.3.9]</code> entry</b> (merged in PR #31, never tagged); its page, script, asset, skill, and workflow items are carried over below, and its canvas claims are corrected against the actual export. </div>
+              <h3 class='sec added'>Added</h3>
+              <ul>
+              <li><b><code>src/powerApps/.msapp/v1.8.7_578EHRMTrainingApp.msapp</code></b> — new Studio export of the canvas app (replaces <code>v1.3.5_578EHRMTrainingApp.msapp</code>), unpacked with <code>pac canvas unpack --layout SourceCode</code> (pac 2.12.2) into <code>src/powerApps/.unpacked/layoutSourceCode/</code> (new <code>v1.8.7_578EHRMTrainingApp.msapr</code> bundle and eight new screen files).</li>
+              <li><b>Canvas app — Learning Lab deep link:</b> <code>App.OnStart</code> reads the <code>src=html</code> URL parameters into <code>gblHtml*</code> globals and the <code>colHtmlSessions</code> collection (up to 6 sessions); <code>App.StartScreen</code> opens the new <code>scrnHtmlRegistration</code> screen, which leads to the new <code>scrnHtmlSuccess</code> screen. Opening the app normally is unchanged.</li>
+              <li><b>Canvas app — room capacity:</b> bookings update <code>MasterScheduleList</code> seats taken / available (<code>btnPatch_masterSchedQTYs</code>); cancelling in <code>MyAppts</code> tries to return the seat; <code>POCSUPERVISOR</code> shows an overbooked popup and &quot;ALL CLASSES FULL&quot;, hides inactive sessions, and lets one administrator account continue past a full session.</li>
+              <li><b>Canvas app — new screens:</b> <code>ManageSchedule</code> (add, edit, bulk-add, and paste <code>MasterScheduleList</code> rows) plus <code>ManageSchedule_1</code>, <code>Confirm_1</code>, <code>Screen2</code>, <code>scrn_UserRegistration</code>, and <code>MainScreen1</code> (drafts / duplicates, mostly not on the menu); seven new modern control packages (data grid, attachments, avatar, date picker, link, tab list, toggle); Office 365 Groups connector (unused).</li>
+              <li><b><code>src/powerApps/v1.8.7_diffAnalysis.md</code></b>, <b><code>v1.8.7_changeSummary.md</code></b>, <b><code>v1.8.7_knownIssues.md</code></b> (KI-01 … KI-26), <b><code>v1.8.7_recommendations.md</code></b> (R-01 … R-15) — v1.3.5 → v1.8.7 analysis set, each reconciled against the v1.3.5 documents.</li>
+              <li><b><code>src/scripts/pwsh/powerPlatform/CLI-UnpackCanvasLayouts.ps1</code></b> — unpacks the newest <code>.msapp</code> into <code>layoutSourceCode</code>, <code>layoutDefault</code>, and <code>layoutExperimental</code>. For a classic layout that fails with <code>PA3999: Unable to parse template file modernDataGrid</code> it removes the duplicate <code>disabledForFeatureGate</code> property entries from a temporary copy of <code>References\Templates.json</code> and unpacks that copy; the original <code>.msapp</code> is never changed and the patched output is review-only (never pack it).</li>
+              <li><b><code>docs/index.html</code></b> — new Learning Lab class registration page (explorer v7), replacing the standalone v5 Learning Lab Schedule Explorer. Employees pick their role in an opening dialog, then filter (search, class, date range, virtual / in person, time of day) and sort the classes offered to that role. A details dialog shows the class description (from the MasterScheduleList export), the workflows the class covers (from the national EHRM Scenario list, when listed), and every session date. <i>Add this session to my pending list</i> holds up to 6 sessions (multi-day classes add all of their days, overlapping times are flagged, and only one date per class is kept). <i>Submit Registration Requests</i> opens the Training canvas app with the same long-parameter deep link v5 used; a shorter alternate URL contract is included, commented out, directly below it. The pending list and role persist in the browser (localStorage); changing role clears the list. The v5 cart, favorites, .ics, CSV, and print features were removed. The page fills the full screen width (with a <i>Phone view</i> toggle), lays the classes out as a week calendar (one column per weekday), and keeps the simple filters on top while a collapsible <i>More filters</i> panel on the right adds a week/weekday calendar, a class checklist, rooms, class length, and options, each with live counts. <i>Show all sessions</i> clears the role so every class for every role can be browsed (a role is chosen when a session is added). Multi-day classes are signed up for through Day 1 only: Day 2 appears as a &quot;continues from Day 1&quot; card, and adding Day 1 puts every day on the pending list and in the registration link. Adds the Hines VA logo, the Federal EHR cheetah artwork, a help and contact footer (help line, training mailbox, Hines EHRM SharePoint site, Sandbox prerequisites), and a Hines Analytics credit.</li>
+              <li><b><code>src/scripts/python/learningLabExplorer/buildLearningLabExplorer.py</code></b> — standard-library Python generator that reads the schedule CSV exports and writes the self-contained page (data embedded); rerun it whenever the schedule changes (<code>--schedule</code>, <code>--master</code>, <code>--scenarios</code>, <code>--images</code>, <code>--out</code>, <code>--copy-to</code>).</li>
+              <li><b><code>assets/images/learningLabExplorer/</code></b> — web-sized copies of the Hines VA logo, the Federal EHR cheetah artwork, a VA seal favicon, and the Hines Analytics logo, embedded in the page by the generator.</li>
+              <li><b><code>assets/images/logos/Hines Analytics Logo/</code></b> — the full Hines Analytics logo set (18 PNG + 18 SVG).</li>
+              <li><b><code>src/powerApps/coauthoring/</code></b> — reference snapshots (<code>v1.8.7_App.pa.yaml</code>, <code>v1.8.7_scrnHtmlRegistration.pa.yaml</code>, <code>v1.8.7_scrnHtmlSuccess.pa.yaml</code>) of the source edited in the earlier Canvas Authoring coauthoring session, with a README. Only the <code>App.OnStart</code> / <code>StartScreen</code> changes are in the v1.8.7 export; the rebuilt screens are not (KI-01).</li>
+              </ul>
+              <h3 class='sec changed'>Changed</h3>
+              <ul>
+              <li><b><code>docs/index.html</code></b> — the GitHub Pages site now serves the class registration page instead of the v1.3.6 project overview page (the overview page remains in git history). <code>README.md</code>, <code>docs/PROJECT_STATUS.md</code>, and <code>src/scripts/README.md</code> were updated to match. Rebuilt on 2026-12-11 from <code>2026.12.11_User_MasterScheduleList.csv</code> (<code>buildLearningLabExplorer.py --schedule …</code>): the same 250 sessions, 128 classes, and 199 roles as the 12/08 export; only the page's <i>schedule updated</i> date (December 11, 2026) and build stamp change. Its play-URL app ID and deep-link parameters match the v1.8.7 export.</li>
+              <li><b><code>src/powerApps/README.md</code></b> — current release, folder tree (<code>layoutDefault/</code> regenerated with the PA3999 workaround), new <i>Unpacking (and the <code>PA3999 modernDataGrid</code> error)</i> section, <i>Learning Lab registration hand-off (v1.8.7)</i> section split into &quot;in the v1.8.7 export&quot; and &quot;pending — not in export&quot;, SharePoint import note, component history.</li>
+              <li><b><code>src/powerApps/coauthoring/</code></b> — snapshot files renamed from the mistaken <code>v1.3.9_</code> prefix to <code>v1.8.7_</code>; headers and README corrected, with an &quot;In the v1.8.7 export?&quot; column and an export-status warning.</li>
+              <li><b><code>src/scripts/README.md</code></b> — documents <code>CLI-UnpackCanvasLayouts.ps1</code> (tree, tools table, usage), adds a <code>powerapps-web.ps1</code> note (its <code>package</code> action must not pack the patched v1.8.7 <code>layoutDefault/</code>), and a v1.8.7 history row.</li>
+              <li><b><code>src/solution.xml</code></b> — <code>&lt;Version&gt;</code> 1.3.5 → 1.8.7 and the description rewritten for the v1.8.7 canvas app (edited by hand; regenerate with <code>pac solution export</code> when root components or connection references change).</li>
+              <li><b><code>.github/skills/{autonomouscanvasappchangerelease,enterprisecanvasappdiffanalysis,enterpriseprepareall,enterprisepreparecommit}/SKILL.md</code></b> — when the next version entry is written, real bullets under <code>[Unreleased]</code> (like the fixes below) are moved into it and the placeholder bullets are restored, instead of being left behind as a duplicate.</li>
+              <li><b><code>.github/skills/enterprisepreparerelease/SKILL.md</code></b> — the closing &quot;Next steps&quot; now say that <code>enterpriseCommitGuide.ps1</code> publishes the release-notes file as the GitHub Release body; the old text said to attach it to a release created by <code>release.yml</code>.</li>
+              <li><b><code>VERSION</code></b> — <code>1.3.9 → 1.8.7</code> (the provisional <code>1.3.9</code> label is retired); <code>README.md</code> badge, current versions, and repository layout, and <code>docs/PROJECT_STATUS.md</code> (status summary, known canvas issues, follow-up steps, release-history row) updated to match.</li>
+              <li><b>Release drafts</b> — <code>docs/release-notes/v1.8.7_{commitMessage,pullRequest,releaseNotes}.md</code> replace the <code>v1.3.9_*</code> drafts.</li>
+              <li><b><code>src/powerAutomate/README.md</code>, <code>src/analytics/README.md</code>, <code>src/sharePoint/README.md</code></b> — &quot;current release&quot; lines updated to v1.8.7 (components unchanged); the SharePoint deferred-schema note now lists the capacity columns the v1.8.7 app uses and points to <code>v1.8.7_knownIssues.md</code> KI-16 (the retired <code>v1.3.5_knownIssues.md</code> link is gone).</li>
+              <li><b><code>src/powerApps/.unpacked/layoutDefault/</code></b> — regenerated from the v1.8.7 <code>.msapp</code> with <code>CLI-UnpackCanvasLayouts.ps1 -Layout Default</code> (plain <code>pac</code> fails with PA3999); the v1.3.5 classic unpack is kept in the local archive. Review-only: do not <code>pac canvas pack</code> it. <code>layoutExperimental/</code> is not tracked.</li>
+              <li><b><code>.vscode/tasks.json</code>, <code>.vscode/578-EHRM-TrainingSchedulerApp.code-workspace</code></b> — the <i>Canvas: Unpack .msapp to src</i> task used flags <code>pac</code> no longer accepts (<code>--source</code>, <code>--force</code>); it now runs <code>--sources …/.unpacked/layoutSourceCode --layout SourceCode --overwrite</code>.</li>
+              </ul>
+              <h3 class='sec fixed'>Fixed</h3>
+              <ul>
+              <li><b><code>.github/workflows/release.yml</code></b> — no longer fails after every release. <code>enterpriseCommitGuide.ps1</code> publishes the release (with the hand-written notes) seconds after it pushes the tag, so the workflow's own <code>gh release create</code> failed with HTTP 422 &quot;Release.tag_name already exists&quot; (tag runs for v1.3.6, v1.3.7, and v1.3.8). The workflow now checks first and leaves an existing release unchanged, and still passes if the script publishes the release while the job runs; any other failure still fails the run.</li>
+              <li><b><code>.github/workflows/release.yml</code></b> — the job is now skipped on the public github.com mirror, which receives the same tags: the workflow's steps point the GitHub CLI at <code>va.ghe.com</code> (<code>GH_HOST</code>), so every mirror run failed with HTTP 401 &quot;Bad credentials&quot; (v1.2.7 through v1.3.8). The releases themselves were never affected.</li>
+              </ul>
+              <h3 class='sec removed'>Removed</h3>
+              <ul>
+              <li><b><code>src/powerApps/v1.3.5_{changeSummary,diffAnalysis,knownIssues,recommendations}.md</code></b> and <b><code>src/powerApps/.msapp/v1.3.5_578EHRMTrainingApp.msapp</code></b> — moved to the local archive (<code>archive/src/powerApps/v1.3.x/v1.3.5/</code>); still in git history.</li>
+              <li><b><code>docs/release-notes/v1.3.9_{commitMessage,pullRequest,releaseNotes}.md</code></b> — superseded by the v1.8.7 drafts; still in git history.</li>
+              </ul>
+              <h3 class='sec notes'>Notes</h3>
+              <ul>
+              <li><b>Release type:</b> Feature. <b>Canvas app component:</b> v1.3.5 → v1.8.7. Flows <code>AppUserList</code> v0.1.1, <code>SendReminders</code> class-confirmation v0.2.0 and Student 1-Week Reminder v1.4.0 (still in test mode), <code>CreateBackups</code> v0.1.0, <code>parseTMSReportsToSharePoint</code> v1.0.0; SharePoint v1.0.12 — unchanged.</li>
+              <li><b>Corrected from the provisional <code>[1.3.9]</code> entry:</b> it said the coauthoring session rebuilt <code>scrnHtmlRegistration</code> / <code>scrnHtmlSuccess</code>, deleted <code>Screen2</code> / <code>scrn_UserRegistration</code> / <code>MainScreen1</code>, replaced <code>var_activeReservationsCurrentQTY_number</code>, and cleared compile errors 143 → 0. <b>None of that is in the v1.8.7 export</b>: the exported <code>scrnHtmlRegistration</code> is a different 377-control screen, the three screens are still present, the undefined variable is still used, and <code>BindingErrorCount</code> is 153. Only <code>App.OnStart</code> and <code>App.StartScreen</code> match. Confirm in Studio whether the coauthoring edits were ever saved and published, then re-export (R-01).</li>
+              <li><b>Known issues needing a decision:</b> KI-01 (coauthoring work missing), KI-02 (153 binding errors), KI-03 / KI-05 (capacity defects — do not rely on <code>MasterScheduleList</code> seat counts yet), and KI-08 (a commented test line in <code>App.OnStart</code> names a VA employee; it is also in the tracked <code>.msapp</code> — remove it before the public mirror sync).</li>
+              <li><b>App Id:</b> the <code>CanvasManifest</code> App Id changed between v1.3.5 and v1.8.7 (KI-26); the play-URL app ID used by <code>docs/index.html</code> matches the export.</li>
+              <li><b>Archive copies:</b> HEAD copies of every tracked file edited, renamed, or deleted in this change set (including <code>docs/index.html</code> and the <code>v1.3.9_*</code> coauthoring snapshots) are in the local, git-ignored <code>archive/snapshots/2026-12-11/</code> with an <code>_ARCHIVE_NOTES.md</code>; the v1.3.5 canvas package, layouts, and analysis docs are in <code>archive/src/powerApps/v1.3.x/v1.3.5/</code>.</li>
+              <li><b>CI:</b> <code>powerplatform-ci.yml</code> finds the canvas source by <code>CanvasManifest.json</code> (classic layout only); with <code>layoutDefault/</code> regenerated, its canvas JSON checks keep running (replicated locally: 0 invalid files).</li>
+              <li><b>Release notes path:</b> the drafts are flat (<code>docs/release-notes/v1.8.7_releaseNotes.md</code>), so <code>.github/workflows/release.yml</code> falls back to auto-generated notes; <code>enterpriseCommitGuide.ps1</code> then applies the written notes with <code>gh release edit</code>.</li>
+              </ul>
+              <h2 class='ver'>[1.3.8] <span class='date'>&mdash; 2026-11-13</span></h2>
+              <div class='note'>Release type: Maintenance (developer-tooling reorganization and repairs + documentation)<br/><br/><b>Scripts and developer-tooling release.</b> Reorganizes <code>src/scripts/</code> into a language-first / purpose-second layout and repairs several developer scripts — most importantly, the tool-shim restore that the VS Code worktree task ran automatically no longer overwrites the whole PowerShell profile, project backups no longer re-zip every earlier backup, and the <code>pre-commit</code> hook no longer blocks commits of its own source. It also imports the canvas-app filter helper <code>CLI-FilterCanvasApps.ps1</code>, consolidates private tooling under git-ignored <code>local/</code> folders, and aligns the release documentation. No Canvas app, Power Automate flow, SharePoint schema, or solution-manifest changes. </div>
+              <h3 class='sec added'>Added</h3>
+              <ul>
+              <li><b><code>src/scripts/pwsh/powerPlatform/CLI-FilterCanvasApps.ps1</code></b> — imported from the maintainer's sibling workspace (functional code unchanged; help paths and license header adapted): lists every canvas app the signed-in user can see with ~140 Power Platform API columns (App ID, owner, latest commit message, permissions, connectors, …), filterable on any column — for example, it returns the App ID that <code>pac canvas download --name</code> needs.</li>
+              </ul>
+              <h3 class='sec changed'>Changed</h3>
+              <ul>
+              <li><b><code>src/scripts/</code> reorganized</b> language-first / purpose-second: <code>html/superUserRegistrationDashboard.html</code> (was <code>exec-dashboard-v4.html</code>; content unchanged), <code>pwsh/devEnvironment/</code> (<code>Ensure-DevProfile.ps1</code>, <code>Restore-CustomToolShims.ps1</code>), <code>pwsh/gitHooks/</code> (was <code>src/scripts/hooks/</code>), <code>pwsh/powerPlatform/</code> (<code>powerapps-web.ps1</code>, <code>CLI-FilterCanvasApps.ps1</code>), <code>pwsh/repoMaintenance/</code> (<code>backupProject.ps1</code>), and git-ignored <code>pwsh/local/</code>, <code>python/local/</code> (was <code>.py/</code>), and <code>node/local/</code> (was <code>local/.js/</code>). All scripts now find the repository root by walking up to <code>VERSION</code> + <code>.git</code>, carry the Apache 2.0 header and comment-based help, and follow the CRLF/LF and encoding conventions documented in the README.</li>
+              <li><b><code>src/scripts/pwsh/devEnvironment/Ensure-DevProfile.ps1</code></b> — now a non-blocking tool check (pwsh, git, gh, pac, python, node, 7z, code, copilot) that never prompts and always exits 0 (it runs automatically from the VS Code worktree task, including agent sessions); it loads the profile only when dot-sourced into a <code>-NoProfile</code> session, and the shim restore is opt-in (<code>-RestoreShims</code>).</li>
+              <li><b><code>src/scripts/pwsh/devEnvironment/Restore-CustomToolShims.ps1</code></b> — now maintains a delimited, script-managed block of <b>alias</b> shims (<code>Set-Alias -Name &lt;tool&gt; -Value &quot;&lt;path&gt;&quot;</code>) for installed-but-unresolvable tools (legacy user-scope and WinGet locations), converting function-style lines left in the block by earlier versions on the next run; it never touches the rest of the profile, skips tools the profile already defines, backs up before writing, supports <code>-WhatIf</code> / <code>-Remove</code>, and pauses only when double-clicked.</li>
+              <li><b><code>src/scripts/pwsh/powerPlatform/powerapps-web.ps1</code></b> — repository-root anchored (no longer depends on the current directory), reports both unpacked layouts and every <code>.msapp</code>, detects the <code>pac</code> version reliably, and mentions <code>pac canvas download</code> in the workflow help.</li>
+              <li><b><code>src/scripts/pwsh/gitHooks/pre-commit.ps1</code>, <code>pre-push.ps1</code></b> — license headers, the install wrapper for the new path, and <code>--no-verify</code> notes added; <code>pre-push</code> documents why the CHANGELOG/VERSION warning is expected between releases.</li>
+              <li><b><code>src/scripts/README.md</code></b> — rewritten for the new layout: conventions, every tracked and local-only tool, verified behaviors, related scripts that live elsewhere by design, the archive of the reorganization, and component history.</li>
+              <li><b><code>.gitignore</code></b> — ignores developer planning documents named <code>/src/scripts/*_enhancementActionPlan.md</code> (local working notes for future agent sessions) and notes that local Python tooling now lives under <code>src/scripts/python/local/</code> (the legacy <code>/src/scripts/.py/</code> rule is kept as a safety net).</li>
+              <li><b>References updated for the new paths</b> — <code>.vscode/tasks.json</code> (<i>Setup: Ensure dev profile &amp; tool shims</i> and <i>Power Apps: Status overview</i>), <code>.github/copilot-instructions.md</code> (dot-source guidance for <code>Ensure-DevProfile.ps1</code>), and <code>src/analytics/README.md</code> (status → v1.3.8 and the dashboard's new path).</li>
+              <li><b><code>VERSION</code></b> — advanced <code>1.3.7 → 1.3.8</code>.</li>
+              <li><b><code>README.md</code></b> — release badge and current versions → v1.3.8 (unchanged components marked <i>unchanged in v1.3.8</i>); new <b>License: Apache 2.0</b> and <b>GitHub Pages</b> (VA GitHub Enterprise Pages live demo) badges; <i>Scripts &amp; tools</i> bullet rewritten for the new layout; the local-only list now names <code>local/</code> folders and planning documents.</li>
+              <li><b><code>docs/PROJECT_STATUS.md</code></b> — v1.3.8 status summary (with post-release actions for maintainers) and release-history row; v1.3.7 moved to <i>Previous release</i>; scripts description and the developer-tooling roadmap item refreshed; the roadmap's link to the local-only <code>docs/local/futureEnhancementIdeas.md</code> backlog (dead on the public mirror) is now plain text.</li>
+              <li><b><code>docs/index.html</code></b> — project overview page refreshed for v1.3.8: version strings and footer, release bar, release count (26) and releases-per-month chart, tracked-file statistics (595) and composition chart, new <i>What's New in v1.3.8</i> section, scripts row and repository tree, timeline, and a developer-tooling roadmap item.</li>
+              <li><b>Release drafts</b> — rotated <code>v1.3.7_* → v1.3.8_*</code> (<code>docs/release-notes/v1.3.8_{commitMessage,pullRequest,releaseNotes}.md</code>).</li>
+              </ul>
+              <h3 class='sec fixed'>Fixed</h3>
+              <ul>
+              <li><b><code>src/scripts/pwsh/devEnvironment/Restore-CustomToolShims.ps1</code></b> — no longer <b>overwrites the entire PowerShell profile</b> with a fixed block whose hard-coded tool paths no longer exist (it previously ran automatically through <code>Ensure-DevProfile.ps1</code> on every worktree creation and ended in a blocking <code>Read-Host</code>). Its shims were also wrapper functions (<code>function 7z { &amp; &quot;…\7za.exe&quot; $Args }</code>); a wrapper passes a comma list such as <code>--json number,state,isDraft</code> on as separate arguments, so the tool rejects them (&quot;unknown arguments&quot;). Shims are now aliases, which pass arguments through unchanged.</li>
+              <li><b><code>src/scripts/pwsh/repoMaintenance/backupProject.ps1</code></b> — <code>archive/backup/</code> is now excluded (every backup used to re-zip all earlier backups); <code>archive/backup/</code> is created before the move (a missing folder used to turn the zip into a file named <code>backup</code>); the unreachable &quot;move a zip that was never created&quot; branch is gone; hidden files are included explicitly; unreadable files are skipped and listed; new <code>-DryRun</code> and <code>-DelaySeconds</code>; exit code 0/1.</li>
+              <li><b><code>src/scripts/pwsh/gitHooks/pre-commit.ps1</code></b> — no longer blocks commits of its own source (a comment ended in the very pattern the hook scans for).</li>
+              <li><b>Enterprise skills' front matter</b> — the <code>description:</code> values of <code>.github/skills/{enterprisecanvasappdiffanalysis,enterpriseprepareall,enterprisepreparecommit,enterprisepreparepr,enterprisepreparerelease}/SKILL.md</code> are now quoted; each contains <code>: </code> sequences (for example &quot;Use when: …&quot;) that strict YAML parsers reject in an unquoted value.</li>
+              <li><b><code>.github/skills/enterprisepreparepr/SKILL.md</code></b> — a checklist example pointed at the pre-v0.3.7 path <code>src/scripts/pwsh/enterpriseCommitGuide.ps1</code>; it now names <code>docs/release-notes/releaseTemplates/enterpriseCommitGuide.ps1</code>.</li>
+              </ul>
+              <h3 class='sec removed'>Removed</h3>
+              <ul>
+              <li><b><code>src/scripts/hooks/</code>, the root-level <code>src/scripts/pwsh/*.ps1</code> files, and <code>src/scripts/exec-dashboard-v4.html</code></b> — moved to the new layout (see <i>Changed</i>); no tracked tool was dropped.</li>
+              </ul>
+              <h3 class='sec notes'>Notes</h3>
+              <ul>
+              <li><b>Component versions:</b> all unchanged — Canvas app v1.3.5; flows <code>AppUserList</code> v0.1.1, <code>SendReminders</code> class-confirmation v0.2.0 and Student 1-Week Reminder v1.4.0 (still in test mode), <code>CreateBackups</code> v0.1.0, <code>parseTMSReportsToSharePoint</code> v1.0.0; SharePoint v1.0.12; <code>src/solution.xml</code> v1.3.5. Tracked <code>src/scripts/</code> tools keep stable, unprefixed file names; their history lives in <code>src/scripts/README.md</code>.</li>
+              <li><b>Moved paths (maintainers):</b> <code>src/scripts/hooks/*.ps1</code> → <code>src/scripts/pwsh/gitHooks/</code>; <code>src/scripts/pwsh/{Ensure-DevProfile,Restore-CustomToolShims}.ps1</code> → <code>pwsh/devEnvironment/</code>; <code>powerapps-web.ps1</code> → <code>pwsh/powerPlatform/</code>; <code>backupProject.ps1</code> → <code>pwsh/repoMaintenance/</code>; <code>exec-dashboard-v4.html</code> → <code>html/superUserRegistrationDashboard.html</code>. Re-point any installed <code>.git/hooks</code> wrappers and desktop shortcuts.</li>
+              <li><b>Local-only work (maintainer workspace, git-ignored, not part of this release):</b> the canvas-diff pipeline <code>src/scripts/pwsh/local/canvasDiff/</code> (migrated from hard-coded scratch scripts in <code>tmp/canvasDiff_v1.3.5/</code>, parameterized, and regression-tested against the original v1.3.5 outputs); <code>src/scripts/python/local/tmsAnalytics/tmsEhrmDailySummary.py</code> (TMS daily completion summary, promoted from <code>v0_automatedPythonScript.py</code>); fixes to <code>createArchivalApp.ps1</code> (wrong repository root), <code>exportSuperUserListData.ps1</code> (<i>Desk Reservations</i> read from the parent site instead of the <code>578_EHRM_TrainingApp</code> subsite), and <code>Backup-VSCodeToOneDrive.ps1</code> (generated restore script now UTF-8 with BOM for Windows PowerShell 5.1); duplicate and superseded local script versions retired to <code>archive/src/scripts/v1.3.x/v1.3.7/</code> (byte-identical <code>v1_</code>/<code>v2_</code> copies, the <code>v1</code>–<code>v4</code> TMS-summary predecessors, three copies of the CSV-dashboard script, an unfinished canvas-download draft, an older dashboard copy, and two duplicate 44 MB TMS CSV exports — none of them were ever tracked); and a 17-item scripts enhancement plan (<code>src/scripts/v1.3.8_enhancementActionPlan.md</code>) kept for future agent sessions.</li>
+              <li><b>Known issue (not fixed in this release):</b> the VS Code task <i>Canvas: Unpack .msapp to src</i> passes <code>--source</code> and <code>--force</code>, which <code>pac</code> 2.12 rejects (valid flags: <code>--sources</code>, <code>--overwrite</code>), and it targets the pre-dual-layout <code>src/powerApps/.unpacked</code> root. Until it is fixed, unpack manually: <code>pac canvas unpack --msapp &lt;file&gt; --sources src/powerApps/.unpacked/layoutDefault</code>, then the same command with <code>--sources src/powerApps/.unpacked/layoutSourceCode --layout SourceCode</code>.</li>
+              <li><b>Release notes path:</b> as for v1.3.5–v1.3.7, the drafts are flat (<code>docs/release-notes/v1.3.8_releaseNotes.md</code>), so <code>.github/workflows/release.yml</code> falls back to auto-generated notes; <code>enterpriseCommitGuide.ps1</code> then applies the written notes with <code>gh release edit</code>.</li>
+              <li><b>Release script (local-only):</b> the first v1.3.8 run of <code>docs/release-notes/releaseTemplates/enterpriseCommitGuide.ps1</code> stopped in Phase 1 because a <code>gh</code> wrapper function in the maintainer's PowerShell profile (<code>function gh { &amp; &quot;…\gh.exe&quot; @Args }</code>) split <code>--json number,state,isDraft</code> into separate arguments. The script now calls the <code>gh</code> executable directly and quotes its <code>--json</code> field lists. If your profile wraps tools in functions, see <i>Dev environment</i> in <code>src/scripts/README.md</code>.</li>
+              </ul>
+              <h2 class='ver'>[1.3.7] <span class='date'>&mdash; 2026-11-12</span></h2>
+              <div class='note'>Release type: Feature (new Student 1-Week Reminder flow + documentation catch-up)<br/><br/><b>Power Automate reminder release.</b> Adds the <b>Student 1-Week Reminder</b> flow (component v1.4.0): every day at 7:00 a.m. Central it reads the <code>Desk Reservations</code> list, finds active registrations whose class starts within the next 7 days and that have not been reminded yet, and sends each student a branded email plus a Microsoft Teams adaptive card (copying the manager when a valid <code>@va.gov</code> address is on file), then stamps the reservation so the student is never reminded twice. The flow ships in <b>test mode</b> (everything routes to the developer, no CC) and must be switched live deliberately. This release also stages two unreleased development snapshots of the TMS e-mail ingestion flow, a reusable browser-based <b>Super User Registration dashboard</b>, and a repository-wide documentation catch-up. No Canvas app, SharePoint schema, or solution-manifest changes. </div>
+              <h3 class='sec added'>Added</h3>
+              <ul>
+              <li><b><code>src/powerAutomate/SendReminders/v1.4.0_testImportable-SendEmailReminders/</code></b> — the <b>Student 1-Week Reminder</b> flow, component <b>v1.4.0</b> (a <i>separate, additional</i> flow alongside the v0.2.0 class-confirmation flow):<ul>
+              <li><b><code>.unpacked/</code></b> — importable legacy-package source (package label <code>v1.0.0_…Student1WeekReminder</code>, created 2026-10-20).</li>
+              <li><b><code>.unpackedExported/</code></b> — re-export taken after the package was imported into the environment (runtime flow ID <code>f1be2231-a62d-4547-a6f0-60205134e7a3</code>, package asset folder <code>6699ddbf-…</code>, label <code>v1.4.0_578EHRMTrainingApp_Student1WeekReminder</code>, trigger renamed <code>trigger_Recurrence(Daily)</code> in the designer).</li>
+              <li><b><code>(test)v1.4.0_578EHRMTrainingApp_SendEmailReminders.json</code></b> — blank skeleton flow definition (a single <code>Compose</code> action) from the legacy-package import-path testing.</li>
+              <li><b>Behavior:</b> <code>Recurrence</code> daily 07:00 <code>Central Standard Time</code> → <code>Get_items</code> (<code>Desk Reservations</code>, up to 5,000 rows) → <code>Filter_array</code> (<code>Active_choice</code> = true, <code>DeskText</code> present, <code>reminderStudent1wPreClass_text</code> blank, class start within the next 168 h) → <code>Apply_to_each</code> (concurrency 1): Central class date/time, manager-CC guard (<code>@va.gov</code> only), To/CC routing, HTML body, <b>Outlook</b> email, <b>Teams</b> adaptive card (posted as <i>Flow bot</i>), then a <b>SharePoint</b> <code>Update_item</code> that writes the <code>reminderStudent1wPreClass_text</code> stamp <b>only after the email succeeds</b>.</li>
+              <li><b>Test mode:</b> <code>varTestMode</code> (exported as <code>true</code>) routes every message to <code>varTestRecipient</code> with no CC; set it to <code>false</code> at go-live. The <code>Update_item</code> stamp is <b>not</b> gated by test mode, so test runs still stamp the reservations they touch — clear <code>reminderStudent1wPreClass_text</code> on those rows before going live or those students will be skipped. A daily recurrence (instead of per-item delays) avoids Power Automate's 30-day single-run cap for classes booked weeks in advance. Intended to be turned <b>Off after the Dec 9, 2026 classes</b>.</li>
+              </ul>
+              </li>
+              <li><b><code>SendReminders/v1_tempDraft(…).md</code> and <code>v2_tempDraft(…).md</code></b> — step-by-step build guide (v1) and final consolidated build sheet (v2: filter expressions, Teams card JSON, connection maps, post-import checklist) that the flow was built from.</li>
+              <li><b><code>SendReminders/v1.0.12_composeHTMLReminderEmail.html</code></b> — source of the HTML reminder-email design (event details, final prerequisite check, help/contact block).</li>
+              <li><b><code>src/powerAutomate/parseTMSReportsToSharePoint/v1.3.0_…</code> and <code>v1.3.6_…SaveAttatchedCSV/.unpacked/</code></b> — two <b>unreleased development snapshots</b> of the TMS e-mail ingestion flow (display name <code>578EHRMTrainingApp_onEmailFromTMSReport-SaveAttatchedCSV</code>): v1.3.0 (subject-filtered trigger, CSV update, archive CSV + archive <code>.xlsx</code>) and v1.3.6 (a <code>TESTING_CONTAINER</code> condition that runs the newest iteration, v6, for normal e-mails and keeps iterations v1–v5 in its else branch; the iterations add an Office Script step, row processing with a Filter array step, Power BI dataset refreshes / queries / goal check-ins, and Teams chat posts; the trigger has no subject filter). The released flow remains v1.0.0.</li>
+              <li><b><code>src/scripts/exec-dashboard-v4.html</code></b> — reusable <b>Super User Registration dashboard</b>: load the <i>Desk Reservations</i> and <i>SuperUserList</i> SharePoint CSV exports (drag-and-drop, auto-detected column mapping), see registered vs. not-registered Super Users with KPI tiles and bars, and generate per-person or bulk <code>mailto:</code> reminder emails. Runs entirely in the browser (no data is uploaded) but loads PapaParse from a CDN, so it needs internet access.</li>
+              <li><b><code>src/scripts/README.md</code></b> — new README documenting the scripts folder (git hooks, PowerShell helpers, dashboard).</li>
+              </ul>
+              <h3 class='sec changed'>Changed</h3>
+              <ul>
+              <li><b><code>VERSION</code></b> — advanced <code>1.3.6 → 1.3.7</code>.</li>
+              <li><b><code>README.md</code></b> — release badge and current versions → v1.3.7; the Power Automate bullet now lists five flows including the Student 1-Week Reminder flow; new <i>Scripts &amp; tools</i> bullet and documentation links.</li>
+              <li><b><code>docs/PROJECT_STATUS.md</code></b> — v1.3.7 status summary and release-history row; v1.3.6 moved to <i>Previous release</i>; repository-contents, <i>not in repository</i>, connectors, and roadmap sections refreshed (stale reminder-flow and TMS bullets replaced).</li>
+              <li><b><code>docs/index.html</code></b> — project overview page refreshed for v1.3.7 (version strings, five-flow count, release count, repository statistics, new <i>What's New in v1.3.7</i> section, flow ecosystem table, component inventory, data-flow diagram, timeline, roadmap, footer).</li>
+              <li><b><code>src/powerAutomate/README.md</code></b> — now covers five flows: new reminder-flow row, data-flow diagram line, and component-versions table.</li>
+              <li><b><code>src/powerAutomate/SendReminders/README.md</code></b> — restructured as a two-flow README (Flow A: class-confirmation v0.2.0; Flow B: Student 1-Week Reminder v1.4.0 with trigger, filter logic, per-item actions, test mode, go-live steps, and artifacts).</li>
+              <li><b><code>src/powerAutomate/parseTMSReportsToSharePoint/README.md</code></b> — documents the unreleased v1.3.0 / v1.3.6 development snapshots and the extra Power BI / Teams connectors they use.</li>
+              <li><b><code>src/analytics/README.md</code></b> — status banner updated to v1.3.7 and pointer to the new dashboard.</li>
+              <li><b>Release drafts</b> — rotated <code>v1.3.6_* → v1.3.7_*</code> (<code>docs/release-notes/v1.3.7_{commitMessage,pullRequest,releaseNotes}.md</code>).</li>
+              </ul>
+              <h3 class='sec fixed'>Fixed</h3>
+              <ul>
+              <li><b><code>SendReminders/README.md</code></b> — removed the reference to a non-existent <code>adaptiveCards/</code> folder (the Teams card is embedded inline in each flow definition).</li>
+              <li><b>Stale text and statistics</b> — <code>docs/index.html</code> and <code>docs/PROJECT_STATUS.md</code> no longer say &quot;4 flows&quot;, &quot;validate reminder wiring&quot;, or quote the old repository file counts.</li>
+              <li><b>Power Platform CI checkout</b> — <code>.github/workflows/powerplatform-ci.yml</code> now runs <code>git config --system core.longpaths true</code> before <code>actions/checkout</code>, so the Windows runner no longer fails with &quot;Filename too long&quot; on the TMS snapshot <code>.unpacked</code> paths.</li>
+              </ul>
+              <h3 class='sec notes'>Notes</h3>
+              <ul>
+              <li><b>Component versions:</b> Canvas app <b>v1.3.5</b> (unchanged); flows <code>AppUserList</code> v0.1.1, <code>SendReminders</code> class-confirmation flow v0.2.0, <code>CreateBackups</code> v0.1.0, <code>parseTMSReportsToSharePoint</code> v1.0.0 (all unchanged); <b>new:</b> Student 1-Week Reminder flow <b>v1.4.0</b>; SharePoint v1.0.12 (unchanged); <code>src/solution.xml</code> stays v1.3.5 (regenerated only by <code>pac solution export</code>; the new flow is a legacy-package export, not yet solution-aware).</li>
+              <li><b>Version labels:</b> the <code>v1.4.0_*</code> names on the reminder-flow files are <i>component / test-package</i> labels, not the project release version (v1.3.7).</li>
+              <li><b>Post-import actions for the Student 1-Week Reminder flow:</b> (1) import the legacy package (choose <b>Create as new</b> for the flow so the v0.2.0 class-confirmation flow is not replaced) and map the SharePoint, Office 365 Outlook, and Teams connections; (2) confirm the internal column names <code>Check_x0020_Out_x0020_To</code> / <code>Check_x0020_Out_x0020_From</code> and the <code>reminderStudent1wPreClass_text</code> stamp column in your list; (3) keep <code>varTestMode = true</code> and run <b>Test → Manually</b> (test runs still write the stamp on every qualifying reservation); (4) <b>clear <code>reminderStudent1wPreClass_text</code> on the reservations stamped during testing</b>, then set <code>varTestMode = false</code>, save, and leave the flow On; (5) turn it Off after Dec 9, 2026.</li>
+              <li>The dashboard loads PapaParse 5.4.1 from <code>cdnjs.cloudflare.com</code>, so it is <b>not</b> offline-safe on restricted networks.</li>
+              <li>The TMS v1.3.0 / v1.3.6 snapshots are development iterations only — they are not part of any release. The v1.3.6 export has no trigger subject filter and references tenant-specific Power BI workspace, dataset, scorecard and goal identifiers, so it needs re-binding and review before it could ship.</li>
+              <li><b>Long file paths (Windows):</b> the TMS v1.3.0 / v1.3.6 snapshot folders hold the longest paths in the repository (about 200 characters from the repository root). If a clone or checkout fails with &quot;Filename too long&quot;, run <code>git config --global core.longpaths true</code> or clone into a shorter folder.</li>
+              </ul>
+              <h2 class='ver'>[1.3.6] <span class='date'>&mdash; 2026-10-07</span></h2>
+              <div class='note'><b>Documentation release — GitHub Pages project overview.</b> Adds a self-contained, graphical <code>docs/index.html</code> landing page that presents the solution to two audiences: VA executives evaluating adoption at their facility (executive summary, KPI tiles, charts, value cards, screenshots) and the developers/analysts who would perform the import (architecture, component inventory, data model, flows, connectors, step-by-step import QuickStart, ALM/CI, known issues, roadmap). No Canvas app, flow, SharePoint, or analytics source changes. </div>
+              <h3 class='sec added'>Added</h3>
+              <ul>
+              <li><b><code>docs/index.html</code></b> — GitHub Pages project overview, organized into three collapsible chapters (Executive Overview; Technical Implementation Guide; Roadmap, Governance &amp; Evaluation) with a generated side navigation, high-contrast toggle, mobile drawer, and print/PDF mode. Includes 8 KPI tiles, 4 pure-CSS charts (App Checker binding errors by release 329 → 3, releases per month, repository composition, solution footprint), a 6-image screenshot gallery, and tables for the 20-screen inventory, 8-tier RBAC, SharePoint data model, 4 flows, and connectors. Self-contained (no external JS/CSS/CDN); images and repo links resolve to the public mirror (<code>github.com/KCoderVA/578-EHRM-TrainingBookingApp</code>) so the page works when Pages serves only <code>/docs</code>.</li>
+              <li><b><code>docs/.nojekyll</code></b> — empty marker so GitHub Pages serves <code>/docs</code> as static files (skips Jekyll/Liquid processing of Markdown that contains <code>{{…}}</code> template placeholders).</li>
+              </ul>
+              <h3 class='sec changed'>Changed</h3>
+              <ul>
+              <li><b><code>VERSION</code></b> — advanced <code>1.3.5 → 1.3.6</code>.</li>
+              <li><b><code>README.md</code></b> — release badge and current versions → v1.3.6; added the project overview page to the Documentation section.</li>
+              <li><b><code>docs/PROJECT_STATUS.md</code></b> — v1.3.6 status summary and release-history row; overview page listed under repository contents.</li>
+              <li><b>Release drafts</b> — rotated <code>v1.3.5_* → v1.3.6_*</code> (<code>docs/release-notes/v1.3.6_{commitMessage,pullRequest,releaseNotes}.md</code>).</li>
+              </ul>
+              <h3 class='sec fixed'>Fixed</h3>
+              <ul>
+              <li><b>Dead documentation links</b> — references to git-ignored/archived targets in <code>src/powerApps/README.md</code>, <code>src/powerApps/v1.3.5_diffAnalysis.md</code>, <code>src/sharePoint/v1.0.12_differenceAnalysis.md</code>, and <code>.github/CONTRIBUTING.md</code> (<code>archive/</code>, <code>config/</code>) are now plain local-only text instead of broken links.</li>
+              </ul>
+              <h3 class='sec notes'>Notes</h3>
+              <ul>
+              <li>Release type: Patch (documentation only).</li>
+              <li>Component versions unchanged: Canvas app v1.3.5; flows <code>AppUserList</code> v0.1.1, <code>SendReminders</code> v0.2.0, <code>CreateBackups</code> v0.1.0, <code>parseTMSReportsToSharePoint</code> v1.0.0; SharePoint v1.0.12; <code>src/solution.xml</code> stays v1.3.5 (no solution components changed).</li>
+              <li><b>Post-merge action:</b> enable GitHub Pages on the public mirror (<i>Settings → Pages → Deploy from a branch → <code>main</code> / <code>/docs</code></i>); expected URL <code>https://kcoderva.github.io/578-EHRM-TrainingBookingApp/</code>.</li>
+              </ul>
+              <h2 class='ver'>[1.3.5] <span class='date'>&mdash; 2026-09-29</span></h2>
+              <div class='note'><b>Canvas-app data-source-modernization &amp; reliability release.</b> Canvas app v1.1.20 → v1.3.5: supervisor scheduling re-based from the national <code>Learning Lab Sessions</code> list onto the app-owned <code>MasterScheduleList</code> (new <code>scenarioDescription_multitext</code> column + in-app back-fill); the <code>Success</code>-screen binding errors were fixed (<code>BindingErrorCount</code> 24 → 3, closing v1.1.20 KI-02); <code>ManageUsers</code> gained rich Entra/Graph profile + manager-chain capture; the unused Microsoft Teams connector was removed (KI-03); the <code>Screen1</code> Power BI dashboard was re-pointed &amp; re-enabled; and the classic → modern control migration completed app-wide. Project <code>VERSION</code> advances <code>1.2.8 → 1.3.5</code> to align with the Canvas component (the interim 1.2.8 bump was never released). </div>
+              <h3 class='sec added'>Added</h3>
+              <ul>
+              <li><b><code>src/powerApps/README.md</code></b> — created; Canvas-app v1.3.5 component overview + import guide.</li>
+              <li><b><code>src/powerApps/v1.3.5_diffAnalysis.md</code>, <code>v1.3.5_changeSummary.md</code>, <code>v1.3.5_knownIssues.md</code>, <code>v1.3.5_recommendations.md</code></b> — full v1.1.20 → v1.3.5 Canvas-app analysis set (with v1.1.20 known-issue reconciliation).</li>
+              <li><b><code>MasterScheduleList.scenarioDescription_multitext</code></b> — new multi-line SharePoint column, populated in-app by the new <code>POCSUPERVISOR</code> <code>btn_patchMasterScheduleList_scenarioDescription_multitext</code> button.</li>
+              <li><b><code>ManageUsers</code> Entra/Graph capture</b> — department, job title, hire date, network account, full address, and manager chain + photo via <code>Office365Users.UserProfileV2</code> / <code>ManagerV2</code>, plus approver identity (writes existing <code>DeskAccessControl</code> columns).</li>
+              </ul>
+              <h3 class='sec changed'>Changed</h3>
+              <ul>
+              <li><b><code>VERSION</code></b> — advanced <code>1.2.8 → 1.3.5</code>.</li>
+              <li><b>Canvas app <code>POCSUPERVISOR</code></b> — role/scenario/date-time pickers re-based from <code>Learning Lab Sessions</code> onto <code>MasterScheduleList</code> (<code>RoleName_text</code> / <code>ScenarioName_text</code> / <code>TrainingCombinedDateTime_text</code> / <code>LocationCombined_text</code> + <code>sessionActive_text</code> filter); people-picker moved to live <code>Office365Users</code> Graph search.</li>
+              <li><b>Canvas app <code>App.OnStart</code></b> — <code>varRepoVersion</code> <code>&quot;1.1.20&quot; → &quot;1.3.5&quot;</code>; impersonation gate hardened to <code>Lower(User().Email) = &quot;kyle.coder@va.gov&quot;</code>.</li>
+              <li><b>Canvas app <code>Screen1</code></b> — Power BI embed re-pointed (new workspace/dashboard/tile IDs) and re-enabled.</li>
+              <li><b>Canvas app <code>chkWeekDays</code></b> — recurrence <code>maxOccurrence</code> cap logic refined.</li>
+              <li><b>App-wide modernization</b> — classic glyph icons → modern <code>icon</code>; printable/phone screen layout templates flattened; legacy <code>group</code> control retired; modern-control default-property serialization; <code>ZIndex</code> renumbering.</li>
+              <li><b><code>src/solution.xml</code></b> — <code>&lt;Version&gt;</code> <code>1.2.7 → 1.3.5</code> and description updated for v1.3.5.</li>
+              <li><b>Project documentation</b> — updated root <code>README.md</code>, <code>docs/PROJECT_STATUS.md</code> (status, component versions, release history, connector list), and <code>src/sharePoint/README.md</code> (deferred-schema follow-up → KI-08). Release drafts repurposed <code>v1.2.8_* → v1.3.5_*</code>.</li>
+              </ul>
+              <h3 class='sec fixed'>Fixed</h3>
+              <ul>
+              <li><b>Canvas app <code>Success</code> screen</b> — status-summary rewritten to the tier-flag model (<code>varDetailedListPatchOK</code> / <code>varFallbackOK</code> / <code>varSimpleListPatchOK</code> / <code>varEmailOK</code>; SuperUser line gated by <code>user_IsSuperUser</code>); <code>CanvasManifest.BindingErrorCount</code> <b>24 → 3</b>, clearing the App-Checker type-equality error class (closes v1.1.20 KI-02).</li>
+              <li><b>Canvas app <code>DebuggingScreen</code></b> — two cards re-pointed <code>Description_multilineText → Description_multilinePlainText</code> (binding correction).</li>
+              <li><b>Canvas app <code>Dashboard</code></b> — removed a <code>Refresh('Learning Lab Sessions')</code> call for the deprecated list.</li>
+              </ul>
+              <h3 class='sec removed'>Removed</h3>
+              <ul>
+              <li><b>Microsoft Teams connector</b> — removed the unused connection, <code>DataSources/MicrosoftTeams.json</code>, and <code>pkgs/Wadl/MicrosoftTeams.xml</code> (never wired; closes v1.1.20 KI-03).</li>
+              </ul>
+              <h3 class='sec notes'>Notes</h3>
+              <ul>
+              <li>Release type: Feature / Minor (Canvas app).</li>
+              <li>Canvas app component: v1.1.20 → v1.3.5; Power Platform solution <code>src/solution.xml</code> → v1.3.5.</li>
+              <li><b>Admin prerequisites:</b> ensure the live <code>MasterScheduleList</code> has <code>scenarioDescription_multitext</code> + the <code>_text</code> scheduling columns; ensure the new <code>Screen1</code> Power BI report is shared with app users; re-extract the SharePoint schema into <code>src/sharePoint/</code> (KI-08).</li>
+              <li><b>Carried/open items:</b> 3 residual binding errors (KI-01); accessibility App-Checker findings grew from the modern-control migration (KI-02); debug tier still writes <code>&quot;DEBUG …&quot;</code> rows to production (KI-09); <code>Screen1</code> still unlinked from the menu (KI-11); <code>MyAppts</code> self-cancellation still not implemented (KI-12); remove the commented impersonation-test email from <code>App.OnStart</code> before publishing (KI-03).</li>
+              </ul>
+              <h2 class='ver'>[1.2.7] <span class='date'>&mdash; 2026-09-16</span></h2>
+              <div class='note'><b>Automated TMS reporting integration.</b> Adds an Outlook-triggered Power Automate flow that publishes the recurring TMS Program Completion Detail CSV to a stable SharePoint path used by the internal 578 EHRM Training Details Power BI report, while retaining dated archive copies. </div>
+              <h3 class='sec added'>Added</h3>
+              <ul>
+              <li><b><code>src/powerAutomate/parseTMSReportsToSharePoint/</code></b> — new <code>578EHRMTrainingApp_parseTMSReport-updateSharePointCSV</code> cloud-flow export (component v1.0.0; runtime flow <code>0ca17aa8-4878-4862-8791-49361c71719b</code>).</li>
+              <li><b>TMS email ingestion</b> — watches for attachment-bearing messages from the configured TMS reporting sender, retrieves lowercase <code>.csv</code> attachments, overwrites <code>TMSProgramCompletion_DetailedReport.csv</code> in the secured SharePoint document library, and attempts to create a dated archive copy.</li>
+              <li><b>Flow documentation</b> — added a component <code>README.md</code> and <code>v1.2.7_flowAnalysis.md</code> covering the trigger, connectors, action tree, SharePoint/Power BI contract, security, deployment, tests, and prioritized hardening findings.</li>
+              </ul>
+              <h3 class='sec changed'>Changed</h3>
+              <ul>
+              <li><b><code>VERSION</code></b> — advanced <code>1.2.6 → 1.2.7</code>.</li>
+              <li><b>Power Automate inventory</b> — expanded from three to four flows and documented the new reporting data path.</li>
+              <li><b>Analytics documentation</b> — documented <code>578 EHRM Training Details Reports.pbix</code> and its canonical SharePoint CSV source.</li>
+              <li><b><code>src/solution.xml</code></b> — advanced to v1.2.7 and added the reporting integration to the solution description; the flow root component remains pending a solution-aware export because the legacy package does not expose its Dataverse <code>schemaName</code>.</li>
+              <li><b>Project documentation and release artifacts</b> — updated <code>README.md</code>, <code>docs/PROJECT_STATUS.md</code>, and all three v1.2.7 commit/PR/release documents.</li>
+              </ul>
+              <h3 class='sec notes'>Notes</h3>
+              <ul>
+              <li>The canonical SharePoint file is a byte-for-byte copy of the attachment. The exported Compose/Select branch inspects rows and extracts <code>Program ID</code>, but its outputs are not persisted and do not feed Power BI.</li>
+              <li>Power BI refresh remains separately scheduled; the flow does not invoke dataset refresh.</li>
+              <li>Pre-production hardening should add exact report-name/subject validation, move attachment-dependent parsing inside the CSV branch, use a SharePoint-safe archive timestamp, and add explicit failure alerts.</li>
+              </ul>
+              <h2 class='ver'>[1.2.6] <span class='date'>&mdash; 2026-09-11</span></h2>
+              <div class='note'><b>Canvas coauthoring automation proof-of-concept release.</b> The live <code>DebuggingScreen</code> height formula was updated through the connected Canvas Authoring session, the active app version advanced from v1.2.4 to v1.2.6 to align with the latest concurrent project version, and the repository's autonomous Canvas release prompt was revised to use verified coauthoring propagation rather than requiring separate save/publish tools. </div>
+              <h3 class='sec added'>Added</h3>
+              <ul>
+              <li><b><code>.github/prompts/autonomousCanvasAppChangeRelease.prompt.md</code></b> — added an end-to-end Copilot workflow for interpreting a plain-language Canvas change, synchronizing and updating the connected app, incrementing semantic versions, preparing release documentation, running <code>enterpriseCommitGuide.ps1</code>, and verifying the VA GitHub Enterprise release.</li>
+              </ul>
+              <h3 class='sec changed'>Changed</h3>
+              <ul>
+              <li><b>Canvas app <code>DebuggingScreen.Height</code></b> — changed the screen formula from <code>App.Height</code> to <code>App.Height + 1</code> as a controlled live-coauthoring proof of concept.</li>
+              <li><b>Canvas app <code>App.OnStart</code></b> — advanced the active <code>varRepoVersion</code> assignment from <code>&quot;1.2.4&quot;</code> to <code>&quot;1.2.6&quot;</code> to match the latest project version selected during the release.</li>
+              <li><b><code>VERSION</code></b> — advanced the project release version from <code>1.1.20</code> to <code>1.2.6</code> to align repository release documentation with the connected Canvas app.</li>
+              <li><b><code>README.md</code></b> — updated the release badge and current-version summary to v1.2.6.</li>
+              <li><b>Autonomous Canvas release protocol</b> — now verifies a live change through <code>sync_canvas</code> → YAML edit → <code>compile_canvas</code> → fresh <code>sync_canvas</code>, then delegates branch, commit, PR, merge, tag, release, archival, and mirror operations to the existing enterprise release script.</li>
+              </ul>
+              <h3 class='sec notes'>Notes</h3>
+              <ul>
+              <li>A fresh coauthoring sync confirmed both <code>DebuggingScreen.Height = App.Height + 1</code> and <code>varRepoVersion = &quot;1.2.6&quot;</code> after compilation.</li>
+              <li>Canvas validation remained at the unchanged baseline of 15 errors and 119 warnings; none referenced <code>DebuggingScreen.Height</code> or <code>varRepoVersion</code>.</li>
+              <li>Existing app-checker and accessibility findings remain outside this focused proof-of-concept release.</li>
+              </ul>
+              <h2 class='ver'>[1.1.20] <span class='date'>&mdash; 2026-09-11</span></h2>
+              <div class='note'><b>Significant Canvas-app reliability &amp; usability release.</b> Canvas app v1.0.12 → v1.1.20 (internally consistent: <code>varRepoVersion</code>, <code>AppDescription</code>, and the <code>.zip</code> all read <code>1.1.20</code>). Project <code>VERSION</code> advances <code>1.0.13 → 1.1.20</code> to match the Canvas app (the interim 1.0.13 release-note stubs were never shipped). Full technical detail in the <code>src/powerApps/v1.1.20_*.md</code> analysis set. </div>
+              <h3 class='sec added'>Added</h3>
+              <ul>
+              <li><b><code>src/powerApps/v1.1.20_diffAnalysis.md</code>, <code>v1.1.20_changeSummary.md</code>, <code>v1.1.20_knownIssues.md</code>, <code>v1.1.20_recommendations.md</code></b> — full v1.0.12 → v1.1.20 Canvas-app analysis set.</li>
+              <li><b>Canvas app <code>Confirm</code></b> — new <code>timer_selectBtnsThenNavigate</code> timer that verifies calendar/reservation/SuperUser/email success (<code>varAllOK</code>) before <code>Navigate(Success)</code>; new <code>btnPatch_debugSimplified</code> last-resort tier; per-submission <code>varSubmissionID</code> (GUID).</li>
+              <li><b>Canvas app <code>ReleaseNotes</code> (Help)</b> — new <code>htmlText_userGuide</code> (10-step end-user Quick-Start guide) and <code>htmlText_releaseNotes</code> (admin full-changelog view), shown mutually exclusively based on <code>user_isAdmin</code>.</li>
+              <li><b>Canvas app <code>Screen1</code></b> — experimental (menu-unlinked) <code>Learning Lab Sessions</code> vs <code>MasterScheduleList</code> browse galleries (the Power BI tile is hidden).</li>
+              <li><b>Canvas app data source</b> — references a new <code>MasterScheduleList.sessionActive_text</code> value (active-session flag consumed by the class picker; SharePoint list-schema extraction deferred to a future patch — see Notes).</li>
+              <li><b>Connector</b> — a Microsoft Teams connection was added to the app as an intentional placeholder <i>(not yet wired to any formula; removed from <code>src/solution.xml</code> — see Notes)</i>.</li>
+              <li><b><code>src/powerApps/.local/</code></b> — developer-only proposed-updates + future-enhancements roadmap <i>(git-ignored)</i>.</li>
+              <li><b><code>.github/dependabot.yml</code></b> — weekly <code>github-actions</code> dependency updates for the pinned workflow actions.</li>
+              <li><b><code>README.md</code></b> — banner image, a Contents table of contents, and an architecture-at-a-glance note; <b><code>CHANGELOG.md</code></b> — Keep-a-Changelog version compare links.</li>
+              </ul>
+              <h3 class='sec changed'>Changed</h3>
+              <ul>
+              <li><b><code>VERSION</code></b> — <code>1.0.13 → 1.1.20</code>.</li>
+              <li><b>Canvas app <code>Confirm</code></b> — <code>btnSubmit</code> refactored from a monolithic inline submit into a <code>Select()</code>-chaining orchestrator; reservation writes reorganized into a tiered fallback cascade that always writes to <b>both</b> <code>'Desk Reservations'</code> and <code>backupList_DeskReservations</code>; controls renamed to <code>btnOutlook_*</code> / <code>btnPatch_*</code>; legacy <code>btnOldSubmit</code> retained but disabled.</li>
+              <li><b>Canvas app <code>POCSUPERVISOR</code></b> — class/scenario picker re-pointed from live <code>MasterScheduleList</code> / <code>'Learning Lab Sessions'</code> to the Hines-scoped collections <code>col_nationalEHRMLearningLabSessions</code> / <code>col_MasterSchedule</code>; Date/Time picker adds a <code>sessionActive_text</code> active-session filter; cascade <code>Reset()</code> on Role/Scenario change (Edit-form data-card churn is reordering only).</li>
+              <li><b>Canvas app <code>Dashboard</code></b> — <code>Timer3</code> → <code>timer_loadGlobalVariables</code>.</li>
+              <li><b>Canvas app <code>App</code></b> — <code>varRepoVersion</code> <code>&quot;1.0.12&quot; → &quot;1.1.20&quot;</code>; <code>Facility.Value = Text(&quot;Hines&quot;)</code> simplified to <code>= &quot;Hines&quot;</code>.</li>
+              <li><b><code>src/solution.xml</code></b> — <code>&lt;Version&gt;</code> <code>1.0.12 → 1.1.20</code>; description refreshed (Microsoft Teams reference removed — not functional yet).</li>
+              <li><b><code>README.md</code></b> — release badge <code>v1.0.12 → v1.1.20</code>; &quot;Current versions&quot; refreshed; <code>sessionActive_text</code> note.</li>
+              <li><b><code>docs/PROJECT_STATUS.md</code></b> — status summary, Canvas component version, release-history row; corrected a stale <code>.msapp</code> filename reference.</li>
+              <li><b><code>src/powerApps/README.md</code></b> — current release v1.1.20; documented the dual <code>.unpacked</code> layout (<code>layoutDefault/</code> + <code>layoutSourceCode/</code>); links to the four new docs; component version-history table.</li>
+              <li><b><code>src/sharePoint/README.md</code></b> — added a deferred-follow-up note that the v1.1.20 app references a new <code>MasterScheduleList.sessionActive_text</code> column not yet in this extraction (KI-04); schema otherwise unchanged this cycle.</li>
+              <li><b><code>.github/copilot-instructions.md</code></b> — added a &quot;Local Python / Jupyter / Data Wrangler Setup&quot; section (venv-on-local-disk rules, one-time setup steps, troubleshooting) for opening data files.</li>
+              <li><b><code>.vscode/settings.json</code></b> — added <code>python.defaultInterpreterPath</code> pointing to the local venv <code>C:\Users\…\.venvs\578-ehrm-tms</code>.</li>
+              <li><b><code>.gitignore</code></b> — reorganized/hardened: added Python venv &amp; Jupyter ignores (<code>.venv/</code>, <code>venv/</code>, <code>.env/</code>, <code>.ipynb_checkpoints/</code>), <code>/temp/</code>, <code>/.temp/</code>, <code>/src/analytics/tms/**</code> (keeping <code>README.md</code> + <code>.url</code> shortcuts), and normalized local-folder / data-file ignore patterns.</li>
+              <li><b>Unpack tooling</b> — <code>pac canvas unpack</code> now emits a dual layout under <code>src/powerApps/.unpacked/</code> (<code>layoutDefault/</code> classic + <code>layoutSourceCode/</code> + a <code>*.msapr</code> bundle).</li>
+              <li><b>Project naming standardized</b> — human-facing references modernized to <b>578 EHRM Training App</b> across READMEs, <code>docs/</code>, <code>.github/</code>, <code>src/solution.xml</code> display strings, VS Code workspace/task labels, and the <code>v1.1.20_*</code> docs. Deliberately unchanged: the va.ghe.com repo name (<code>578-EHRM-TrainingSchedulerApp</code>), the local workspace folder name, the public mirror URL (<code>578-EHRM-TrainingBookingApp</code>), and the Dataverse solution identity (<code>EHRMTrainingBooking</code>, <code>vah_*</code> schema names).</li>
+              <li><b><code>.github/CODEOWNERS</code></b> — re-enabled (<code>* @KCoderVA</code> + per-path rules); previously fully commented out.</li>
+              <li><b><code>src/scripts/hooks/pre-commit.ps1</code>, <code>pre-push.ps1</code></b> — re-enabled from disabled stubs; pre-commit hard-blocks true secrets/<code>dist/</code> artifacts and warns (non-blocking) on the GUIDs/URLs/VA-emails the repo intentionally publishes; pre-push checks VERSION↔CHANGELOG↔SemVer consistency.</li>
+              <li><b><code>.github/workflows/version-bump.yml</code></b> — removed hardcoded stale component baselines (Canvas v0.0.2 / AppUserList v0.1.0) from the generated CHANGELOG/commit/release templates so automated notes are no longer wrong.</li>
+              <li><b><code>.vscode/extensions.json</code> + workspace</b> — added <code>ms-python.python</code> to recommended extensions.</li>
+              <li><b><code>.gitattributes</code></b> — <code>*.py</code>/<code>*.sh</code> → <code>eol=lf</code>; <code>*.msapr</code>/<code>*.pdf</code> → <code>binary</code>; <code>**/.unpacked/** linguist-generated</code>.</li>
+              <li><b><code>src/scripts/pwsh/backupProject.ps1</code></b> — anchored the project root to <code>$PSScriptRoot</code> (was fragile <code>$PWD</code> heuristics); generalized the machine-specific path comment.</li>
+              <li><b>License headers</b> — standardized <code>Copyright 2025</code> → <code>Copyright 2025-2026</code> across the moved <code>.github</code> templates, <code>src/scripts/pwsh/powerapps-web.ps1</code>, and <code>src/solution.xml</code>.</li>
+              <li><b>Build-artifact naming</b> — the local <code>dist/release</code> Canvas package name modernized <code>EHRMTrainingBookingApp.msapp</code> → <code>578EHRMTrainingApp.msapp</code> in <code>tasks.json</code>, the workspace file, and <code>powerapps-web.ps1</code>.</li>
+              </ul>
+              <h3 class='sec fixed'>Fixed</h3>
+              <ul>
+              <li><b>Canvas app <code>Confirm</code></b> — confirmation-email <code>Cc</code> variable typo <code>varAttendees</code> → <code>var_Attendees</code> (CC recipients now resolve); <code>Cc</code> expanded to include the submitter and optional attendees.</li>
+              <li><b><code>src/scripts/pwsh/powerapps-web.ps1</code></b> — <code>pac canvas pack</code>/open/status now source from <code>src/powerApps/.unpacked/layoutDefault</code> (the dual-layout unpack made the old <code>.unpacked</code> root ambiguous); corrected the help-text command path from the stale <code>.\docs\local\</code> to <code>.\src\scripts\pwsh\</code>.</li>
+              <li><b><code>.vscode/tasks.json</code> + workspace</b> — corrected the <code>pac canvas pack</code> <code>--sources</code> path to <code>src/powerApps/.unpacked/layoutDefault</code> (dual-layout).</li>
+              <li><b><code>.github/workflows/powerplatform-ci.yml</code></b> — the Canvas-app validation steps now discover <code>CanvasManifest.json</code> recursively under <code>src/powerApps/.unpacked/</code> (was a fixed flat path that broke under the new <code>layoutDefault/</code> structure).</li>
+              <li><b><code>.github/PULL_REQUEST_TEMPLATE.md</code></b> — moved from <code>.github/ISSUE_TEMPLATE/pull_request-TEMPLATE.md</code> so GitHub actually applies it as the PR template.</li>
+              <li><b><code>.github/commit_message-TEMPLATE.md</code>, <code>.github/release_notes-TEMPLATE.md</code></b> — moved out of <code>.github/ISSUE_TEMPLATE/</code> (they are not issue forms and were being mis-rendered as such).</li>
+              <li><b><code>.github/ISSUE_TEMPLATE/bug_report-ISSUE_TEMPLATE.md</code></b> — fixed double <code>.md.md</code> extension.</li>
+              <li><b><code>docs/CONTRIBUTORS.md</code></b> — fixed two broken relative links (<code>.github/CONTRIBUTING.md</code> → <code>../.github/CONTRIBUTING.md</code>; <code>CHANGELOG.md</code> → <code>../CHANGELOG.md</code>).</li>
+              <li><b><code>src/analytics/README.md</code></b> — removed a documented <code>sql/procedures/</code> folder that does not exist.</li>
+              <li><b><code>.editorconfig</code></b> — added <code>end_of_line = lf</code> overrides for <code>*.md</code>, <code>*.json</code>, <code>*.{yaml,yml}</code> to match <code>.gitattributes</code> (prevents editor-vs-git line-ending churn).</li>
+              <li><b><code>.github/copilot-instructions.md</code></b> — corrected the enterprise-repo migration line to past tense (noting the GitHub mirror), the license header copyright year <code>2025</code> → <code>2025-2026</code>, and the template references to their new paths (<code>.github/PULL_REQUEST_TEMPLATE.md</code>, <code>.github/commit_message-TEMPLATE.md</code>, <code>.github/release_notes-TEMPLATE.md</code>).</li>
+              </ul>
+              <h3 class='sec removed'>Removed</h3>
+              <ul>
+              <li><b><code>docs/release-notes/v1.0.13_{commitMessage,pullRequest,releaseNotes}.md</code></b> — the never-shipped interim v1.0.13 drafts were renamed to <code>v1.1.20_*</code> and populated.</li>
+              </ul>
+              <h3 class='sec notes'>Notes</h3>
+              <ul>
+              <li>Release type: <b>Feature / Minor</b> — a significant Canvas-app update (<code>1.0 → 1.1</code>); no new/removed screens.</li>
+              <li>Canvas app component: <b>v1.0.12 → v1.1.20</b>, internally consistent (<code>varRepoVersion</code>, <code>AppDescription</code>, <code>.zip</code> all <code>1.1.20</code>).</li>
+              <li><b>Open follow-up (next patch, v1.1.21):</b> <code>CanvasManifest.BindingErrorCount</code> regressed <code>0 → 24</code>, all on the <code>Success</code> screen (it still references the retired flags <code>varMainOK</code> / <code>varBackupOK</code> / <code>varBackupSimpleOK</code>); to be fixed in a follow-up patch — see <code>src/powerApps/v1.1.20_knownIssues.md</code> (KI-02).</li>
+              <li><b>Packaging:</b> the tracked <code>.msapp</code> package was renamed to <code>v1.1.20_578EHRMTrainingApp.msapp</code> to match the release (KI-01 resolved; the <code>.msapp</code> binary content was not modified — only the filename prefix).</li>
+              <li><b>By design:</b> the Microsoft Teams connection is an intentional placeholder (not yet wired up; removed from <code>src/solution.xml</code>); the hard-coded PM/admin email addresses are intentional for resilience (KI-03 / KI-05 / KI-06).</li>
+              <li><b>Admin prerequisite / deferred:</b> the app references <code>MasterScheduleList.sessionActive_text</code> — ensure the column exists/is populated on the live site (blank = active); the SharePoint list-schema extraction under <code>src/sharePoint/</code> will be committed in a future patch (KI-04).</li>
+              </ul>
+              <h2 class='ver'>[1.0.12] <span class='date'>&mdash; 2026-08-25</span></h2>
+              <div class='note'><b>First production / go-live release line.</b> The app went live as v1.0.0; this documents the public <b>v1.0.12</b> milestone (Canvas app v0.12.2 → v1.0.12). Project version jumps <code>0.12.4 → 1.0.12</code> (the interim 0.12.4 release-note stubs were never shipped). Full technical detail is in the per-component <code>v1.0.12_differenceAnalysis.md</code> files under <a href='https://github.com/KCoderVA/578-EHRM-TrainingBookingApp/blob/main/src/'>src/</a>. </div>
+              <h3 class='sec added'>Added</h3>
+              <ul>
+              <li><b>Canvas app</b> — single-student <b>proxy registration</b> (a POC/supervisor can register a student on their behalf); <b>Learning Labs Library</b> class/scenario picker (new read-only SharePoint document library on <code>vacoehrmioeue/Sandbox</code>); printable <b>Power BI <code>Screen1</code></b> (GOV-cloud embed); <b>series-vs-single</b> reservation cancellation; <b>bulk SuperUser autosync</b> in <code>ManageUsers</code>.</li>
+              <li><b>Power Automate</b> — new <b><code>CreateBackups</code></b> flow (<code>5bf4e999…</code>): Outlook-triggered on the confirmation-email subject <code>[REGISTERED] EHRM Learning Lab Training -</code>, parses the email and writes a backup reservation record.</li>
+              <li><b>Power Automate</b> — <code>SendReminders</code> now also posts <b>Microsoft Teams adaptive cards</b> (in addition to email).</li>
+              <li><b>SharePoint</b> — national EHRM <b>Sandbox Resource Center</b> reference lists added as tracked <code>.url</code> shortcuts (EHRM Roles, Scenario, Service Line, Learning Lab Sessions, Learning Lab Signups, Scenario Workflows) plus the Learning Labs Library; new <code>library/</code> and <code>events/</code> areas.</li>
+              <li><b>Analytics</b> — new <b><code>SuperUserDashboard-Final</code></b> Power BI report (WIP) and new <b><code>tms/</code></b> TMS-completion data-staging folder.</li>
+              <li><b>Docs</b> — content READMEs and verbose <code>v1.0.12_differenceAnalysis.md</code> for every component (powerApps, powerAutomate, sharePoint, analytics).</li>
+              </ul>
+              <h3 class='sec changed'>Changed</h3>
+              <ul>
+              <li><b><code>VERSION</code></b> — <code>0.12.4 → 1.0.12</code> (first 1.x / production line).</li>
+              <li><b>Canvas app</b> — RBAC hardened to <b>default-to-<code>User</code>-first</b> (self-provisions an access row with a 6-month window; eliminates the new-user <code>AccessDenied</code> race); <code>Learning Lab Sessions</code> scoped to <code>Facility = Hines</code>; partial <b>classic → modern control</b> migration (host control enabled); audit trails now use <code>varRealEmail</code>.</li>
+              <li><b><code>SendReminders</code></b> — trigger polling reduced 1 min → 5 min; email send gated behind a <code>CreatedBy</code> rollout condition; actions reordered.</li>
+              <li><b>SharePoint</b> — <code>list/</code> reorganized into a <code>nationalEHRM/sandbox/</code> namespace; <code>schedule/</code> → <code>masterScheduleList/</code>; added <code>superUserList/</code> and <code>backupList_DeskReservations/</code>.</li>
+              <li><b><code>src/solution.xml</code></b> — version → 1.0.12; description refreshed; <code>SendReminders</code> + <code>CreateBackups</code> added to root components (regenerate on next <code>pac solution export</code>).</li>
+              <li>Component READMEs (powerApps, powerAutomate, sharePoint, analytics, powerBI) rewritten/updated for the import audience.</li>
+              </ul>
+              <h3 class='sec removed'>Removed</h3>
+              <ul>
+              <li><b>Canvas app</b> — deleted two dead Microsoft-template screens (<code>CreateMeeting</code>, <code>Screen3</code>); screen count 21 → 20.</li>
+              <li><b>Security</b> — removed the hard-coded developer <b>impersonation backdoor</b> in <code>App.OnStart</code> (it previously spoofed one developer's identity to another user).</li>
+              </ul>
+              <h3 class='sec fixed'>Fixed</h3>
+              <ul>
+              <li><b>Canvas app</b> — binding errors driven <b>120 → 0</b>: pervasive <code>IsBlankOrError()</code> guards; <code>Tabs</code>/<code>Tabs_3</code> empty-menu <code>TemplateSize</code> guard; <code>Tabs_3</code> width <code>&amp;</code> → <code>*</code> bug; <code>Calendar</code> invalid hex <code>#0707077</code> → <code>#070707</code>.</li>
+              </ul>
+              <h3 class='sec notes'>Notes</h3>
+              <ul>
+              <li>Public release is <b>v1.0.12</b>; the <code>.msapp</code> and flow <code>.zip</code> artifacts are named <code>v1.0.12_*</code> to match. <i>(The <code>.msapp</code> binary's internal build number aligns fully on the next export from the editor at version 1.0.12.)</i></li>
+              <li>A ~6.6 GB <code>OneDrive_1_8-21-2026.zip</code> sits in <code>src/sharePoint/library/.../learningLabLibrary/local/</code> (git-ignored; intentionally retained as developer-only content).</li>
+              <li><code>src/sharePoint/searchConfig/SearchConfiguration.xml</code> restored (valid baseline search-schema export).</li>
+              <li>Assets: no tracked/public changes this cycle.</li>
+              </ul>
+              <h2 class='ver'>[0.12.3] <span class='date'>&mdash; 2026-08-20</span></h2>
+              <div class='note'><b>Power Automate release:</b> introduces the new <code>SendReminders</code> (&quot;Send Email Reminder&quot;) flow and refreshes the <code>AppUserList</code> flow export. No Canvas app changes — the Canvas app component remains <b>v0.12.2</b>. </div>
+              <h3 class='sec added'>Added</h3>
+              <ul>
+              <li><b>New Power Automate flow <code>SendReminders</code> (&quot;Send Email Reminder&quot;)</b> in <code>src/powerAutomate/SendReminders/</code>:<ul>
+              <li>Unpacked source under <code>.unpacked/Microsoft.Flow/flows/ecd1d899-5df4-4795-a98b-f1a1b55ee837/</code>.</li>
+              <li>Adaptive-card email design at <code>adaptiveCards/v0.12.4_flowSendReminders_adaptiveCard.json</code> — sends a &quot;You are scheduled for EHRM Learning Lab training!&quot; confirmation/reminder pulling name, email, role, scheduled-by, and access window from <code>DeskAccessControl</code>.</li>
+              <li>Packed export <code>.zip/v0.12.2_578EHRMTrainingApp_SendEmailReminder_20260812115737.zip</code> (local-only; <code>.zip</code> is git-ignored).</li>
+              <li>Directly addresses the previously-tracked roadmap item to build the reminder flow.</li>
+              </ul>
+              </li>
+              <li><b><code>assets/images/screenshots/2026.08.12_confirmationEmailChangeRequest.png</code></b> — screenshot of the <code>AppUserList</code> access-change confirmation email.</li>
+              </ul>
+              <h3 class='sec changed'>Changed</h3>
+              <ul>
+              <li><b><code>VERSION</code></b> — <code>0.12.2 -&gt; 0.12.3</code>.</li>
+              <li><b><code>src/powerAutomate/AppUserList/</code></b> — flow re-exported (connection/API/manifest map refresh); export <code>.json</code> renamed with the <code>v0.12.2_</code> project-version prefix (<code>578EHRMTrainingApp_AppUserList.json -&gt; v0.12.2_578EHRMTrainingApp_AppUserList.json</code>).</li>
+              <li><b><code>src/powerAutomate/README.md</code></b> — documented the new <code>SendReminders</code> flow and the <code>AppUserList</code> re-export; added a component-version table.</li>
+              <li><b><code>README.md</code></b> — project badge and current-version references updated to v0.12.3; Power Automate component list now includes <code>SendReminders</code>.</li>
+              <li><b><code>docs/PROJECT_STATUS.md</code></b> — status summary, component versions, release history, and roadmap updated for the new reminder flow.</li>
+              </ul>
+              <h3 class='sec notes'>Notes</h3>
+              <ul>
+              <li>Canvas app component unchanged (remains <b>v0.12.2</b>); this is a Power Automate-only patch.</li>
+              <li>These <code>src/powerAutomate/**</code> changes were intentionally excluded from the v0.12.2 release and are landed here.</li>
+              <li>The superseded older adaptive-card design <code>v0.12.2_flowSendReminders_adaptiveCard.json</code> was moved to local-only <code>archive/</code> (git-ignored).</li>
+              </ul>
+              <h2 class='ver'>[0.12.2] <span class='date'>&mdash; 2026-08-12</span></h2>
+              <div class='note'><b>Go-live readiness release:</b> this version advances the project-wide release line to <code>0.12.2</code> and aligns the Canvas app, solution manifest, and release artifacts around a single semantic baseline for imminent production deployment. </div>
+              <h3 class='sec added'>Added</h3>
+              <ul>
+              <li><b>Canvas analysis documentation (new v0.12.2 set) in <code>src/powerApps/</code>:</b><ul>
+              <li><code>v0.12.2_diffAnalysis.md</code></li>
+              <li><code>v0.12.2_changeSummary.md</code></li>
+              <li><code>v0.12.2_knownIssues.md</code></li>
+              <li><code>v0.12.2_recommendations.md</code></li>
+              </ul>
+              </li>
+              <li><b>Release-note artifacts for v0.12.2 in <code>docs/release-notes/</code>:</b><ul>
+              <li><code>v0.12.2_commitMessage.md</code></li>
+              <li><code>v0.12.2_pullRequest.md</code></li>
+              <li><code>v0.12.2_releaseNotes.md</code></li>
+              </ul>
+              </li>
+              </ul>
+              <h3 class='sec changed'>Changed</h3>
+              <ul>
+              <li><b><code>VERSION</code></b> — <code>0.9.27 -&gt; 0.12.2</code>.</li>
+              <li><b><code>src/solution.xml</code></b> — solution <code>&lt;Version&gt;</code> updated <code>0.9.26 -&gt; 0.12.2</code>; description refreshed to v0.12.2 go-live context.</li>
+              <li><b><code>README.md</code></b> — project badge and current-version references updated to v0.12.2.</li>
+              <li><b><code>docs/PROJECT_STATUS.md</code></b> — release history, component baseline, status summary, connector/data-source references, and roadmap text updated for v0.12.2.</li>
+              <li><b><code>src/powerApps/README.md</code></b> — current section switched to v0.12.2, version-history table extended, and current data-source/screen inventory updated.</li>
+              <li><b><code>docs/release-notes/v0.9.27_commitMessage.md</code></b>, <b><code>docs/release-notes/v0.9.27_pullRequest.md</code></b>, <b><code>docs/release-notes/v0.9.27_releaseNotes.md</code></b> — template placeholders replaced with populated v0.12.2-ready content for continuity with existing naming cycle.</li>
+              </ul>
+              <h3 class='sec fixed'>Fixed</h3>
+              <ul>
+              <li><b>Version identity drift corrected</b> — app/package/manifest/repo release baselines now align at <code>0.12.2</code>.</li>
+              <li><b>Canvas metadata quality improved</b> — <code>BindingErrorCount</code> reduced from <code>329</code> to <code>120</code> (remaining issues are tracked as follow-up work).</li>
+              </ul>
+              <h3 class='sec removed'>Removed</h3>
+              <ul>
+              <li><b>Legacy screen set removed from active app topology:</b> <code>alt_ManageDesks</code>, <code>Screen1</code>, <code>Screen2</code>.</li>
+              </ul>
+              <h3 class='sec notes'>Notes</h3>
+              <ul>
+              <li><b>Screen topology update:</b> Added <code>ManageUsers</code> and <code>CreateMeeting</code>; current net screen count is 21.</li>
+              <li><b>Data-source expansion:</b> Current bindings now include <code>MasterScheduleList</code>, <code>SuperUserList</code>, <code>backupList_DeskReservations</code>, and <code>Learning Lab Sessions</code>.</li>
+              <li><b>Deferred integration fields remain intentional:</b> <code>OutlookEventID</code>, <code>OutlookSeriesID</code>, and <code>ParentReservationID</code> are still app-layer deferred and require companion flow completion.</li>
+              <li><b>Known follow-up:</b> complete App Checker cleanup for remaining binding warnings before final production hardening sign-off.</li>
+              </ul>
+              <h2 class='ver'>[0.9.26] <span class='date'>&mdash; 2026-08-04</span></h2>
+              <div class='note'><b>Version realignment:</b> the project-wide version jumps <code>0.8.16</code> → <code>0.9.26</code> to re-align the repository release line with the Canvas app's independently-advancing version (now <b>v0.9.26</b>), continuing the alignment strategy begun at <code>0.8.16</code>. This <b>supersedes the never-completed <code>0.8.17</code></b> cycle — its blank <code>docs/release-notes/v0.8.17_*</code> stubs were renamed and filled in as <code>v0.9.26_*</code>, and no <code>[0.8.17]</code> release was ever published.<br/><br/><b>This release DOES change the SharePoint schema</b> (contrast with <code>[0.8.16]</code>, which had none): the <code>Desk Reservations</code> list gained ~40 columns and the <code>Desks</code> list was normalized. See below and <code>src/powerApps/v0.9.26_recentChangesSummary.md</code> §7. </div>
+              <h3 class='sec added'>Added</h3>
+              <ul>
+              <li><b>Canvas app v0.9.26 unpacked source</b> — the updated Canvas app was exported and unpacked into <code>src/powerApps/.unpacked/</code> (package <code>src/powerApps/.msapp/v0.9.26_578EHRMTrainingApp.msapp</code>, tracked via <code>.gitignore</code> <code>!*.msapp</code>, replacing the prior v0.8.14 package). Where v0.8.14 was about <i>access</i>, v0.9.26 is about <i>data</i> — every booking is now a complete, persisted training record:<ul>
+              <li><b><code>Desk Reservations</code> SharePoint list schema expanded by ~40 columns</b>, grouped into <b>submitter</b> (who created the request), <b>student/attendee</b> (who the training is for, incl. manager email), <b>reservation</b> (scenario / role / session start-end / decomposed location), <b>narrative bodies</b> (agreement / description / comments / invite body), <b>trainer approval</b> (received → approved → recorded-in-Excel lifecycle), and <b>automated-reminder</b> tracking (1 week / 72 h / 1 h pre-class + 24 h post-create, for student and trainer). This is the backbone of the release.</li>
+              <li><b>Class/Session Picker is now persisted</b> — the <b>Confirm</b> SUBMIT <code>Patch</code> writes the full scenario/role/session/location plus separate submitter and student identities into the new columns (previously displayed but never saved).</li>
+              <li><b>Booking on behalf of others</b> — POCSUPERVISOR gained an attendee people-picker (<code>var_Attendees</code>); the app records the <b>submitter</b> (real signed-in user) and the <b>student</b> (chosen attendee) as distinct fields, and generates a structured <code>Title</code> (<code>&lt;attendee&gt; – &lt;category&gt; - &lt;scenario&gt; (&lt;role&gt;)</code>).</li>
+              <li><b>POCSUPERVISOR reworked (<code>+63 KB</code>)</b> — semantic picker control names (<code>dropdown_ScenarioPicker</code>/<code>RolePicker</code>/<code>DateTimePicker</code>/<code>LocationPicker</code>), a live HTML selection summary, a scenario-materials deep-link, and an admin <code>RESET</code> button.</li>
+              <li><b>Reservation Details enriched</b> — surfaces scenario/role/session/submitter and a <i>&quot;Contact the EHRM Trainers about this item (#ID)&quot;</i> action.</li>
+              <li><b>Two modern control templates</b> (<code>modernText</code>, <code>modernTextInput</code>) registered and used in the reworked forms.</li>
+              <li>Full file-by-file structural/behavioral diff with per-change rationale: <b><code>src/powerApps/v0.9.26_recentChangesSummary.md</code></b> (renamed from <code>v0.8.14_recentChangesSummary.md</code>).</li>
+              </ul>
+              </li>
+              <li><b><code>docs/release-notes/v0.9.26_commitMessage.md</code></b>, <b><code>v0.9.26_pullRequest.md</code></b>, <b><code>v0.9.26_releaseNotes.md</code></b> — authored release artifacts for this release (renamed from the blank <code>v0.8.17_*</code> stubs).</li>
+              </ul>
+              <h3 class='sec changed'>Changed</h3>
+              <ul>
+              <li><b><code>VERSION</code></b> — 0.8.17 → 0.9.26 (see version-realignment note above).</li>
+              <li><b><code>README.md</code></b> — release badge v0.8.16 → v0.9.26; Canvas app component version v0.8.14 → v0.9.26 with a training-record description.</li>
+              <li><b><code>src/powerApps/README.md</code></b> — updated header to v0.9.26, added a &quot;What changed in v0.9.26 (current)&quot; narrative, demoted the v0.8.14 section to &quot;previous&quot;, added a v0.9.26 component version-history row, and refreshed the data-sources / screenshots notes.</li>
+              <li><b><code>docs/PROJECT_STATUS.md</code></b> — status summary, component versions, release history table, data model, and roadmap updated for v0.9.26 / Canvas app v0.9.26.</li>
+              <li><b><code>src/solution.xml</code></b> — Power Platform solution <code>Version</code> 0.3.4 → 0.9.26; description refreshed to current v0.9.26 features.</li>
+              <li><b><code>src/sharePoint/README.md</code></b> — documented the <code>Desk Reservations</code> schema expansion and the <code>Desks</code> normalization.</li>
+              <li><b><code>assets/images/</code> reorganized</b> — loose image files consolidated into categorized subfolders (<code>graphics/</code>, <code>icons/</code>, <code>logos/</code>, <code>objects/</code>, <code>screenshots/</code>); the in-app screenshots moved from <code>assets/screenshots/</code> → <code>assets/images/screenshots/appGuide/</code> (the <code>src/powerApps/README.md</code> screenshot links were repointed accordingly).</li>
+              <li><b><code>Desks</code> SharePoint list normalized</b> — legacy untyped/duplicate columns removed in favor of typed <code>*_choice</code> / <code>*_text</code> / <code>*_boolean</code> columns; <code>DeskSelect</code> / <code>ManageDesks</code> / <code>NewDesk</code> re-bound to the cleaned schema.</li>
+              <li><b><code>App.OnStart</code></b> — <code>varRepoVersion</code> corrected <code>0.8.12</code> → <code>0.9.26</code>; <code>varIsImpersonating</code> detection logic corrected (was inverted).</li>
+              </ul>
+              <h3 class='sec removed'>Removed</h3>
+              <ul>
+              <li><b>3 legacy <code>Desk Reservations</code> columns</b> — <code>DeskFloor</code>, <code>Floor</code>, <code>Reason for desk reservation</code> (superseded by the new decomposed-location and narrative-body columns).</li>
+              <li><b>Prior Canvas artifacts superseded</b> — the v0.8.14 <code>.msapp</code> package and <code>src/powerApps/v0.8.14_recentChangesSummary.md</code> were replaced (the v0.8.14 change summary was retained locally under <code>archive/</code>).</li>
+              <li><b>Abandoned <code>v0.8.17_*</code> release-note stubs</b> — renamed/refilled as <code>v0.9.26_*</code>.</li>
+              <li><b>6 unused desk-specific sample images</b> — the <code>mapBldg110</code> / <code>mapFloor6</code> / <code>mapDesk3</code> / <code>RoomGA141</code> maps and the <code>Desk3</code> / <code>RoomGA141</code> photos (no references remain outside the app's own internal asset copies).</li>
+              <li><b><code>docs/release-notes/v0.8.16_*</code></b> — prior release notes rotated out of <code>docs/release-notes/</code> (retained under <code>archive/</code>).</li>
+              </ul>
+              <h3 class='sec fixed'>Fixed</h3>
+              <ul>
+              <li><b>Class/Session Picker persistence gap</b> — the <code>varPopUp_ClassPicker_*</code> / <code>var_reservation*</code> values are now written to SharePoint in the Confirm SUBMIT <code>Patch</code> (was follow-up §9 item 1 of the v0.8.14 summary).</li>
+              <li><b>In-app version stamp</b> — <code>App.OnStart</code> <code>varRepoVersion</code> now reads <code>0.9.26</code>, so the Dashboard version badge is accurate.</li>
+              <li><b>Impersonation detection</b> — <code>varIsImpersonating</code> now evaluates <code>varRealEmail &lt;&gt; varTargetEmail</code> (the v0.8.14 expression was inverted).</li>
+              </ul>
+              <h3 class='sec notes'>Notes</h3>
+              <ul>
+              <li><b>Known follow-ups (see <code>src/powerApps/v0.9.26_recentChangesSummary.md</code> §9):</b><ul>
+              <li><code>BindingErrorCount</code> rose <b>49 → 329</b> — validate in the Power Apps App Checker before production deployment (likely references to the removed columns plus the modern Text/TextInput control migration).</li>
+              <li>The <b>trainer</b> and <b>reminder</b> columns are inserted <b>blank</b> by the app — they are the schema contract for companion <b>Power Automate</b> approval/reminder flows that still need to be built/deployed (<code>src/powerAutomate/</code>). <code>OutlookEventID</code>/<code>OutlookSeriesID</code> are likewise deferred to a flow.</li>
+              <li>Residual version drift: the manifest <code>AppDescription</code> reads <code>v0.9.17</code> while the <code>.msapp</code>/<code>varRepoVersion</code> read <code>0.9.26</code>.</li>
+              </ul>
+              </li>
+              <li><b>Open security gap (carried forward):</b> new/unknown users are still auto-granted the <code>User</code> access level rather than <code>AccessDenied</code>. Populating <code>DeskAccessControl.AccessLevel_Text</code> for all intended users, and deciding the unknown-user default, remains a required admin action.</li>
+              </ul>
+              <hr/>
+              <p class='meta'>14 older versions (back to [0.0.1]) are in the <a href='https://github.com/KCoderVA/578-EHRM-TrainingBookingApp/blob/main/CHANGELOG.md'>full CHANGELOG</a>.</p>
+              <p class='meta' style='margin-top:16px;'>578 EHRM Training App &middot; Edward Hines Jr. VA Hospital (Station 578) &middot; VISN 12 &middot; Apache-2.0</p>
+              </div>"
+            Size: =12
+            Visible: |-
+              =If(
+                  htmlText_userGuide.Visible = true,
+                  false,
+                  true
+              )
+            Width: |-
+              =//560
+              Parent.Width - 50
+            X: |-
+              =//40
+              25
+            Y: |-
+              =//0
+              Image2_10.Y + Image2_10.Height + 20
+      - btn_toggleIsAdmin:
+          Control: ModernButton
+          Properties:
+            Height: =29
+            OnSelect: |-
+              =If(
+                  user_isAdmin = true,
+                  Set(user_isAdmin, false),
+                  user_isAdmin = false,
+                  Set(user_isAdmin, true)
+              )
+            Size: =12
+            Text: ="toggle(user_IsAdmin)"
+            Visible: |-
+              =If(
+                  User().Email = "Kyle.Coder@va.gov",
+                  true,
+                  false
+              )
+            Width: =164
+            X: =370

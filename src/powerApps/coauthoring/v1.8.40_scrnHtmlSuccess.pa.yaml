@@ -1,0 +1,475 @@
+# Copyright 2026-12-15 Coder, Kyle J. (github.com/KCoderVA)
+#
+# Licensed under the Apache License, Version 2.0 (the "License"); you may not use this file except in compliance with the License. You may obtain a copy of the License at
+#
+#     http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software distributed under the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See the License for the specific language governing permissions and limitations under the License.
+#
+# Reference snapshot of the live canvas app v1.8.40 (Canvas Authoring coauthoring sync, 2026-12-15).
+# NOT in the tracked v1.8.7 .msapp. Personal e-mail addresses replaced with placeholders. Do not pack.
+Screens:
+  scrnHtmlSuccess:
+    Properties:
+      Fill: =RGBA(243, 246, 250, 1)
+      OnVisible: |-
+        =// v1.8.15: show the loading overlay, read back what was just written, then reveal results (tmrHtmlOkLoad).
+        Set(varHtmlOkAutoHome, false);
+        Set(varHtmlFailPopOpen, false);
+        Set(varHtmlOkQueried, false);
+        Set(varHtmlOkLoading, true);
+        Reset(tmrHtmlOkLoad);
+        Reset(tmrHtmlOkHome);
+        Set(varHtmlOkAllOK, Coalesce(varHtmlFailedCount, 0) = 0 && Coalesce(varHtmlSubmittedCount, 0) > 0);
+        Set(varHtmlOkNoneOK, Coalesce(varHtmlSubmittedCount, 0) = 0);
+        Refresh('Desk Reservations');
+        Refresh(User_MasterScheduleList);
+        // Every row created by the Submit button shares RecurrenceID = varRecurrenceID
+        ClearCollect(
+            colHtmlOkReservations,
+            If(IsBlank(varRecurrenceID), Blank(), Filter('Desk Reservations', RecurrenceID = varRecurrenceID))
+        );
+        ClearCollect(
+            colHtmlOkSeats,
+            ForAll(
+                colHtmlSubmitResults As r,
+                With(
+                    { m: LookUp(User_MasterScheduleList, ScenarioName_text = r.sc && RoleName_text = r.role && TrainingCombinedDateTime_text = r.whenTxt) },
+                    { sc: r.sc, whenTxt: r.whenTxt, ok: r.ok, mId: m.ID, maxS: m.RoomCapacityMax_number, taken: m.RoomCapacityTaken_number, avail: m.RoomCapacityAvailable_number, active: m.sessionActive_text, modified: m.Modified }
+                )
+            )
+        );
+        Set(varHtmlOkQueried, true)
+    Children:
+      - conHtmlOkRoot:
+          Control: GroupContainer
+          Variant: AutoLayout
+          Properties:
+            DropShadow: =DropShadow.None
+            Fill: =RGBA(243, 246, 250, 1)
+            Height: =Parent.Height
+            LayoutDirection: =LayoutDirection.Vertical
+            RadiusBottomLeft: =0
+            RadiusBottomRight: =0
+            RadiusTopLeft: =0
+            RadiusTopRight: =0
+            Width: =Parent.Width
+          Children:
+            - conHtmlOkHeader:
+                Control: GroupContainer
+                Variant: AutoLayout
+                Properties:
+                  DropShadow: =DropShadow.None
+                  Fill: =RGBA(0, 63, 114, 1)
+                  FillPortions: =0
+                  Height: =64
+                  LayoutAlignItems: =LayoutAlignItems.Center
+                  LayoutDirection: =LayoutDirection.Horizontal
+                  LayoutGap: =12
+                  PaddingLeft: =20
+                  PaddingRight: =20
+                  RadiusBottomLeft: =0
+                  RadiusBottomRight: =0
+                  RadiusTopLeft: =0
+                  RadiusTopRight: =0
+                Children:
+                  - lblHtmlOkHeaderTitle:
+                      Control: ModernText
+                      Properties:
+                        AccessibleLabel: =Self.Text
+                        AutoHeight: =true
+                        Color: =RGBA(255, 255, 255, 1)
+                        FillPortions: =1
+                        FontWeight: =FontWeight.Semibold
+                        Height: =40
+                        LayoutMinWidth: =120
+                        Size: =If(App.Width < 640, 16, 22)
+                        Text: |
+                          ="Learning Lab Registration Confirmation (" & Coalesce(varHtmlSubmittedCount, 0) & " of " & CountRows(colHtmlSubmitResults) & " requests submitted)"
+                  - lblHtmlOkStudentBadge:
+                      Control: ModernText
+                      Properties:
+                        AccessibleLabel: =Self.Text
+                        Align: =Align.Center
+                        Color: =RGBA(255, 255, 255, 1)
+                        Fill: =RGBA(255, 255, 255, 0.15)
+                        FontWeight: =FontWeight.Semibold
+                        Height: =32
+                        RadiusBottomLeft: =16
+                        RadiusBottomRight: =16
+                        RadiusTopLeft: =16
+                        RadiusTopRight: =16
+                        Size: =14
+                        Text: |-
+                          =//"Student: " & Coalesce(varStudentProfile.displayName, varTargetEmail, "(unknown)")
+                          "Role: " & Coalesce(gblHtmlRole, "(not selected)")
+                        Visible: =App.Width >= 640
+                        Width: =320
+                        Wrap: =false
+            - conHtmlOkBody:
+                Control: GroupContainer
+                Variant: AutoLayout
+                Properties:
+                  DropShadow: =DropShadow.None
+                  LayoutAlignItems: =LayoutAlignItems.Center
+                  LayoutDirection: =LayoutDirection.Vertical
+                  LayoutGap: =6
+                  LayoutOverflowY: =LayoutOverflow.Scroll
+                  PaddingBottom: =24
+                  PaddingLeft: =16
+                  PaddingRight: =16
+                  PaddingTop: =20
+                  RadiusBottomLeft: =0
+                  RadiusBottomRight: =0
+                  RadiusTopLeft: =0
+                  RadiusTopRight: =0
+                Children:
+                  - conHtmlOkCard:
+                      Control: GroupContainer
+                      Variant: AutoLayout
+                      Properties:
+                        BorderColor: =RGBA(214, 222, 232, 1)
+                        BorderThickness: =1
+                        DropShadow: =DropShadow.Semilight
+                        Fill: =RGBA(255, 255, 255, 1)
+                        FillPortions: =0
+                        Height: =Self.PaddingTop + Self.PaddingBottom + conHtmlOkIconWrap.Height + lblHtmlOkTitle.Height + lblHtmlOkMsg.Height + If(htmlHtmlOkResults.Visible, htmlHtmlOkResults.Height + Self.LayoutGap, 0) + If(lblHtmlOkCountdown.Visible, lblHtmlOkCountdown.Height + Self.LayoutGap, 0) + conHtmlOkActions.Height + 3 * Self.LayoutGap
+                        LayoutAlignItems: =LayoutAlignItems.Center
+                        LayoutDirection: =LayoutDirection.Vertical
+                        LayoutGap: =4
+                        LayoutMinHeight: =200
+                        PaddingBottom: =10
+                        PaddingLeft: =28
+                        PaddingRight: =28
+                        PaddingTop: =5
+                        RadiusBottomLeft: =10
+                        RadiusBottomRight: =10
+                        RadiusTopLeft: =10
+                        RadiusTopRight: =10
+                        Width: =Min(900, Parent.Width - 32)
+                      Children:
+                        - conHtmlOkIconWrap:
+                            Control: GroupContainer
+                            Variant: ManualLayout
+                            Properties:
+                              DropShadow: =DropShadow.None
+                              FillPortions: =0
+                              Height: =104
+                              LayoutMinHeight: =104
+                              LayoutMinWidth: =104
+                              Width: =Parent.Width - 56
+                            Children:
+                              - cirHtmlOkIcon:
+                                  Control: Circle
+                                  Properties:
+                                    Fill: =If(varHtmlOkAllOK, RGBA(16, 124, 16, 1), varHtmlOkNoneOK, RGBA(164, 38, 44, 1), RGBA(196, 89, 17, 1))
+                                    Height: =104
+                                    Width: =104
+                                    X: =(Parent.Width - 104) / 2
+                              - icoHtmlOkIcon:
+                                  Control: Classic/Icon
+                                  Properties:
+                                    AccessibleLabel: =If(varHtmlOkAllOK, "Success", varHtmlOkNoneOK, "Error", "Warning")
+                                    Color: =RGBA(255, 255, 255, 1)
+                                    Height: =60
+                                    Icon: =If(varHtmlOkAllOK, Icon.Check, varHtmlOkNoneOK, Icon.Error, Icon.Warning)
+                                    Width: =60
+                                    X: =(Parent.Width - 60) / 2
+                                    Y: =22
+                        - lblHtmlOkTitle:
+                            Control: ModernText
+                            Properties:
+                              AccessibleLabel: =Self.Text
+                              Align: =Align.Center
+                              AutoHeight: =true
+                              Color: =If(varHtmlOkAllOK, RGBA(0, 63, 114, 1), RGBA(164, 38, 44, 1))
+                              FontWeight: =FontWeight.Semibold
+                              Height: =40
+                              Size: =If(App.Width < 640, 20, 26)
+                              Text: |-
+                                =If(varHtmlOkAllOK, "Success! " & CountRows(colHtmlSubmitResults) & " of your submitted requests were successfully transmitted!", varHtmlOkNoneOK, "Error: Your registration request(s) were NOT submitted...", "Some registration requests were NOT submitted...")
+                              Width: =Parent.Width - 56
+                        - lblHtmlOkMsg:
+                            Control: ModernText
+                            Properties:
+                              AccessibleLabel: =Self.Text
+                              Align: =Align.Center
+                              AutoHeight: =true
+                              Color: =RGBA(27, 27, 27, 1)
+                              Size: =15
+                              Text: |-
+                                =If(
+                                    varHtmlOkAllOK,
+                                    "Each EHRM User Learning Lab training class/session has been added to your Outlook calendar, and you should receive a confirmation email soon.
+                                    You can review or cancel your upcoming training class/sessions by clicking the 'View Current Registrations' button below...",
+                                    Coalesce(varHtmlSubmittedCount, 0) & " of " & CountRows(colHtmlSubmitResults) & " request(s) were submitted. These could not be submitted:" & Char(10) & Concat(Filter(colHtmlSubmitResults, !ok), "• " & sc & " (" & whenTxt & ")", Char(10)) & Char(10) & "Select Pick a different session to reopen the Learning Lab schedule and choose another session that still has open seats."
+                                )
+                              Width: =Parent.Width - 56
+                        - htmlHtmlOkResults:
+                            Control: HtmlViewer
+                            Properties:
+                              AutoHeight: =true
+                              Fill: =RGBA(0, 0, 0, 0)
+                              HtmlText: |-
+                                =// v1.8.40: failed sessions first, dark red with white text so they cannot be missed.
+                                "<div style='font-family:Segoe UI,sans-serif;column-count:2;font-size:14px;color:#1b1b1b;'>" & Concat(
+                                    SortByColumns(colHtmlSubmitResults, "ok", SortOrder.Ascending),
+                                    If(
+                                        ok,
+                                        "<div style='break-inside:avoid;padding:8px 12px;margin:6px 0;border-radius:6px;border-left:5px solid #107c10;background:#f1faf1;'><span style='font-weight:700;color:#107c10;'>&#10003; Submitted</span> &nbsp;<b>" & sc & "</b><br/><span style='color:#444c59'>" & whenTxt & "</span><br/><span style='font-size:13px;color:#444c59;'>" & reason & "</span></div>",
+                                        "<div style='break-inside:avoid;padding:10px 12px;margin:6px 0;border-radius:6px;border:2px solid #5a0f0f;background:#8b1a1a;color:#ffffff;'><span style='font-weight:800;letter-spacing:.5px;'>&#10007; NOT SUBMITTED</span> &nbsp;<b>" & sc & "</b><br/><span>" & whenTxt & "</span><br/><span style='font-size:13px;'>" & reason & "</span><br/><span style='font-size:12px;font-weight:700;text-decoration:underline;'>You are NOT registered - pick a different session for this class.</span></div>"
+                                    )
+                                ) & "</div>"
+                              LayoutMinWidth: =200
+                              PaddingBottom: =0
+                              PaddingLeft: =0
+                              PaddingRight: =0
+                              PaddingTop: =0
+                              Size: =13
+                              Visible: =CountRows(colHtmlSubmitResults) > 0
+                              Width: =Parent.Width - 56
+                        - lblHtmlOkCountdown:
+                            Control: ModernText
+                            Properties:
+                              AccessibleLabel: =Self.Text
+                              Align: =Align.Center
+                              AutoHeight: =true
+                              Color: =RGBA(68, 76, 89, 1)
+                              Height: =28
+                              Size: =14
+                              Text: |-
+                                =If(Lower(User().Email) = "kyle.coder@va.gov", "Developer view: the automatic return to the home screen is paused so you can read the debug box.", "Returning to the Training App home screen in " & Max(0, RoundUp((8000 - tmrHtmlOkHome.Value) / 1000, 0)) & " second(s)...")
+                              Visible: =varHtmlOkAllOK && !varHtmlOkLoading
+                              Width: =Parent.Width - 56
+                        - conHtmlOkActions:
+                            Control: GroupContainer
+                            Variant: AutoLayout
+                            Properties:
+                              DropShadow: =DropShadow.None
+                              FillPortions: =0
+                              Height: =If(App.Width < 640, 184, 48)
+                              LayoutAlignItems: =If(App.Width < 640, LayoutAlignItems.Stretch, LayoutAlignItems.Center)
+                              LayoutDirection: =If(App.Width < 640, LayoutDirection.Vertical, LayoutDirection.Horizontal)
+                              LayoutGap: =12
+                              LayoutJustifyContent: =LayoutJustifyContent.Center
+                              Width: =Parent.Width - 56
+                            Children:
+                              - btnHtmlOkRetry:
+                                  Control: ModernButton
+                                  Properties:
+                                    AccessibleLabel: ="Reopen the Learning Lab schedule to pick a different session for the classes that were not submitted"
+                                    BasePaletteColor: =RGBA(164, 38, 44, 1)
+                                    FontWeight: =FontWeight.Bold
+                                    Height: =44
+                                    LayoutMinHeight: =44
+                                    LayoutMinWidth: =120
+                                    OnSelect: |-
+                                      =Set(varHtmlOkAutoHome, false);
+                                      Launch("https://kcoderva.github.io/578-EHRM-TrainingBookingApp/")
+                                    Size: =15
+                                    Text: ="Pick a different session"
+                                    Visible: =!varHtmlOkAllOK
+                                    Width: =250
+                              - btnHtmlOkSchedule:
+                                  Control: ModernButton
+                                  Properties:
+                                    AccessibleLabel: ="Open the Learning Lab schedule page"
+                                    Height: =40
+                                    LayoutMinHeight: =40
+                                    LayoutMinWidth: =120
+                                    OnSelect: |-
+                                      =Set(varHtmlOkAutoHome, false);
+                                      Launch("https://kcoderva.github.io/578-EHRM-TrainingBookingApp/")
+                                    Size: =14
+                                    Text: ="Register for more classes!"
+                                    Visible: =varHtmlOkAllOK
+                                    Width: =210
+                              - btnHtmlOkAppts:
+                                  Control: ModernButton
+                                  Properties:
+                                    AccessibleLabel: ="View my appointments"
+                                    Appearance: =ButtonAppearance.Outline
+                                    Height: =40
+                                    LayoutMinHeight: =40
+                                    LayoutMinWidth: =120
+                                    OnSelect: |-
+                                      =Set(varHtmlOkAutoHome, false);
+                                      Navigate(MyAppts, ScreenTransition.None)
+                                    Size: =14
+                                    Text: ="My Active Registrations"
+                                    Width: =210
+                              - btnHtmlOkHome:
+                                  Control: ModernButton
+                                  Properties:
+                                    AccessibleLabel: ="Go to the Training App home screen"
+                                    Appearance: =ButtonAppearance.Outline
+                                    Height: =40
+                                    LayoutMinHeight: =40
+                                    LayoutMinWidth: =120
+                                    OnSelect: |-
+                                      =Set(varHtmlOkAutoHome, false);
+                                      Navigate(Dashboard, ScreenTransition.None)
+                                    Size: =14
+                                    Text: ="App Home"
+                                    Width: =210
+                  - htmlHtmlOkHelp:
+                      Control: HtmlViewer
+                      Properties:
+                        AutoHeight: =true
+                        Fill: =RGBA(0, 0, 0, 0)
+                        HtmlText: ="<div style='font-family:Segoe UI,sans-serif;font-size:13px;color:#444c59;text-align:center;'>Need more help?      <a href='mailto:VHAHINInformaticsTrainingAndSupport@va.gov'>VHAHINInformaticsTrainingAndSupport@va.gov</a> &nbsp;|&nbsp; <a href='https://dvagov.sharepoint.com/sites/HinesEHRM'>Hines EHRM SharePoint</a></div>"
+                        LayoutMinWidth: =200
+                        Width: =Min(900, Parent.Width - 32)
+                  - htmlHtmlOkDebug:
+                      Control: HtmlViewer
+                      Properties:
+                        AutoHeight: =true
+                        Fill: =RGBA(0, 0, 0, 0)
+                        HtmlText: |-
+                          ="<div style='font-family:Consolas,monospace;font-size:11px;background:#fffbe6;border:1px dashed #b8860b;padding:6px 10px'><b>DEV DEBUG (visible to Kyle.Coder only) - LEFT: values passed in from the HTML page | RIGHT: data written to SharePoint</b><table style='width:100%;border-collapse:collapse'><tr><td style='width:50%;vertical-align:top;padding-right:10px;border-right:1px dashed #b8860b'><table>" & "<tr><td colspan='2' style='padding-top:6px;font-weight:700'>" & "URL params" & "</td></tr>" & Concat(Table({k:"src", v:"" & Param("src")}, {k:"ver", v:"" & Param("ver")}, {k:"n", v:"" & Param("n")}, {k:"role", v:"" & Param("role")}, {k:"div", v:"" & Param("div")}, {k:"cat", v:"" & Param("cat")}, {k:"desk", v:"" & Param("desk")}, {k:"asset", v:"" & Param("asset")}), "<tr><td style='padding:1px 8px 1px 0;color:#555;white-space:nowrap'>" & k & "</td><td>" & If(v = "", "<span style='color:#c00000;font-weight:600'>(blank)</span>", v) & "</td></tr>") & Concat(Sequence(Max(1, Min(6, IfError(Value(Param("n")), 0)))) As i, With({ s: If(i.Value = 1, "", "_" & i.Value) }, "<tr><td colspan='2' style='padding-top:6px;font-weight:700'>" & "URL session " & i.Value & "</td></tr>" & Concat(Table({k:"sc" & s, v:"" & Param("sc" & s)}, {k:"d" & s, v:"" & Param("d" & s)}, {k:"st" & s, v:"" & Param("st" & s)}, {k:"et" & s, v:"" & Param("et" & s)}, {k:"sdt" & s, v:"" & Param("sdt" & s)}, {k:"edt" & s, v:"" & Param("edt" & s)}, {k:"loc" & s, v:"" & Param("loc" & s)}, {k:"rnum" & s, v:"" & Param("rnum" & s)}, {k:"day" & s, v:"" & Param("day" & s)}, {k:"days" & s, v:"" & Param("days" & s)}, {k:"key" & s, v:"" & Param("key" & s)}), "<tr><td style='padding:1px 8px 1px 0;color:#555;white-space:nowrap'>" & k & "</td><td>" & If(v = "", "<span style='color:#c00000;font-weight:600'>(blank)</span>", v) & "</td></tr>"))) & "<tr><td colspan='2' style='padding-top:6px;font-weight:700'>" & "Submit-time globals" & "</td></tr>" & Concat(Table({k:"varSubmissionID", v:"" & varSubmissionID}, {k:"varRecurrenceID", v:"" & varRecurrenceID}, {k:"varHtmlSubmittedCount", v:"" & varHtmlSubmittedCount}, {k:"varHtmlFailedCount", v:"" & varHtmlFailedCount}, {k:"varHtmlOkAllOK", v:"" & If(IsBlank(varHtmlOkAllOK), "", If(varHtmlOkAllOK, "true", "false"))}, {k:"gblHtmlTzShiftHours", v:"" & gblHtmlTzShiftHours}, {k:"varTargetEmail", v:"" & varTargetEmail}, {k:"varStudentProfile.mail", v:"" & varStudentProfile.mail}, {k:"varStudentMgrMail", v:"" & varStudentMgrMail}, {k:"CountRows(colHtmlSubmitResults)", v:"" & CountRows(colHtmlSubmitResults)}), "<tr><td style='padding:1px 8px 1px 0;color:#555;white-space:nowrap'>" & k & "</td><td>" & If(v = "", "<span style='color:#c00000;font-weight:600'>(blank)</span>", v) & "</td></tr>") & Concat(colHtmlSubmitResults As r, "<tr><td colspan='2' style='padding-top:6px;font-weight:700'>" & "Result: " & r.sc & "</td></tr>" & Concat(Table({k:"role", v:"" & r.role}, {k:"whenTxt", v:"" & r.whenTxt}, {k:"ok", v:If(IsBlank(r.ok), "", If(r.ok, "true", "false"))}, {k:"reason", v:"" & r.reason}), "<tr><td style='padding:1px 8px 1px 0;color:#555;white-space:nowrap'>" & k & "</td><td>" & If(v = "", "<span style='color:#c00000;font-weight:600'>(blank)</span>", v) & "</td></tr>")) & "</table></td><td style='width:50%;vertical-align:top;padding-left:10px'><table>" & "<tr><td colspan='2' style='padding-top:6px;font-weight:700'>" & "Desk Reservations (RecurrenceID = " & varRecurrenceID & ") rows: " & CountRows(colHtmlOkReservations) & "</td></tr>" & Concat(colHtmlOkReservations As w, "<tr><td colspan='2' style='padding-top:6px;font-weight:700'>" & "Row ID " & w.ID & "</td></tr>" & Concat(Table({k:"reservationScenario_text", v:"" & w.reservationScenario_text}, {k:"reservationRole_text", v:"" & w.reservationRole_text}, {k:"reservationStart_datetime", v:Text(w.reservationStart_datetime, "yyyy-mm-dd hh:mm")}, {k:"reservationEnd_datetime", v:Text(w.reservationEnd_datetime, "yyyy-mm-dd hh:mm")}, {k:"reservationRoom_text", v:"" & w.reservationRoom_text}, {k:"studentEmail_text", v:"" & w.studentEmail_text}, {k:"studentManagerEmail_text", v:"" & w.studentManagerEmail_text}, {k:"Active_choice", v:"" & w.Active_choice.Value}, {k:"Created", v:Text(w.Created, "yyyy-mm-dd hh:mm:ss")}), "<tr><td style='padding:1px 8px 1px 0;color:#555;white-space:nowrap'>" & k & "</td><td>" & If(v = "", "<span style='color:#c00000;font-weight:600'>(blank)</span>", v) & "</td></tr>")) & "<tr><td colspan='2' style='padding-top:6px;font-weight:700'>" & "User_MasterScheduleList seats (after write)" & "</td></tr>" & Concat(colHtmlOkSeats As m, "<tr><td colspan='2' style='padding-top:6px;font-weight:700'>" & m.sc & If(m.ok, "", " (not submitted)") & "</td></tr>" & Concat(Table({k:"whenTxt", v:"" & m.whenTxt}, {k:"Row ID", v:"" & m.mId}, {k:"RoomCapacityMax_number", v:"" & m.maxS}, {k:"RoomCapacityTaken_number", v:"" & m.taken}, {k:"RoomCapacityAvailable_number", v:"" & m.avail}, {k:"sessionActive_text", v:"" & m.active}, {k:"Modified", v:Text(m.modified, "yyyy-mm-dd hh:mm:ss")}), "<tr><td style='padding:1px 8px 1px 0;color:#555;white-space:nowrap'>" & k & "</td><td>" & If(v = "", "<span style='color:#c00000;font-weight:600'>(blank)</span>", v) & "</td></tr>")) & "</table></td></tr></table></div>"
+                        LayoutMinWidth: =200
+                        Size: =11
+                        Visible: =Lower(User().Email) = "kyle.coder@va.gov"
+                        Width: =Min(1200, Parent.Width - 32)
+      - tmrHtmlOkLoad:
+          Control: Timer
+          Properties:
+            AutoPause: =false
+            Duration: =1200
+            OnTimerEnd: |-
+              =Set(varHtmlOkLoading, false);
+              Set(varHtmlOkAutoHome, varHtmlOkAllOK && Lower(User().Email) <> "kyle.coder@va.gov");
+              Set(varHtmlFailPopOpen, CountRows(Filter(colHtmlSubmitResults, !ok)) > 0)
+            Start: =varHtmlOkQueried
+            Visible: =false
+      - tmrHtmlOkHome:
+          Control: Timer
+          Properties:
+            Duration: =8000
+            OnTimerEnd: |-
+              =If(
+                  varHtmlOkAutoHome && App.ActiveScreen = scrnHtmlSuccess,
+                  Set(varHtmlOkAutoHome, false);
+                  Navigate(Dashboard, ScreenTransition.None)
+              )
+            Start: =varHtmlOkAutoHome
+            Visible: =false
+      - cmpHtmlOkLoader:
+          Control: CanvasComponent
+          ComponentName: Preloader
+          Properties:
+            AnimatedGIF: ="https://aka.ms/preloadergif"
+            Color: =
+            Fill: =RGBA(255, 255, 255, 1)
+            Height: =Parent.Height
+            IsLoading: =true
+            Styles: =Table({Key:"Fill", Value:"#0086D0", Type:"Color"})
+            Text: ="CONFIRMING YOUR REGISTRATION..."
+            Visible: =varHtmlOkLoading
+            Width: =Parent.Width
+      - Button15:
+          Control: ModernButton
+          Properties:
+            Height: =30
+            OnSelect: |-
+              =If(
+                  varHtmlOkLoading = true,
+                      Set(varHtmlOkLoading, false),
+                  varHtmlOkLoading = false,
+                      Set(varHtmlOkLoading, true)
+              );
+            Text: ="Hide timer"
+            Visible: |-
+              =If(
+                  Lower(User().Email) = "kyle.coder@va.gov" && varHtmlOkLoading = true,
+                  true,
+                  false
+              )
+            Width: =158
+            X: =595
+            Y: =20
+      - conHtmlFailPop:
+          Control: GroupContainer
+          Variant: ManualLayout
+          Properties:
+            DropShadow: =DropShadow.None
+            Fill: =RGBA(0, 0, 0, 0.55)
+            Height: =Parent.Height
+            Visible: =varHtmlFailPopOpen && !varHtmlOkLoading
+            Width: =Parent.Width
+          Children:
+            - conHtmlFailPopCard:
+                Control: GroupContainer
+                Variant: AutoLayout
+                Properties:
+                  BorderColor: =RGBA(139, 26, 26, 1)
+                  BorderThickness: =3
+                  DropShadow: =DropShadow.Bold
+                  Fill: =RGBA(255, 255, 255, 1)
+                  Height: =htmlHtmlFailPopBody.Height + conHtmlFailPopActions.Height + Self.LayoutGap + Self.PaddingBottom + 6
+                  LayoutAlignItems: =LayoutAlignItems.Center
+                  LayoutDirection: =LayoutDirection.Vertical
+                  LayoutGap: =14
+                  PaddingBottom: =20
+                  RadiusBottomLeft: =12
+                  RadiusBottomRight: =12
+                  RadiusTopLeft: =12
+                  RadiusTopRight: =12
+                  Width: =Min(640, Parent.Width - 32)
+                  X: =(Parent.Width - Self.Width) / 2
+                  Y: =Max(16, (Parent.Height - Self.Height) / 2)
+                Children:
+                  - htmlHtmlFailPopBody:
+                      Control: HtmlViewer
+                      Properties:
+                        AutoHeight: =true
+                        Fill: =RGBA(0, 0, 0, 0)
+                        HtmlText: ="<div style='font-family:Segoe UI,sans-serif;'><div style='background:#8b1a1a;color:#ffffff;padding:16px 20px;border-radius:9px 9px 0 0;'><div style='font-size:20px;font-weight:700;'>&#9888; " & CountRows(Filter(colHtmlSubmitResults, !ok)) & " of " & CountRows(colHtmlSubmitResults) & " registration request(s) were NOT submitted</div><div style='font-size:14px;margin-top:4px;'>You are NOT registered for the session(s) below.</div></div><div style='padding:10px 20px 0 20px;'>" & Concat(Filter(colHtmlSubmitResults, !ok), "<div style='margin:8px 0;padding:10px 12px;background:#8b1a1a;color:#ffffff;border-radius:6px;'><b>" & sc & "</b><br/>" & whenTxt & If(IsBlank(role), "", " &nbsp;|&nbsp; " & role) & "<br/><span style='font-size:13px;'>" & reason & "</span></div>") & "<div style='font-size:14px;color:#1b1b1b;margin-top:12px;'>" & If(Coalesce(varHtmlSubmittedCount, 0) > 0, "Your other " & varHtmlSubmittedCount & " request(s) <b>were</b> submitted successfully. ", "") & "Select <b>Pick a different session</b> to reopen the Learning Lab schedule and choose another date or time that still has open seats.</div></div></div>"
+                        LayoutMinWidth: =200
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        PaddingRight: =0
+                        PaddingTop: =0
+                        Size: =13
+                        Width: =Parent.Width
+                  - conHtmlFailPopActions:
+                      Control: GroupContainer
+                      Variant: AutoLayout
+                      Properties:
+                        DropShadow: =DropShadow.None
+                        FillPortions: =0
+                        Height: =If(Parent.Width < 520, 100, 44)
+                        LayoutAlignItems: =If(Parent.Width < 520, LayoutAlignItems.Stretch, LayoutAlignItems.Center)
+                        LayoutDirection: =If(Parent.Width < 520, LayoutDirection.Vertical, LayoutDirection.Horizontal)
+                        LayoutGap: =12
+                        LayoutJustifyContent: =LayoutJustifyContent.Center
+                        Width: =Parent.Width - 40
+                      Children:
+                        - btnHtmlFailPopRetry:
+                            Control: ModernButton
+                            Properties:
+                              AccessibleLabel: ="Reopen the Learning Lab schedule to pick a different session"
+                              BasePaletteColor: =RGBA(164, 38, 44, 1)
+                              FontWeight: =FontWeight.Bold
+                              Height: =44
+                              LayoutMinHeight: =44
+                              LayoutMinWidth: =120
+                              OnSelect: |-
+                                =Set(varHtmlOkAutoHome, false);
+                                Set(varHtmlFailPopOpen, false);
+                                Launch("https://kcoderva.github.io/578-EHRM-TrainingBookingApp/")
+                              Size: =15
+                              Text: ="Pick a different session"
+                              Width: =250
+                        - btnHtmlFailPopClose:
+                            Control: ModernButton
+                            Properties:
+                              AccessibleLabel: ="Close this message and review the results"
+                              Appearance: =ButtonAppearance.Outline
+                              Height: =44
+                              LayoutMinHeight: =44
+                              LayoutMinWidth: =120
+                              OnSelect: =Set(varHtmlFailPopOpen, false)
+                              Size: =14
+                              Text: ="Close and review results"
+                              Width: =220

@@ -48,7 +48,8 @@ src/scripts/
 │   │   ├── CLI-UnpackCanvasLayouts.ps1        .msapp -> every pac layout, with the PA3999 modernDataGrid workaround
 │   │   └── powerapps-web.ps1                  status / pack / open helpers for the web-based Canvas workflow
 │   ├── repoMaintenance/
-│   │   └── backupProject.ps1                  integrity-tested zip of the whole workspace -> archive/backup/
+│   │   ├── backupProject.ps1                  integrity-tested zip of the whole workspace -> archive/backup/
+│   │   └── Convert-ChangelogToPowerFxHtml.ps1 CHANGELOG.md -> Power Fx HtmlText for the app's Help screen
 │   └── local/                                 ── git-ignored: maintainer workspace only ──
 │       ├── canvasDiff/                        5-stage Canvas source diff pipeline + shared helper
 │       ├── devEnvironment/                    Backup-VSCodeToOneDrive.ps1 (machine-level VS Code backup/restore)
@@ -57,6 +58,8 @@ src/scripts/
 ├── python/
 │   ├── learningLabExplorer/
 │   │   └── buildLearningLabExplorer.py        builds docs/index.html (Learning Lab class registration page)
+│   ├── userGuide/
+│   │   └── buildRegistrationGuide.py          builds docs/userGuides/ (registration user guide + app Help text)
 │   └── local/                                 ── git-ignored ──
 │       ├── canvasDiff/                        v1.1.20_* inventory / churn / screen-diff / App Checker tools
 │       ├── csvToDashboard/                    csv_to_dashboard.py (any CSV -> interactive HTML dashboard)
@@ -107,7 +110,9 @@ src/scripts/
 | [`pwsh/powerPlatform/CLI-UnpackCanvasLayouts.ps1`](pwsh/powerPlatform/CLI-UnpackCanvasLayouts.ps1) | Power Platform helper | Unpacks the newest `.msapp` into `src/powerApps/.unpacked/layout{SourceCode,Default,Experimental}`; when the classic layouts fail with `PA3999 modernDataGrid` it unpacks a patched temporary copy instead (reference only — never pack it). |
 | [`pwsh/powerPlatform/powerapps-web.ps1`](pwsh/powerPlatform/powerapps-web.ps1) | Power Platform helper | Status, `pac canvas pack`, and open-portal / open-source shortcuts for the web-based Canvas workflow. |
 | [`pwsh/repoMaintenance/backupProject.ps1`](pwsh/repoMaintenance/backupProject.ps1) | Backup | Zips the whole workspace (except earlier backups) into `archive/backup/` and integrity-tests the zip. |
+| [`pwsh/repoMaintenance/Convert-ChangelogToPowerFxHtml.ps1`](pwsh/repoMaintenance/Convert-ChangelogToPowerFxHtml.ps1) | Docs → app | Converts `CHANGELOG.md` into the Power Fx `HtmlText` formula for the canvas app's Help screen release notes. |
 | [`python/learningLabExplorer/buildLearningLabExplorer.py`](python/learningLabExplorer/buildLearningLabExplorer.py) | Page generator | Builds the GitHub Pages class registration page (`docs/index.html`) from the schedule CSV exports. Standard library only. |
+| [`python/userGuide/buildRegistrationGuide.py`](python/userGuide/buildRegistrationGuide.py) | Guide generator | Builds the Learning Lab registration user guide (`docs/userGuides/`: markdown, Pages HTML, resized screenshots) and the Power Fx text for the app's Help screen tutorial. Needs Pillow. |
 
 ### Learning Lab class registration page generator
 
@@ -127,6 +132,28 @@ the classes that still have no description. Page images are embedded from
 [`assets/images/learningLabExplorer/`](../../assets/images/learningLabExplorer/) (override with `--images`): web-sized copies of
 `assets/images/logos/banner_HinesVA.png`, `23715-Hines-Site-Theme-DASH-cheetah_14x9-SCREEN.png`, the seal cropped from the banner,
 and `Hines Analytics Logo/SVG/...-IM-07.svg`. Replace a file with the same name to change an image.
+
+### Learning Lab registration user guide generator
+
+[`python/userGuide/buildRegistrationGuide.py`](python/userGuide/buildRegistrationGuide.py) (unreleased, next release
+v1.8.34) holds the step-by-step text of the registration guide **once** and writes every copy of it:
+
+- `docs/userGuides/v<GUIDE_VERSION>_learningLabRegistrationGuide.md` — the repo guide;
+- `docs/userGuides/index.html` — the GitHub Pages guide (`/userGuides/`);
+- `docs/userGuides/images/` — web-sized copies of the screenshots in
+  [`assets/images/screenshots/v1.8.33_registrationGuide/`](../../assets/images/screenshots/v1.8.33_registrationGuide/);
+- `tmp/userGuide/helpStepsItems.txt` and `helpBodyHtmlText.txt` (git-ignored) — Power Fx for the Help screen's
+  `galHelpSteps.Items` and `htmlHelpBody.HtmlText` (14 pages: Welcome, 12 steps, Questions and help). The HTML uses
+  single-quoted attributes only, as Power Fx strings require; the script checks this.
+
+```powershell
+& "$env:USERPROFILE\.venvs\578-ehrm-tms\Scripts\python.exe" src\scripts\python\userGuide\buildRegistrationGuide.py
+```
+
+Edit the step text in the script (never the generated files), rerun it, then paste or push the two Power Fx texts
+into `ReleaseNotes`. The app loads the screenshots from `https://kcoderva.github.io/578-EHRM-TrainingBookingApp/userGuides/images/`,
+so they appear only after the public mirror is pushed. Redact other people's names and e-mails in new screenshots first
+(keep unredacted originals in the git-ignored `local/` folder).
 
 ### Super User Registration dashboard
 
@@ -336,6 +363,21 @@ re-zipped every previous one). Unreadable files (for example locked by another p
 A v1.3.8 dry run counted about **6,600 files / 11.7 GB** uncompressed, so a full run takes a while on the
 network drive and needs several GB free in `%TEMP%`. Treat the backups as local-only: never share or commit them.
 
+**`pwsh/repoMaintenance/Convert-ChangelogToPowerFxHtml.ps1`** — turns the root `CHANGELOG.md` into the Power Fx
+`HtmlText` formula used by the canvas app's Help screen (`ReleaseNotes` screen, control `htmlText_releaseNotes`,
+shown to admins). It parses the Keep a Changelog headings, `> ` notes, nested bullets, bold, italic, code, and links,
+drops the `[Unreleased]` placeholder bullets, HTML-encodes everything (no double quotes, so the HTML is one Power Fx
+string), and points relative links at the public mirror. Run it after each CHANGELOG update:
+
+```powershell
+.\src\scripts\pwsh\repoMaintenance\Convert-ChangelogToPowerFxHtml.ps1 -CopyToClipboard   # paste into HtmlText in Studio
+.\src\scripts\pwsh\repoMaintenance\Convert-ChangelogToPowerFxHtml.ps1 -MaxVersions 0 -PaYamlPath <syncDir>\ReleaseNotes.pa.yaml
+```
+
+The formula is always written to `tmp/releaseNotes/releaseNotesHtmlText.txt` (git-ignored). `-PaYamlPath` replaces
+the control's `HtmlText` in a Canvas Authoring sync folder, ready to compile. The default shows the newest 12
+versions plus a link to the full CHANGELOG, which keeps the formula (about 90 KB) light in Studio.
+
 ## Local-only tools (git-ignored)
 
 These files exist only in the maintainer's workspace (any `local/` folder is git-ignored). They are listed here
@@ -424,6 +466,7 @@ out of that plan will be documented here when they ship.
 
 | Version | Change |
 |---|---|
+| Unreleased | Added `pwsh/repoMaintenance/Convert-ChangelogToPowerFxHtml.ps1` (CHANGELOG.md → Help screen `htmlText_releaseNotes` formula) and `python/userGuide/buildRegistrationGuide.py` (registration user guide + Help screen tutorial text). |
 | v1.8.7 (2026-12-11) | Added `pwsh/powerPlatform/CLI-UnpackCanvasLayouts.ps1` (multi-layout canvas unpack with the PA3999 `modernDataGrid` workaround). Added `python/learningLabExplorer/buildLearningLabExplorer.py`, the generator for the GitHub Pages class registration page (`docs/index.html`, explorer v7), with its images in `assets/images/learningLabExplorer/`. |
 | v1.3.8 (2026-11-13) | Reorganized into `html/`, `pwsh/{devEnvironment,gitHooks,powerPlatform,repoMaintenance,local}/`, `python/local/`, `node/local/` (dashboard renamed `superUserRegistrationDashboard.html`; hooks moved under `pwsh/`). Pre-change snapshot and retired duplicates archived under `archive/src/scripts/v1.3.x/v1.3.7/`. `Ensure-DevProfile.ps1` became a non-blocking tool check; `Restore-CustomToolShims.ps1` now maintains a delimited block of alias shims instead of overwriting the profile (wrapper-function shims split comma-separated arguments); `backupProject.ps1` no longer re-zips earlier backups and creates `archive/backup/` before moving; `powerapps-web.ps1` is repository-root anchored and reports both unpacked layouts; `pre-commit.ps1` no longer blocks its own source; `CLI-FilterCanvasApps.ps1` imported. Local tools fixed (wrong repository root in `createArchivalApp.ps1`, wrong *Desk Reservations* site in the SharePoint export) and the canvas-diff scripts migrated from `tmp/` and parameterized. A local-only enhancement action plan was prepared (git-ignored). |
 | v1.3.7 | Added the Super User Registration dashboard (`exec-dashboard-v4.html`) and this README. |

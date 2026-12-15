@@ -18,6 +18,20 @@ Power BI reporting documented elsewhere in this repository.
 > `AppDescription`, the `.msapr` bundle, and the tracked `.msapp` package all read `1.8.7`. The project-wide
 > `VERSION` was aligned to `1.8.7` to match this component version.
 >
+> 🚧 **Release v1.8.40: live app ahead of the tracked export (2026-12-15).** Coauthoring edits took the
+> live app from v1.8.7 to **v1.8.40**:
+> - deep-link / timezone match fix;
+> - `scrnHtmlRegistration` and `scrnHtmlSuccess` redesigns, people pickers, *NOT SUBMITTED YET* final step and submit spinner;
+> - **shared classroom seats** across all roles, written to every `User_MasterScheduleList` role row on submit and on every cancel button (`MyAppts`, `Reservation`);
+> - failure pop-up and red cards for full sessions;
+> - debug panels and DEV test buttons;
+> - a 14-step illustrated Help screen.
+>
+> It is **not exported yet**: save/publish in Studio, export the `.msapp` to [`.msapp/`](.msapp/), and run
+> `src/scripts/pwsh/powerPlatform/CLI-UnpackCanvasLayouts.ps1` (planned for the next release, v1.9.0 or v2.0.0). Until then the reviewable copies are the
+> [`coauthoring/v1.8.40_*.pa.yaml`](coauthoring/) snapshots; see the `[1.8.40]` section of the root
+> `CHANGELOG.md` for the change list and known issues.
+>
 > ⚠️ **Export gap:** the rebuilt Learning Lab registration screens kept in [`coauthoring/`](coauthoring/) are
 > **not** in the v1.8.7 export — see [Learning Lab registration hand-off](#learning-lab-registration-hand-off-v187)
 > below and [`v1.8.7_knownIssues.md`](v1.8.7_knownIssues.md) KI-01.
@@ -229,7 +243,8 @@ data loads.
 
 | Component version | Project release | Highlights |
 |---|---|---|
-| **v1.8.7** | v1.8.7 | Learning Lab Explorer deep link (`App.OnStart` section 7, `colHtmlSessions`, `App.StartScreen` → `scrnHtmlRegistration`); 8 new screens (`scrnHtmlRegistration`, `scrnHtmlSuccess`, `Screen2`, `scrn_UserRegistration`, `MainScreen1`, `ManageSchedule`, `ManageSchedule_1`, `Confirm_1`); `MasterScheduleList` room-capacity tracking on `POCSUPERVISOR` (overbooked popup, admin bypass), `Confirm`/`Success` (capacity patch) and `MyAppts` (capacity restore on cancel); manager-lookup fallback chain; 7 new modern control packages; unused Office 365 Groups connector added. Regressions: `BindingErrorCount` 3 → 153, App Checker 1075 → 1823; the coauthoring-rebuilt hand-off screens are **not** in this export. See [`v1.8.7_knownIssues.md`](v1.8.7_knownIssues.md). |
+| **v1.8.40** (live, export pending) | v1.8.40 | Coauthoring v1.8.9 → v1.8.40: deep-link match and Central-time fix; `scrnHtmlRegistration` redesign (agreement pop-up, people pickers, session cards, *NOT SUBMITTED YET* banner, submit spinner, DEV *Load 6 test sessions*); shared classroom seats across roles (seats taken = larger of active reservations across all roles and the list's highest Taken; submit and `btnConfirmDelete_1/2/6` write every `User_MasterScheduleList` role row via `Patch(…, ForAll(Filter(…)))`); `scrnHtmlSuccess` redesign with red failure cards and pop-up; 14-step illustrated Help screen; debug panels. Snapshots in [`coauthoring/`](coauthoring/). |
+| v1.8.7 | v1.8.7 | Learning Lab Explorer deep link (`App.OnStart` section 7, `colHtmlSessions`, `App.StartScreen` → `scrnHtmlRegistration`); 8 new screens (`scrnHtmlRegistration`, `scrnHtmlSuccess`, `Screen2`, `scrn_UserRegistration`, `MainScreen1`, `ManageSchedule`, `ManageSchedule_1`, `Confirm_1`); `MasterScheduleList` room-capacity tracking on `POCSUPERVISOR` (overbooked popup, admin bypass), `Confirm`/`Success` (capacity patch) and `MyAppts` (capacity restore on cancel); manager-lookup fallback chain; 7 new modern control packages; unused Office 365 Groups connector added. Regressions: `BindingErrorCount` 3 → 153, App Checker 1075 → 1823; the coauthoring-rebuilt hand-off screens are **not** in this export. See [`v1.8.7_knownIssues.md`](v1.8.7_knownIssues.md). |
 | v1.3.5 | v1.3.5 | Supervisor scheduling (`POCSUPERVISOR`) re-based from `Learning Lab Sessions` onto `MasterScheduleList` (new `scenarioDescription_multitext` column + in-app back-fill button); `Success` binding errors corrected (`BindingErrorCount` 24 → 3, closing v1.1.20 KI-02); richer Entra/Graph user + manager capture on `ManageUsers`; live Graph people-pickers; Microsoft Teams connector removed (KI-03 closed); `Screen1` Power BI dashboard re-pointed & re-enabled; app-wide classic → modern control migration (accessibility backlog noted). Archived under `archive/src/powerApps/v1.3.x/v1.3.5/` *(local-only)*. |
 | v1.1.20 | v1.1.20 | Booking-commit refactor on `Confirm` (orchestrator + verification timer + both-lists fallback cascade); rebuilt Help screen; class picker re-pointed to Hines-scoped collections with `sessionActive_text` filter; control renames. Follow-ups: `BindingErrorCount` `0 → 24` on `Success` (fixed in v1.3.5); Teams placeholder (removed in v1.3.5). Archived under `archive/src/powerApps/v1.1.x/v1.1.20/` *(local-only)*. |
 | v1.0.12 | v1.0.12 | Removed impersonation backdoor; RBAC default-to-`User`; single-student proxy registration; Learning Labs Library picker; binding errors 120 → 0; removed dead `CreateMeeting`/`Screen3`. |
