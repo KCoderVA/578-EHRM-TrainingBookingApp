@@ -6,7 +6,7 @@
 #
 # Unless required by applicable law or agreed to in writing, software distributed under the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See the License for the specific language governing permissions and limitations under the License.
 #
-# Reference snapshot of the live canvas app v1.8.40 (Canvas Authoring coauthoring sync, 2026-12-15).
+# Reference snapshot of the live canvas app v1.8.42 (Canvas Authoring coauthoring sync, 2026-12-15).
 # NOT in the tracked v1.8.7 .msapp. Personal e-mail addresses replaced with placeholders. Do not pack.
 Screens:
   scrnHtmlRegistration:
@@ -434,7 +434,7 @@ Screens:
                         Height: =32
                         Size: =10
                         Text: |-
-                          =ThisItem.loc & Char(10) & "Open seats: " & If(IsBlank(ThisItem.MasterRow), "-", ThisItem.SeatsOpen & " of " & ThisItem.SeatMax)
+                          =If(Text(ThisItem.bnum) in ["888", "999"] || "Virtual" in Coalesce(ThisItem.loc, ""), "Virtual class - Microsoft Teams (join link emailed before class)", ThisItem.loc) & Char(10) & "Open seats: " & If(IsBlank(ThisItem.MasterRow), "-", ThisItem.SeatsOpen & " of " & ThisItem.SeatMax)
                         Width: =Parent.TemplateWidth - 40
                         X: =20
                         Y: =80
@@ -615,7 +615,10 @@ Screens:
                                                   varTargetEmail
                                               )
                                           ),
-                                          masterId: s.MasterRow.ID
+                                          masterId: s.MasterRow.ID,
+                                          // v1.8.42: virtual (Microsoft Teams) classes use building/room 888 or 999; the Teams link comes from the schedule row once the instructor provides it.
+                                          virt: Text(s.bnum) in ["888", "999"] || "Virtual" in Coalesce(s.loc, "") || "Virtual" in Coalesce(s.bn, ""),
+                                          teamsTxt: With({u: Trim(First(Split(Coalesce(s.MasterRow.VirtualEvent_TeamsLink_url, ""), ", ")).Value)}, If(IsBlank(u), "Microsoft Teams 'Join meeting' link will be emailed by the instructor before class.", "Microsoft Teams link: " & u))
                                       },
                                       With(
                                           {
@@ -644,11 +647,23 @@ Screens:
                                                   studentService_text: Coalesce(
                                                       TrimEnds(
                                                           Concatenate(
-                                                              varStudentProfile.Department,
+                                                              If(
+                                                                  IsBlank(varStudentProfile.Department),
+                                                                  varStudentProfile.department,
+                                                                  varStudentProfile.Department
+                                                              ),
                                                               " ",
-                                                              varStudentProfile.OfficeLocation,
+                                                              If(
+                                                                  IsBlank(varStudentProfile.OfficeLocation),
+                                                                  varStudentProfile.officeLocation,
+                                                                  varStudentProfile.OfficeLocation
+                                                              ),
                                                               " ",
-                                                              varStudentProfile.CompanyName
+                                                              If(
+                                                                  IsBlank(varStudentProfile.CompanyName),
+                                                                  varStudentProfile.companyName,
+                                                                  varStudentProfile.CompanyName
+                                                              )
                                                           )
                                                       ),
                                                       "(not provided)"
@@ -668,11 +683,23 @@ Screens:
                                                   Service: Coalesce(
                                                       TrimEnds(
                                                           Concatenate(
-                                                              varStudentProfile.Department,
+                                                              If(
+                                                                  IsBlank(varStudentProfile.Department),
+                                                                  varStudentProfile.department,
+                                                                  varStudentProfile.Department
+                                                              ),
                                                               " ",
-                                                              varStudentProfile.OfficeLocation,
+                                                              If(
+                                                                  IsBlank(varStudentProfile.OfficeLocation),
+                                                                  varStudentProfile.officeLocation,
+                                                                  varStudentProfile.OfficeLocation
+                                                              ),
                                                               " ",
-                                                              varStudentProfile.CompanyName
+                                                              If(
+                                                                  IsBlank(varStudentProfile.CompanyName),
+                                                                  varStudentProfile.companyName,
+                                                                  varStudentProfile.CompanyName
+                                                              )
                                                           )
                                                       ),
                                                       "(not provided)"
@@ -689,7 +716,7 @@ Screens:
                                                   ),
                                                   reservationFloor_text: If(
                                                       IsBlank(floorTxt),
-                                                      "(not provided)",
+                                                      "Floor 2",//"(not provided)",
                                                       "Floor " & floorTxt
                                                   ),
                                                   reservationBuilding_text: If(
@@ -699,7 +726,7 @@ Screens:
                                                   ),
                                                   reservationDivision_text: gblHtmlDivision,
                                                   reservationAgreementBody_multili: varHtmlAgreementHtml,
-                                                  reservationDescription_multiline: "Self-registered student via Learning Lab Schedule Explorer (" & gblHtmlVer & "), for EHRM Learning Lab: " & desc & If(
+                                                  reservationDescription_multiline: "Self-registered student via Learning Lab Schedule Explorer (" & gblHtmlVer & "), for EHRM Learning Lab: " & desc & If(virt, " [VIRTUAL - Microsoft Teams]", "") & If(
                                                       s.days > 1,
                                                       " - Day " & s.day & " of " & s.days,
                                                       ""
@@ -707,7 +734,7 @@ Screens:
                                                   reservationComments_multilinetex: "Submitted by Student @ " & Text(
                                                       Now(),
                                                       "yyyy-mm-dd hh:mm"
-                                                  ) & " | key=" & s.key,
+                                                  ) & " | key=" & s.key & If(virt, " | VIRTUAL CLASS: " & teamsTxt, ""),
                                                   // HTML invite body ported from chkWeekDays.Timer4; [[REG_ID]] is replaced with the real SharePoint ID right after the Patch.
                                                   reservationInviteBody_multilinet: "<meta http-equiv=""Content-Type"" content=""text/html; charset=utf-8""><table style=""max-width:1200px;width:100%;margin:0 auto;font-family:Arial,sans-serif;border-collapse:collapse;background-color:#D5FFFF;"" border=""1"" cellspacing=""0"" cellpadding=""0""><tr><td style=""background-color:#28a745;padding:15px;text-align:center;""><span style=""color:#ffffff;font-size:8px;font-weight:bold;letter-spacing:1px;display:inline-block;"">&nbsp;---&nbsp;&nbsp;AN AUTOMATED MESSAGE FROM THE EDWARD HINES JR. VA HOSPITAL&nbsp;&nbsp;---&nbsp;</span><br><h2 style=""background-color:#28a745;color:#ffffff;padding:8px 14px;border-radius:25px;font-size:20px;font-weight:bold;display:inline-block;margin:15px 0 5px 0;"">&#127881;&nbsp;&nbsp;&nbsp;&nbsp;REGISTRATION CONFIRMED - EHRM Learning Lab Training</h2><div style=""color:#ffffff;font-size:16px;font-weight:400;""><a style=""color:#000080;text-decoration:underline;font-size:18px;"" href=""https://dvagov.sharepoint.com/sites/vhahin/svc/ci/SitePages/Federal-Electronic-Health-Record.aspx"" target=""_blank""><strong>Hines EHRM SharePoint</strong></a><span style=""font-size:22px;"">&nbsp;&nbsp;|&nbsp;&nbsp;</span><a style=""color:#000080;text-decoration:underline;font-size:18px;"" href=""https://www.va.gov/hines-health-care/"" target=""_blank""><strong>Edward Hines Jr. VA Hospital</strong></a><span style=""font-size:22px;"">&nbsp;&nbsp;|&nbsp;&nbsp;</span><a style=""color:#000080;text-decoration:underline;font-size:18px;"" href=""https://www.va.gov/"" target=""_blank""><strong>U.S. Department of Veterans Affairs</strong></a></div></td></tr><tr><td style=""padding:20px 15px 15px 15px;""><table style=""width:100%;border:6px solid #b30000;border-collapse:collapse;background-color:#fff0f0;"" border=""0"" cellspacing=""0"" cellpadding=""0""><tr><td style=""background-color:#cc0000;color:#ffffff;padding:16px 14px;font-size:26px;font-weight:bold;letter-spacing:1px;text-transform:uppercase;"">&#128680;&nbsp;&nbsp;CRITICAL PREREQUISITES</td></tr><tr><td style=""background-color:#ffffff;""><p style=""color:#cc0000;margin:0 3px 8px 3px;font-size:20px;font-weight:bold;line-height:1.5;background-color:#ffe6e6;border:2px dashed #cc0000;padding:12px;""><span style=""font-size:24px;""><strong><u>ATTENTION!</u></strong></span>&nbsp;&nbsp;&nbsp;You <b><u><i>must</i></u></b> have Sandbox access in order to participate in Learning Labs. Access can take <span style=""background-color:#ffff00;color:#cc0000;padding:0 4px;"">up to four weeks!</span><br>Follow the steps below to ensure you are ready to participate:</p><ul style=""margin:0;padding-left:22px;font-size:16px;color:#0D0D0D;line-height:1.6;""><li style=""margin-bottom:12px;""><strong style=""color:#cc0000;font-size:20px;""><u>STEP 1:</u></strong>&nbsp;&nbsp;&nbsp;Complete the TMS course for Sandbox access (<strong>TMS ID 4686318</strong>). After watching the 10-minute video, the Sandbox team will provision you within four weeks. You will receive an email from the Oracle team (sent from their <strong><i>VA-Account-Provisioning_US@Oracle.com</i></strong> email address) once you have been granted access. <em>If you have already completed this step, skip to Step 2.</em></li><li style=""margin-bottom:4px;""><strong style=""color:#cc0000;font-size:20px;""><u>STEP 2:</u></strong>&nbsp;&nbsp;&nbsp;Log in to the Sandbox to confirm your access. View the step-by-step <a style=""color:#000080;text-decoration:underline;font-weight:bold;"" href=""https://dvagov.sharepoint.com/sites/vacoehrmioeue/Sandbox/_layouts/15/embed.aspx?UniqueId=81a58232-44f3-4c74-83df-6f8ca1a67de9"" target=""_blank""><i>Sandbox Login Instructions here</i></a>.</li></ul></td></tr><tr><td style=""background-color:#ffffff;""><p style=""color:#cc0000;margin:0 3px 8px 3px;font-size:20px;line-height:1.5;font-weight:bold;background-color:#ffe6e6;border:2px dashed #cc0000;padding:10px;"">If you have completed the TMS more than four weeks ago AND you are still unable to log in, please email <a style=""color:#000080;text-decoration:underline;"" href=""mailto:VAEHRMSandbox@va.gov"" target=""_blank""><i>VAEHRMSandbox@va.gov</i></a> for assistance as soon as possible!</p></td></tr></table></td></tr><tr><td style=""padding:20px 15px 15px 15px;""><table style=""width:100%;border:4px solid #0066cc;border-collapse:collapse;background-color:#e7f3ff;"" border=""0"" cellspacing=""0"" cellpadding=""0""><tr><td style=""background-color:#0066cc;color:#ffffff;padding:10px 12px;font-size:26px;font-weight:bold;"">&#128197;&nbsp;&nbsp;&nbsp;Event Details</td></tr><tr><td style=""padding:10px;background-color:#ffffff;""><table style=""width:100%;"" border=""0"" cellspacing=""0"" cellpadding=""6""><tr><td style=""color:#0066cc;font-size:11px;width:15%;vertical-align:top;""><i>Training Scenario:</i></td><td style=""font-size:16px;color:#333333;""><strong>" & s.sc & "</strong></td></tr><tr><td style=""color:#0066cc;font-size:11px;width:15%;vertical-align:top;""><i>Training Role:</i></td><td style=""font-size:16px;color:#333333;""><strong>" & s.role & "</strong></td></tr><tr><td style=""color:#0066cc;font-size:11px;width:15%;vertical-align:top;""><i>Training Date:</i></td><td style=""font-size:16px;color:#333333;""><strong>" & Text(
                                                       startC,
@@ -722,16 +749,16 @@ Screens:
                                                   ) & " - " & Text(
                                                       endC,
                                                       "h:mm AM/PM"
-                                                  ) & " (Central Time)" & "</strong></td></tr><tr><td style=""color:#0066cc;font-size:11px;width:15%;vertical-align:top;""><i>Training Location:</i></td><td style=""font-size:16px;color:#333333;""><strong>" & "Room #" & Coalesce(
+                                                  ) & " (Central Time)" & "</strong></td></tr><tr><td style=""color:#0066cc;font-size:11px;width:15%;vertical-align:top;""><i>Training Location:</i></td><td style=""font-size:16px;color:#333333;""><strong>" & If(virt, "VIRTUAL CLASS - Microsoft Teams<br>" & teamsTxt, "Room #" & Coalesce(
                                                       s.rnum,
                                                       "?"
                                                   ) & ", Floor #" & Coalesce(
-                                                      floorTxt,
+                                                      If(IsBlank(floorTxt),"Floor 2",floorTxt),
                                                       "?"
                                                   ) & ", Building #" & Coalesce(
                                                       s.bnum,
                                                       "?"
-                                                  ) & ", " & gblHtmlDivision & "</strong></td></tr></table></td></tr></table></td></tr><tr><td style=""padding:20px 15px 15px 15px;""><table style=""width:100%;border:4px solid #6c757d;border-collapse:collapse;background-color:#fff9e6;"" border=""0"" cellspacing=""0"" cellpadding=""0""><tr><td style=""background-color:#6c757d;color:#ffffff;padding:10px 12px;font-size:26px;font-weight:bold;"">&#10067;&nbsp;&nbsp;&nbsp;Have Questions or Need Assistance?</td></tr><tr><td style=""padding:15px;background-color:#ffffff;""><p style=""margin:0 0 10px 0;font-size:20px;color:#333333;line-height:1.5;"">Contact the EHRM Training Coordinators at the Edward Hines Jr. VA Hospital:</p><p style=""margin:0 0 6px 0;font-size:16px;color:#333333;"">&#128222;&nbsp;&nbsp;&nbsp;Reach your Clinical Informatics direct help line, by calling us at <a style=""color:#000080;text-decoration:underline;"" href=""tel:+17082022777"">(708) 202-2777</a></p><p style=""margin:0;font-size:16px;color:#333333;"">&#128231;&nbsp;&nbsp;&nbsp;Connect with your Hines EHRM Training Coordinators, by emailing us at <a style=""color:#000080;text-decoration:underline;"" href=""mailto:VHAHINInformaticsTrainingAndSupport@va.gov"">VHAHINInformaticsTrainingAndSupport@va.gov</a></p><p style=""margin:12px 0 0 0;font-size:16px;color:#333333;"">Please have your Registration ID number (&nbsp;#<strong><u><i>[[REG_ID]]</i></u></strong>&nbsp;) handy when contacting our team!</p></td></tr></table></td></tr><tr><td style=""padding:8px 8px;background-color:#1f4e79;border-top:4px solid #e03e2d;text-align:center;""><p style=""margin:0;color:#ffffff;font-size:12px;line-height:1.4;""><i>This is an automated confirmation from the Edward Hines Jr. VA Hospital's CLINICAL INFORMATICS TEAM.<br><strong>Please do not reply back directly to this email.</strong></i></p></td></tr></table>",
+                                                  ) & ", " & gblHtmlDivision) & "</strong></td></tr></table></td></tr></table></td></tr><tr><td style=""padding:20px 15px 15px 15px;""><table style=""width:100%;border:4px solid #6c757d;border-collapse:collapse;background-color:#fff9e6;"" border=""0"" cellspacing=""0"" cellpadding=""0""><tr><td style=""background-color:#6c757d;color:#ffffff;padding:10px 12px;font-size:26px;font-weight:bold;"">&#10067;&nbsp;&nbsp;&nbsp;Have Questions or Need Assistance?</td></tr><tr><td style=""padding:15px;background-color:#ffffff;""><p style=""margin:0 0 10px 0;font-size:20px;color:#333333;line-height:1.5;"">Contact the EHRM Training Coordinators at the Edward Hines Jr. VA Hospital:</p><p style=""margin:0 0 6px 0;font-size:16px;color:#333333;"">&#128222;&nbsp;&nbsp;&nbsp;Reach your Clinical Informatics direct help line, by calling us at <a style=""color:#000080;text-decoration:underline;"" href=""tel:+17082022777"">(708) 202-2777</a></p><p style=""margin:0;font-size:16px;color:#333333;"">&#128231;&nbsp;&nbsp;&nbsp;Connect with your Hines EHRM Training Coordinators, by emailing us at <a style=""color:#000080;text-decoration:underline;"" href=""mailto:VHAHINInformaticsTrainingAndSupport@va.gov"">VHAHINInformaticsTrainingAndSupport@va.gov</a></p><p style=""margin:12px 0 0 0;font-size:16px;color:#333333;"">Please have your Registration ID number (&nbsp;#<strong><u><i>[[REG_ID]]</i></u></strong>&nbsp;) handy when contacting our team!</p></td></tr></table></td></tr><tr><td style=""padding:8px 8px;background-color:#1f4e79;border-top:4px solid #e03e2d;text-align:center;""><p style=""margin:0;color:#ffffff;font-size:12px;line-height:1.4;""><i>This is an automated confirmation from the Edward Hines Jr. VA Hospital's CLINICAL INFORMATICS TEAM.<br><strong>Please do not reply back directly to this email.</strong></i></p></td></tr></table>",
                                                   reservationInviteOptionalAttende: If(
                                                       Lower(varStudentMgrMail) = "manager.name@va.gov",
                                                       "(not provided)",
@@ -817,21 +844,46 @@ Screens:
                                           },
                                           With(
                                               {
-                                                  live: Max(CountRows(
-                                                      Filter(
+                                                  live: Max(
+                                                      CountRows(
                                                           Filter(
-                                                              'Desk Reservations',
-                                                              reservationScenario_text = s.sc
-                                                          ) As r,
-                                                          Lower(r.Active_choice.Value) = "true" && Abs(
-                                                              DateDiff(
-                                                                  r.reservationStart_datetime,
-                                                                  startC,
-                                                                  TimeUnit.Minutes
+                                                              Filter(
+                                                                  'Desk Reservations',
+                                                                  reservationScenario_text = s.sc
+                                                              ) As r,
+                                                              Lower(r.Active_choice.Value) = "true" && Abs(
+                                                                  DateDiff(
+                                                                      r.reservationStart_datetime,
+                                                                      startC,
+                                                                      TimeUnit.Minutes
+                                                                  )
+                                                              ) < 1
+                                                          )
+                                                      ),
+                                                      Coalesce(
+                                                          Max(
+                                                              Filter(
+                                                                  User_MasterScheduleList,
+                                                                  ScenarioName_text = s.sc && TrainingCombinedDateTime_text = s.CombinedText
+                                                              ),
+                                                              Max(
+                                                                  Coalesce(
+                                                                      RoomCapacityTaken_number,
+                                                                      0
+                                                                  ),
+                                                                  Coalesce(
+                                                                      RoomCapacityMax_number,
+                                                                      0
+                                                                  ) - Coalesce(
+                                                                      RoomCapacityAvailable_number,
+                                                                      RoomCapacityMax_number,
+                                                                      0
+                                                                  )
                                                               )
-                                                          ) < 1
+                                                          ),
+                                                          0
                                                       )
-                                                  ), Coalesce(Max(Filter(User_MasterScheduleList, ScenarioName_text = s.sc && TrainingCombinedDateTime_text = s.CombinedText), Max(Coalesce(RoomCapacityTaken_number, 0), Coalesce(RoomCapacityMax_number, 0) - Coalesce(RoomCapacityAvailable_number, RoomCapacityMax_number, 0))), 0))
+                                                  )
                                               },
                                               If(
                                                   live >= s.SeatMax,
@@ -944,7 +996,7 @@ Screens:
                                                                           "[[REG_ID]]",
                                                                           newId
                                                                       ),
-                                                                      location: "Room #" & Coalesce(
+                                                                      location: If(virt, "Virtual - Microsoft Teams (join link emailed before class)", "Room #" & Coalesce(
                                                                           s.rnum,
                                                                           "?"
                                                                       ) & ", Floor #" & Coalesce(
@@ -953,7 +1005,7 @@ Screens:
                                                                       ) & ", Building #" & Coalesce(
                                                                           s.bnum,
                                                                           "?"
-                                                                      ) & ", " & gblHtmlDivision,
+                                                                      ) & ", " & gblHtmlDivision),
                                                                       importance: "high",
                                                                       isAllDay: false,
                                                                       reminderMinutesBeforeStart: 15,
@@ -975,8 +1027,18 @@ Screens:
                                                               Patch(
                                                                   User_MasterScheduleList,
                                                                   ForAll(
-                                                                      Filter(User_MasterScheduleList, ScenarioName_text = s.sc && TrainingCombinedDateTime_text = s.CombinedText) As msr,
-                                                                      {ID: msr.ID, RoomCapacityTaken_number: live + 1, RoomCapacityAvailable_number: Max(0, s.SeatMax - live - 1)}
+                                                                      Filter(
+                                                                          User_MasterScheduleList,
+                                                                          ScenarioName_text = s.sc && TrainingCombinedDateTime_text = s.CombinedText
+                                                                      ) As msr,
+                                                                      {
+                                                                          ID: msr.ID,
+                                                                          RoomCapacityTaken_number: live + 1,
+                                                                          RoomCapacityAvailable_number: Max(
+                                                                              0,
+                                                                              s.SeatMax - live - 1
+                                                                          )
+                                                                      }
                                                                   )
                                                               )
                                                           )

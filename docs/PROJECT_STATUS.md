@@ -2,7 +2,24 @@
 
 This document describes the current public state of the 578 EHRM Training App repository and what is included/excluded as of the latest release.
 
-## Status summary (v1.8.40)
+## Status summary (v1.8.42)
+
+- **Release type (v1.8.42)**: Feature (Schedule Explorer v8 from colleague feedback + canvas app v1.8.40 → v1.8.42 virtual Microsoft Teams classes)
+- **Project release**: v1.8.42 (2026-12-15). v1.8.41 was never released; the repo version now matches the live canvas app.
+- **Registration page: Schedule Explorer v8** ([`docs/index.html`](index.html)), redesigned from colleague feedback. It works like a shopping site: **My Class List** replaces *pending list*; adding a class opens the list; the list pop-up has only **Keep Browsing For More Classes** and **Proceed to Checkout ↗**; checkout clears the list and resets the page, keeping the role. Other changes: a gold **My Active Classes ↗** button opens the app home screen; the filter bar holds only Sort by, Class and More filters; the header statistics, seat counts and *one classroom* notice are gone; times show **CST/CDT**; virtual (Microsoft Teams, building 888/999) classes are labelled and say the Join link will be e-mailed.
+- **Fresh start on every visit:** the page saves nothing in the browser. It deletes old `llRegistration_*` keys, resets restored form values, strips URL extras, and reloads when shown from the Back/Forward cache. GitHub Pages still lets browsers cache the page itself for about 10 minutes.
+- **Canvas app: v1.8.42 live app** (coauthoring). It labels virtual sessions on `scrnHtmlRegistration` and `MyAppts`, and tags the reservation, confirmation e-mail and Outlook invite as Microsoft Teams, using `VirtualEvent_TeamsLink_url` when it is filled in. Snapshots: [`src/powerApps/coauthoring/`](../src/powerApps/coauthoring/) `v1.8.42_{App,MyAppts,scrnHtmlRegistration}.pa.yaml` (the other three screens stay at `v1.8.40_*`).
+- **Public URLs (GitHub Pages serves `docs/` from `main`):** registration page <https://kcoderva.github.io/578-EHRM-TrainingBookingApp/> · user guide <https://kcoderva.github.io/578-EHRM-TrainingBookingApp/userGuides/>. The page footer links to the guide.
+- **Tested (2026-12-15):** fresh-start behaviour in a browser (reload and Back/Forward reopen the role picker with an empty list; other sites' storage untouched); canvas compile 0 errors.
+- **Released with `enterpriseCommitGuide.ps1`** (commit, PR, merge, tag `v1.8.42`, release notes, public mirror).
+- **Next release (v1.9.0 or v2.0.0):** Save and Publish in Studio, export the `.msapp`, and unpack it with `CLI-UnpackCanvasLayouts.ps1` so the tracked `src/powerApps/` source catches up from v1.8.7.
+- **Known issues / follow-ups:**
+  - The user guide still shows the v1.8.40 page wording and screenshots (*pending list*, *Review Selections & Confirm Availability*).
+  - Test **My Active Classes** and a virtual (888/999) session end to end.
+  - The v1.8.40 follow-ups below are still open.
+- **Component versions**: Canvas app **v1.8.42** live (tracked `.msapp` still v1.8.7). Power Automate, SharePoint schema docs, Analytics, and `src/solution.xml` unchanged.
+
+### Previous release (v1.8.40)
 
 - **Release type (v1.8.40)**: Feature (canvas app v1.8.7 → v1.8.40 through live coauthoring + Schedule Explorer v7.1 + user guide)
 - **Project release**: v1.8.40 (2026-12-15)
@@ -74,6 +91,7 @@ This document describes the current public state of the 578 EHRM Training App re
 
 | Version | Date | Type |
 |---------|------|------|
+| v1.8.42 | 2026-12-15 | Feature (registration page + virtual classes) — Schedule Explorer v8 from colleague feedback: shopping-style *My Class List* with *Proceed to Checkout ↗* that clears the list, *My Active Classes ↗* button, smaller filter bar, seat counts and header statistics removed, CST/CDT labels, virtual Microsoft Teams classes, fresh start on every visit; canvas app v1.8.40 → v1.8.42 virtual-class labels and reservation/e-mail/invite tagging through live coauthoring |
 | v1.8.40 | 2026-12-15 | Feature (canvas coauthoring + registration page) — canvas app v1.8.7 → v1.8.40 through live coauthoring: deep-link match fix, `scrnHtmlRegistration` / `scrnHtmlSuccess` redesigns, *NOT SUBMITTED YET* final step with submit spinner, shared classroom seats across all roles (submit and every cancel button write all role rows), failure pop-up for full sessions, 14-step illustrated Help tutorial; Schedule Explorer v7.1; user guide; coauthoring agent file; changelog → Help converter; `.msapp` export deferred to the next release |
 | v1.8.7 | 2026-12-11 | Feature (canvas re-export + registration page) — canvas app v1.3.5 → v1.8.7: Learning Lab deep-link landing screens, `MasterScheduleList` room-capacity tracking with overbooked guard, manager-lookup fallback, `ManageSchedule` admin screens, 20 → 28 screens, 7 new modern control packages, Office 365 Groups connector (unused); known issues: coauthoring rebuild not in export, BindingErrorCount 3 → 153, undefined capacity variable; GitHub Pages site replaced by the Learning Lab class registration page (`docs/index.html`, generated by `buildLearningLabExplorer.py`); `CLI-UnpackCanvasLayouts.ps1` added (PA3999 `modernDataGrid` workaround); `release.yml` duplicate-release and mirror failures fixed; supersedes the untagged provisional v1.3.9 label (PR #31) |
 | v1.3.8 | 2026-11-13 | Maintenance (developer tooling) — reorganized `src/scripts/` into a language-first layout (dashboard renamed `html/superUserRegistrationDashboard.html`, hooks moved to `pwsh/gitHooks/`, private tooling under git-ignored `local/` folders); repaired the tool-shim restore (no more whole-profile overwrite), project backup (no nested backups, missing-folder fix), `pre-commit` self-match, and folder-independent paths; imported `CLI-FilterCanvasApps.ps1`; release documentation aligned; no Canvas / flow / SharePoint / solution changes |
