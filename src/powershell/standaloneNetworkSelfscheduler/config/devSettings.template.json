@@ -1,5 +1,7 @@
 {
-  "_readme": "Copy to devSettings.local.json (git-ignored) and fill in. Never commit the local copy.",
-  "shareRoot": "REPLACE-WITH-S-DRIVE-PATH (for example S:\\Informatics\\EHRMScheduler)",
-  "ingestIntervalSeconds": 60
+  "_readme": "Copy to devSettings.local.json (git-ignored) and fill in. Never commit the local copy. Every developer script uses these when -ShareRoot / -Variant are omitted.",
+  "shareRoot": "REPLACE-WITH-SHARE-PATH (UNC preferred, for example \\\\server\\share\\Informatics\\EHRMScheduler_B)",
+  "variant": "optionB_softLock",
+  "ingestIntervalSeconds": 60,
+  "_notes": "variant: optionB_softLock or optionAC_inboxIngest (a share's own config wins once published). ingestIntervalSeconds: Start-IngestLoop.ps1 default (option A/C only)."
 }
