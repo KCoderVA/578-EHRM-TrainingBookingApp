@@ -2,6 +2,11 @@
 
 Newest entries first.
 
+## [0.1.1] - 2026-12-16
+
+### Changed
+- Corrected the false read-only premise (staff have read+write). ADR-001 reopened with options A/B/C; research and open questions rewritten.
+
 ## [0.1.0] - 2026-12-16
 
 ### Added

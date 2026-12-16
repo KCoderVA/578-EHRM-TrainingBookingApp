@@ -3,7 +3,7 @@
 - Scripts must run on **Windows PowerShell 5.1** with no modules to install: no `?:`, `??`, `-AsHashtable`, no `ForEach-Object -Parallel`.
 - Use `/` in `Join-Path` strings so tests also run on pwsh/Linux. Use `Move-Item -Force` for atomic replace.
 - Under `Set-StrictMode`, return arrays as `, @($x)`.
-- Staff have read-only rights on the share. Only `Invoke-SchedulerIngest.ps1` may write ledger/snapshot/status/user files. The watcher may only create new files in `data/inbox`.
+- **Correction (2026-12-16):** all employees have READ and WRITE on the share. The earlier read-only premise was wrong. The write model (inbox + single ingest writer vs. direct locked writes) is under re-evaluation; see `docs/decisions/v0.1.0_adr001_architecture.md`. Until it is decided, do not build further on the inbox-only assumption.
 - Seat counts are always **recounted from the ledger**; never increment a stored counter.
 - Never commit PII: ledgers, exports, `devSettings.local.json`, logs.
 - Apache-2.0 header on every source file. Scripts that change state must support `-WhatIf`.

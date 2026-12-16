@@ -40,5 +40,5 @@ Permissions to request from the share owner / IT (see docs/research/v0.1.0_feasi
   All employees (create files):    data\inbox   -> "Create files / write data", NOT "delete" or "modify" other users' files
   All employees (no access):       data\registrations.ndjson, data\processed, data\archive, data\ingest.lock (ingest only; keeps names and e-mails private)
   Scheduler operators (modify):    everything (the developer account that runs ingest and publish)
-If staff cannot be given create-only rights on data\inbox, use a fallback from the research document (shared mailbox or SharePoint drop).
+NOTE: all employees already have read+write on the share, so these restrictions are hardening choices (anyone could otherwise edit or delete the ledger). Confirm the model in ADR-001.
 "@ | Write-Host

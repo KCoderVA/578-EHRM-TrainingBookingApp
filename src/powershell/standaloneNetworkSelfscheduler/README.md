@@ -7,7 +7,7 @@ A self-contained, dependency-free way for hospital staff to browse and register 
 ## How it works
 
 ```
-Staff PC                                   S:\ share (staff: read-only, inbox: create-only)
+Staff PC                                   S:\ share (staff: read + write)
 --------                                   --------------------------------------------
 double-click shortcut -> Launch-EHRM-Scheduler.bat
    -> Launch-Scheduler.ps1 (free port + token)
@@ -21,7 +21,9 @@ Invoke-SchedulerIngest.ps1  (single writer, lock file)
    inbox -> registrations.ndjson (append-only ledger) -> recount seats -> publish snapshots\sessions.json
 ```
 
-Key rules: staff never modify a shared file; seats are **counted from the ledger**, never incremented; only the ingest job writes, so there are no concurrent-write conflicts for any number of users.
+> **Design under review.** Early drafts wrongly assumed staff were read-only on the share. They are not (read + write), so the inbox/single-writer layout below is one candidate, not a settled decision. See ADR-001 and `docs/research/v0.1.0_openQuestions.md`.
+
+Key rules (current prototype): staff never modify a shared file; seats are **counted from the ledger**, never incremented; only the ingest job writes, so there are no concurrent-write conflicts for any number of users.
 
 ## Folder map
 
