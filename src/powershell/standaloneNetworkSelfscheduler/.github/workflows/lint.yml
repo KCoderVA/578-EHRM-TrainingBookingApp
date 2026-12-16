@@ -1,0 +1,24 @@
+# Active only when this folder becomes its own repository (GitHub ignores workflows in subfolders).
+name: Lint and test
+on:
+  push:
+  pull_request:
+jobs:
+  parse-and-test:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Parse all scripts (Windows PowerShell 5.1)
+        shell: powershell
+        run: |
+          $bad = 0
+          Get-ChildItem -Recurse -Include *.ps1 | ForEach-Object {
+            $e = $null; [void][System.Management.Automation.Language.Parser]::ParseFile($_.FullName, [ref]$null, [ref]$e)
+            if ($e) { $e | ForEach-Object { Write-Error "$($_.Extent.File): $($_.Message)" }; $bad++ }
+          }
+          if ($bad) { exit 1 }
+      - name: Pester
+        shell: pwsh
+        run: |
+          Install-Module Pester -MinimumVersion 5.0 -Force -Scope CurrentUser
+          Invoke-Pester ./tests -CI

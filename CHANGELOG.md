@@ -9,7 +9,7 @@ Component versions (Canvas app, each flow, SharePoint assets, etc.) are tracked 
 ## [Unreleased]
 
 ### Added
-- (Add changes here before the next release.)
+- New standalone subcomponent scaffold `src/powershell/standaloneNetworkSelfscheduler/` (network-share launcher, loopback watcher, single-writer ingest, developer scripts, docs); independent of the live app and intended to become its own repository.
 
 ### Changed
 - (Add changes here before the next release.)

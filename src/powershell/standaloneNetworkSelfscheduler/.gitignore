@@ -1,0 +1,23 @@
+# Local-only
+config/devSettings.local.json
+local/
+archive/*
+!archive/.gitkeep
+.venv/
+tmp/
+
+# Runtime data and logs on a dev share copy (PII)
+src/share/data/registrations.ndjson
+src/share/data/inbox/*
+src/share/data/processed/*
+src/share/data/status/*
+src/share/data/users/*
+src/share/data/ingest.lock
+src/share/logs/*
+!**/.gitkeep
+
+# Keep sample/reference data
+!src/share/data/snapshots/sessions.sample.json
+src/share/data/snapshots/sessions.json
+!reference/data/*.csv
+!reference/sharePoint/*.xlsx

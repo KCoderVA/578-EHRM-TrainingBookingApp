@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "name": "EHRM Training Scheduler",
+  "page": {
+    "title": "EHRM Training Scheduler",
+    "supportContact": "Hines Informatics (set the real contact before release)",
+    "pollStatusSeconds": 5
+  },
+  "ingest": {
+    "intervalSeconds": 60
+  },
+  "_notes": "Edit in the dev repo (config/), then publish with scripts/deploy/Publish-ToShare.ps1. No secrets belong in this file; it is readable by every employee."
+}
