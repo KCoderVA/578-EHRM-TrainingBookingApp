@@ -1,24 +1,28 @@
-# Active only when this folder becomes its own repository (GitHub ignores workflows in subfolders).
-name: Lint and test
+# Copyright 2025-2026 Coder, Kyle J. (github.com/KCoderVA). Licensed under the Apache License, Version 2.0.
+# Active only when this folder becomes its own repository (GitHub ignores workflows in subfolders). Until then the
+# parent repository runs the same suite from .github/workflows/standalone-selfscheduler-tests.yml.
+name: Tests
 on:
   push:
   pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
 jobs:
-  parse-and-test:
+  test:
+    name: Tests (${{ matrix.shell }})
     runs-on: windows-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        shell: [powershell, pwsh]   # powershell = Windows PowerShell 5.1, what every staff PC runs
+    defaults:
+      run:
+        shell: ${{ matrix.shell }}
     steps:
       - uses: actions/checkout@v4
-      - name: Parse all scripts (Windows PowerShell 5.1)
-        shell: powershell
+      - name: Run the self-test suite (includes the 5.1 compatibility check)
         run: |
-          $bad = 0
-          Get-ChildItem -Recurse -Include *.ps1 | ForEach-Object {
-            $e = $null; [void][System.Management.Automation.Language.Parser]::ParseFile($_.FullName, [ref]$null, [ref]$e)
-            if ($e) { $e | ForEach-Object { Write-Error "$($_.Extent.File): $($_.Message)" }; $bad++ }
-          }
-          if ($bad) { exit 1 }
-      - name: Pester
-        shell: pwsh
-        run: |
-          Install-Module Pester -MinimumVersion 5.0 -Force -Scope CurrentUser
-          Invoke-Pester ./tests -CI
+          & ./tests/Invoke-SelfTests.ps1 -Concurrency 16
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }

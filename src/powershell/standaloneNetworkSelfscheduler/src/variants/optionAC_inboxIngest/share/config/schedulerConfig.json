@@ -1,13 +1,24 @@
 {
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "name": "EHRM Training Scheduler",
+  "variant": "optionAC_inboxIngest",
   "page": {
     "title": "EHRM Training Scheduler",
     "supportContact": "Hines Informatics (set the real contact before release)",
-    "pollStatusSeconds": 5
+    "pollStatusSeconds": 3,
+    "heartbeatSeconds": 60
+  },
+  "registration": {
+    "closeMinutesBefore": 0,
+    "enforceRoleEligibility": true,
+    "maxSessionsPerSubmission": 12,
+    "allowRegisterOthers": false
   },
   "ingest": {
-    "intervalSeconds": 60
+    "mode": "hybrid",
+    "intervalSeconds": 60,
+    "selfElectAfterSeconds": 10,
+    "staleSeconds": 60
   },
-  "_notes": "Edit in the dev repo (config/), then publish with scripts/deploy/Publish-ToShare.ps1. No secrets belong in this file; it is readable by every employee."
+  "_notes": "Hybrid A/C (inbox + ingest). ingest.mode: hybrid = watchers ingest themselves (C) and a scheduled job may also run (A); scheduledOnly = A only. Every employee can read this file: no secrets."
 }

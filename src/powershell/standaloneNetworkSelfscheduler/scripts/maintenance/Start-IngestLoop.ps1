@@ -7,21 +7,41 @@
 
 <#
 .SYNOPSIS
-  Developer script (option A/C only; option B needs no ingest): runs the ingest job every few seconds until you stop it (Ctrl+C). Run it on ONE machine only.
+  Developer script (option A/C only): ingests the share's inbox every -IntervalSeconds until Ctrl+C.
+.DESCRIPTION
+  In the default "hybrid" mode users' watchers ingest by themselves, so this loop is only a backstop (and is
+  required in "scheduledOnly" mode, i.e. pure option A). Uses the repo's copy of the ingest code, never the
+  share's. The ingest lock means a second copy, or a watcher ingesting at the same moment, simply skips a turn.
+  For unattended use, schedule -Once with Task Scheduler instead of leaving a window open.
 .EXAMPLE
-  .\Start-IngestLoop.ps1 -IntervalSeconds 60
+  .\Start-IngestLoop.ps1 -ShareRoot '\\server\share\Informatics\EHRMScheduler_AC' -IntervalSeconds 60
+.EXAMPLE
+  .\Start-IngestLoop.ps1 -Once
 .NOTES
-  Version 0.1.0. The ingest job also guards itself with a lock file, so an accidental second copy exits quietly.
-  For unattended use, register the single-run script with Task Scheduler instead (see docs/plans).
+  Version 0.3.0. Windows PowerShell 5.1 compatible.
 #>
 [CmdletBinding()]
-param([string]$ShareRoot, [int]$IntervalSeconds = 60)
+param([string]$ShareRoot, [int]$IntervalSeconds = 0, [switch]$Once)
 
-$repo = Resolve-Path (Join-Path $PSScriptRoot '../..')
-if (-not $ShareRoot) { $ShareRoot = (Get-Content (Join-Path $repo 'config/devSettings.local.json') -Raw | ConvertFrom-Json).shareRoot }
-$ingest = Join-Path $ShareRoot 'ingest/Invoke-SchedulerIngest.ps1'
-Write-Host "Ingest loop on $ShareRoot every $IntervalSeconds s. Ctrl+C to stop."
-while ($true) {
-    try { & $ingest -ShareRoot $ShareRoot } catch { Write-Warning $_.Exception.Message }
+$ErrorActionPreference = 'Stop'
+. (Join-Path $PSScriptRoot '../common/DevCommon.ps1')
+$ShareRoot = Resolve-DevShareRoot -ShareRoot $ShareRoot -MustExist
+$variant = Resolve-DevVariant -ShareRoot $ShareRoot
+if ($variant -ne 'optionAC_inboxIngest') { throw "This share runs '$variant'. Only option A/C has an inbox to ingest." }
+$lib = Join-Path (Get-VariantSourceRoot -Variant $variant) 'lib'
+. (Join-Path $lib 'SchedulerCommon.ps1')
+. (Join-Path $lib 'VariantWriter.ps1')
+$cfg = Get-SchedulerConfig -ShareRoot $ShareRoot
+if ($IntervalSeconds -le 0) { $IntervalSeconds = [int](Get-DevSetting 'ingestIntervalSeconds' $cfg.Settings.ingest.intervalSeconds) }
+$cache = New-LedgerCache
+
+if (-not $Once) { Write-Host "Ingesting $ShareRoot every $IntervalSeconds s. Ctrl+C to stop." }
+do {
+    try {
+        $r = Invoke-InboxIngest -Config $cfg -Cache $cache -LockTimeoutSeconds 5 -Trigger 'loop'
+        if (-not $r.Ran) { Write-Host ('{0:HH:mm:ss} skipped (someone else is ingesting)' -f (Get-Date)) }
+        elseif ($r.Files -gt 0) { Write-Host ('{0:HH:mm:ss} {1} file(s), {2} ledger row(s)' -f (Get-Date), $r.Files, $r.Rows) }
+    } catch { Write-Warning $_.Exception.Message }
+    if ($Once) { break }
     Start-Sleep -Seconds $IntervalSeconds
-}
+} while ($true)

@@ -6,20 +6,22 @@ archive/*
 .venv/
 tmp/
 
-# Runtime data and logs on a dev share copy (PII)
+# Runtime data on a dev copy of a share (names and e-mail addresses: never commit)
 src/variants/*/share/data/registrations.ndjson
+src/variants/*/share/data/schedule.json
 src/variants/*/share/data/inbox/*
 src/variants/*/share/data/processed/*
 src/variants/*/share/data/status/*
-src/variants/*/share/data/users/*
-src/variants/*/share/data/ingest.lock
+src/variants/*/share/data/archive/*
+src/variants/*/share/data/snapshots/*
 src/variants/*/share/data/locks/**
-!src/variants/*/share/data/locks/.gitkeep
 src/variants/*/share/logs/*
+# Written on the share by scripts/deploy/Publish-ToShare.ps1
+src/variants/*/share/publish.json
+src/variants/*/share/VERSION
+src/variants/*/share/tools/
 !**/.gitkeep
 
-# Keep sample/reference data
-!src/variants/*/share/data/snapshots/sessions.sample.json
-src/variants/*/share/data/snapshots/sessions.json
+# Keep reference data
 !reference/data/*.csv
 !reference/sharePoint/*.xlsx
