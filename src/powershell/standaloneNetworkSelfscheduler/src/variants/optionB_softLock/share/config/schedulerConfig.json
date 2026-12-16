@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "name": "EHRM Training Scheduler",
+  "page": {
+    "title": "EHRM Training Scheduler",
+    "supportContact": "Hines Informatics (set the real contact before release)",
+    "pollStatusSeconds": 5
+  },
+  "variant": "optionB_softLock",
+  "softLock": {
+    "timeoutSeconds": 60,
+    "staleSeconds": 30,
+    "maxHoldSeconds": 10,
+    "retryMinMs": 150,
+    "retryMaxMs": 400
+  },
+  "_notes": "Edit in the dev repo (config/), then publish with scripts/deploy/Publish-ToShare.ps1. No secrets belong in this file; it is readable by every employee."
+}

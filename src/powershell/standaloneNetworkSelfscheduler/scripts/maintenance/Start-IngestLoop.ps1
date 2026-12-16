@@ -7,7 +7,7 @@
 
 <#
 .SYNOPSIS
-  Developer script: runs the ingest job every few seconds until you stop it (Ctrl+C). Run it on ONE machine only.
+  Developer script (option A/C only; option B needs no ingest): runs the ingest job every few seconds until you stop it (Ctrl+C). Run it on ONE machine only.
 .EXAMPLE
   .\Start-IngestLoop.ps1 -IntervalSeconds 60
 .NOTES

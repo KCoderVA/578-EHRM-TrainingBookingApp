@@ -7,7 +7,7 @@
 
 <#
 .SYNOPSIS
-  Developer script: copies the code in src/share to the share (launcher, watcher, ingest, lib, web, config).
+  Developer script: copies one variant's code (src/variants/<Variant>/share) to the share (launcher, watcher, ingest if the variant has one, lib, web, config).
 .DESCRIPTION
   Never touches the live data (data\, logs\). Existing files are archived under <share>\data\archive\publish_<time>
   before they are overwritten, so a bad publish can be rolled back by copying that folder back.
@@ -17,7 +17,7 @@
   Version 0.1.0 (scaffold, untested against a real share).
 #>
 [CmdletBinding(SupportsShouldProcess)]
-param([string]$ShareRoot)
+param([string]$ShareRoot, [ValidateSet('optionB_softLock', 'optionAC_inboxIngest')][string]$Variant = 'optionB_softLock')
 
 $ErrorActionPreference = 'Stop'
 $repo = Resolve-Path (Join-Path $PSScriptRoot '../..')
@@ -29,12 +29,12 @@ if (-not $ShareRoot) {
 if ([string]::IsNullOrWhiteSpace($ShareRoot) -or $ShareRoot -like '*REPLACE*') { throw 'ShareRoot is not set.' }
 if (-not (Test-Path -LiteralPath $ShareRoot)) { throw "Share root not found: $ShareRoot (run Initialize-ShareLayout.ps1 first)" }
 
-$codeFolders = 'launcher', 'watcher', 'ingest', 'lib', 'web', 'config'
+$codeFolders = 'launcher', 'watcher', 'ingest', 'lib', 'web', 'config'  # missing folders in a variant are skipped
 $stamp = (Get-Date).ToString('yyyyMMdd-HHmmss')
 $backup = Join-Path $ShareRoot "data/archive/publish_$stamp"
 
 foreach ($f in $codeFolders) {
-    $src = Join-Path $repo "src/share/$f"
+    $src = Join-Path $repo "src/variants/$Variant/share/$f"
     $dst = Join-Path $ShareRoot $f
     if (-not (Test-Path $src)) { continue }
     if ((Test-Path $dst) -and $PSCmdlet.ShouldProcess($dst, "archive current copy to $backup")) {
@@ -47,4 +47,4 @@ foreach ($f in $codeFolders) {
 }
 $ver = (Get-Content (Join-Path $repo 'VERSION') -Raw).Trim()
 if ($PSCmdlet.ShouldProcess($ShareRoot, "write VERSION $ver")) { Set-Content -LiteralPath (Join-Path $ShareRoot 'VERSION') -Value $ver -Encoding ASCII }
-Write-Host "Published v$ver to $ShareRoot. Previous copy: $backup"
+Write-Host "Published $Variant v$ver to $ShareRoot. Previous copy: $backup"

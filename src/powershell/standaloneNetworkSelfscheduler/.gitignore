@@ -7,17 +7,19 @@ archive/*
 tmp/
 
 # Runtime data and logs on a dev share copy (PII)
-src/share/data/registrations.ndjson
-src/share/data/inbox/*
-src/share/data/processed/*
-src/share/data/status/*
-src/share/data/users/*
-src/share/data/ingest.lock
-src/share/logs/*
+src/variants/*/share/data/registrations.ndjson
+src/variants/*/share/data/inbox/*
+src/variants/*/share/data/processed/*
+src/variants/*/share/data/status/*
+src/variants/*/share/data/users/*
+src/variants/*/share/data/ingest.lock
+src/variants/*/share/data/locks/**
+!src/variants/*/share/data/locks/.gitkeep
+src/variants/*/share/logs/*
 !**/.gitkeep
 
 # Keep sample/reference data
-!src/share/data/snapshots/sessions.sample.json
-src/share/data/snapshots/sessions.json
+!src/variants/*/share/data/snapshots/sessions.sample.json
+src/variants/*/share/data/snapshots/sessions.json
 !reference/data/*.csv
 !reference/sharePoint/*.xlsx

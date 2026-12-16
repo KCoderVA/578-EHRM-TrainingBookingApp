@@ -3,7 +3,7 @@
 
 # Pester 5 tests for the seat logic. Run: Invoke-Pester .\tests
 BeforeAll {
-    . "$PSScriptRoot\..\src\share\lib\SchedulerCommon.ps1"
+    . "$PSScriptRoot\..\src\variants\optionAC_inboxIngest\share\lib\SchedulerCommon.ps1"
     $script:sessions = @(
         [pscustomobject]@{ sessionKey = 'A'; seatsMax = 2; seatsHeld = 0 },
         [pscustomobject]@{ sessionKey = 'B'; seatsMax = 3; seatsHeld = 1 }
