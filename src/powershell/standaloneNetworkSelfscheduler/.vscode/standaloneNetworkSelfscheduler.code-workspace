@@ -1,0 +1,55 @@
+{
+  "folders": [{ "path": ".." }],
+  "settings": {
+    "files.eol": "\r\n",
+    "powershell.codeFormatting.preset": "OTBS",
+    "files.exclude": { "archive": true },
+    "search.exclude": { "reference": true, "local": true }
+  },
+  "tasks": {
+    "version": "2.0.0",
+    "tasks": [
+      {
+        "label": "Self-tests (Windows PowerShell 5.1)",
+        "type": "shell",
+        "command": "powershell.exe -NoProfile -ExecutionPolicy Bypass -File tests/Invoke-SelfTests.ps1",
+        "options": { "cwd": "${workspaceFolder}" },
+        "group": { "kind": "test", "isDefault": true },
+        "problemMatcher": []
+      },
+      {
+        "label": "Self-tests (PowerShell 7)",
+        "type": "shell",
+        "command": "pwsh -NoProfile -File tests/Invoke-SelfTests.ps1",
+        "options": { "cwd": "${workspaceFolder}" },
+        "group": "test",
+        "problemMatcher": []
+      },
+      {
+        "label": "5.1 compatibility check",
+        "type": "shell",
+        "command": "pwsh -NoProfile -File tests/Test-WindowsPowerShellCompat.ps1",
+        "options": { "cwd": "${workspaceFolder}" },
+        "group": "test",
+        "problemMatcher": []
+      },
+      {
+        "label": "Share health check",
+        "type": "shell",
+        "command": "powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/maintenance/Get-SchedulerHealth.ps1",
+        "options": { "cwd": "${workspaceFolder}" },
+        "problemMatcher": []
+      },
+      {
+        "label": "Workstation readiness (this PC)",
+        "type": "shell",
+        "command": "powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/testing/Test-WorkstationReadiness.ps1",
+        "options": { "cwd": "${workspaceFolder}" },
+        "problemMatcher": []
+      }
+    ]
+  },
+  "extensions": {
+    "recommendations": ["ms-vscode.powershell", "editorconfig.editorconfig", "github.vscode-pull-request-github"]
+  }
+}

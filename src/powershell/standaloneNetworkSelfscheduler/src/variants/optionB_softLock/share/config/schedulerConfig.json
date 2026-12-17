@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 2,
+  "name": "EHRM Training Scheduler",
+  "variant": "optionB_softLock",
+  "page": {
+    "title": "EHRM Training Scheduler",
+    "supportContact": "Hines Informatics (set the real contact before release)",
+    "pollStatusSeconds": 3,
+    "heartbeatSeconds": 60
+  },
+  "registration": {
+    "closeMinutesBefore": 0,
+    "enforceRoleEligibility": true,
+    "maxSessionsPerSubmission": 12,
+    "allowRegisterOthers": false
+  },
+  "softLock": {
+    "timeoutSeconds": 90,
+    "staleSeconds": 30,
+    "maxHoldSeconds": 10,
+    "retryMinMs": 150,
+    "retryMaxMs": 400,
+    "ticketRefreshSeconds": 5
+  },
+  "_notes": "Option B (soft-lock direct write). Edit in the dev repo, then publish with scripts/deploy/Publish-ToShare.ps1. Every employee can read this file: no secrets."
+}

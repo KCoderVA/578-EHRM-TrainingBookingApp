@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 2,
+  "name": "EHRM Training Scheduler",
+  "variant": "optionAC_inboxIngest",
+  "page": {
+    "title": "EHRM Training Scheduler",
+    "supportContact": "Hines Informatics (set the real contact before release)",
+    "pollStatusSeconds": 3,
+    "heartbeatSeconds": 60
+  },
+  "registration": {
+    "closeMinutesBefore": 0,
+    "enforceRoleEligibility": true,
+    "maxSessionsPerSubmission": 12,
+    "allowRegisterOthers": false
+  },
+  "ingest": {
+    "mode": "hybrid",
+    "intervalSeconds": 60,
+    "selfElectAfterSeconds": 10,
+    "staleSeconds": 60
+  },
+  "_notes": "Hybrid A/C (inbox + ingest). ingest.mode: hybrid = watchers ingest themselves (C) and a scheduled job may also run (A); scheduledOnly = A only. Every employee can read this file: no secrets."
+}

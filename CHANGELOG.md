@@ -9,7 +9,8 @@ Component versions (Canvas app, each flow, SharePoint assets, etc.) are tracked 
 ## [Unreleased]
 
 ### Added
-- (Add changes here before the next release.)
+- New standalone subcomponent `src/powershell/standaloneNetworkSelfscheduler/` (component v0.3.0, pre-alpha): staff double-click a shortcut on the network share, their own PC runs a small loopback watcher, and the Schedule Explorer page registers them with live seats, a waitlist and cancellation (no install, no admin rights, Windows PowerShell 5.1). Seats are derived from an append-only ledger; two write-model variants (soft-lock direct write, primary; inbox + ingest) share identical code apart from one writer file and will be compared in a pilot. Includes developer scripts (initialize, publish with tamper detection, schedule seeding, shortcut, health check, daily backups, CSV exports, workstation readiness, multi-PC stress test), a 56-case self-test suite, ADRs, runbooks and an API reference. Independent of the live app (no existing files changed) and intended to become its own repository.
+- New workflow `.github/workflows/standalone-selfscheduler-tests.yml`: runs the subcomponent's self-tests on `windows-latest` under Windows PowerShell 5.1 and PowerShell 7 when files under `src/powershell/standaloneNetworkSelfscheduler/` change.
 
 ### Changed
 - (Add changes here before the next release.)

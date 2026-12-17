@@ -1,0 +1,28 @@
+# Copyright 2025-2026 Coder, Kyle J. (github.com/KCoderVA). Licensed under the Apache License, Version 2.0.
+# Active only when this folder becomes its own repository (GitHub ignores workflows in subfolders). Until then the
+# parent repository runs the same suite from .github/workflows/standalone-selfscheduler-tests.yml.
+name: Tests
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test:
+    name: Tests (${{ matrix.shell }})
+    runs-on: windows-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        shell: [powershell, pwsh]   # powershell = Windows PowerShell 5.1, what every staff PC runs
+    defaults:
+      run:
+        shell: ${{ matrix.shell }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run the self-test suite (includes the 5.1 compatibility check)
+        run: |
+          & ./tests/Invoke-SelfTests.ps1 -Concurrency 16
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }

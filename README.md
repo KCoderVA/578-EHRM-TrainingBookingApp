@@ -50,6 +50,7 @@ This repository contains the **unpacked (source-controlled)** Microsoft Power Pl
   - SharePoint lists/search config: [src/sharePoint/](src/sharePoint/)
   - Analytics (Power BI, SQL & TMS): [src/analytics/](src/analytics/)
   - Scripts, hooks & tools (incl. the Super User Registration dashboard): [src/scripts/](src/scripts/)
+  - Standalone network self-scheduler (*in development*, component v0.3.0, independent of the live app and planned to become its own repository): [src/powershell/standaloneNetworkSelfscheduler/](src/powershell/standaloneNetworkSelfscheduler/) — staff register from a shortcut on the network share through a small local PowerShell watcher, with live seats and a waitlist
 - `config/` — architecture notes, runbooks, environment templates, and tooling helpers *(git-ignored as of v0.3.6; local-only)*
 - [docs/](docs/) — public project docs (status, release notes, security, contributors)
 - [assets/](assets/) — images/branding used by docs

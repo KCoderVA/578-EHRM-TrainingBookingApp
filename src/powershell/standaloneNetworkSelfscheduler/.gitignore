@@ -1,0 +1,27 @@
+# Local-only
+config/devSettings.local.json
+local/
+archive/*
+!archive/.gitkeep
+.venv/
+tmp/
+
+# Runtime data on a dev copy of a share (names and e-mail addresses: never commit)
+src/variants/*/share/data/registrations.ndjson
+src/variants/*/share/data/schedule.json
+src/variants/*/share/data/inbox/*
+src/variants/*/share/data/processed/*
+src/variants/*/share/data/status/*
+src/variants/*/share/data/archive/*
+src/variants/*/share/data/snapshots/*
+src/variants/*/share/data/locks/**
+src/variants/*/share/logs/*
+# Written on the share by scripts/deploy/Publish-ToShare.ps1
+src/variants/*/share/publish.json
+src/variants/*/share/VERSION
+src/variants/*/share/tools/
+!**/.gitkeep
+
+# Keep reference data
+!reference/data/*.csv
+!reference/sharePoint/*.xlsx

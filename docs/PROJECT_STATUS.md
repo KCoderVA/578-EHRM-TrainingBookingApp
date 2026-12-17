@@ -204,6 +204,7 @@ Before tagging/publishing a release:
 
 ## Next steps / roadmap (high level)
 
+- **Pilot the standalone network self-scheduler** (`src/powershell/standaloneNetworkSelfscheduler/`, component v0.3.0, draft PR #37, not part of a release yet) — built and tested locally (56 self-tests, browser end-to-end). Next: run it on a VA workstation (Windows PowerShell 5.1, listener rights, AppLocker / execution policy), get OIT and Privacy Officer answers, then the test-share pilot that chooses between the two write models. See its `docs/runbooks/v0.3.0_pilotAndAbTestPlan.md` and `docs/research/v0.3.0_openQuestions.md`.
 - **Harden the new TMS ingestion flow** — validate the exact report filename/subject, move attachment-dependent parsing inside the CSV branch, format archive timestamps safely, add explicit failure notifications, and decide whether to complete or remove the currently unused parsing branch. Also decide which development-snapshot features (subject filter, archive `.xlsx`, Power BI dataset refresh / goal check-ins, admin Teams alert — see the unreleased v1.3.0 / v1.3.6 snapshots) graduate into the next released TMS flow version.
 - **Validate reporting operations** — run edge-case attachment tests, reconcile SharePoint row/header counts to TMS, confirm archive creation/retention, and verify the separately scheduled Power BI refresh.
 - Populate `DeskAccessControl` list with correct `AccessLevel_Text` values for all intended users, and decide the unknown-user default (currently `User`, ideally `AccessDenied`) to fully activate the RBAC system.

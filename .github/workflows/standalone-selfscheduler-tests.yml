@@ -1,0 +1,70 @@
+# ============================================================================
+# WORKFLOW: Standalone Network Self-Scheduler tests
+# ============================================================================
+#
+# PURPOSE:
+#   Runs the self-contained test suite of the standalone network-drive
+#   self-scheduler subcomponent (src/powershell/standaloneNetworkSelfscheduler)
+#   on a Windows runner, under BOTH Windows PowerShell 5.1 (what every VA
+#   workstation runs) and PowerShell 7. It is the only place the subcomponent's
+#   code runs on real Windows PowerShell 5.1 before a pilot.
+#
+# SCOPE:
+#   Only triggers when files of that subcomponent (or this workflow) change.
+#   It does not touch, build or deploy anything else in the repository.
+#   When the subcomponent becomes its own repository, its own
+#   .github/workflows/lint.yml takes over and this file can be deleted.
+#
+# WHAT IT CANNOT PROVE:
+#   GitHub runners are administrators on a local disk, so non-admin listener
+#   rules, AppLocker / Constrained Language Mode and a real SMB file share still
+#   need scripts/testing/Test-WorkstationReadiness.ps1 and
+#   scripts/testing/Invoke-ShareStressTest.ps1 on facility PCs.
+# ============================================================================
+
+name: Standalone Self-Scheduler tests
+
+permissions:
+  contents: read
+
+on:
+  pull_request:
+    branches: ["main"]
+    paths:
+      - "src/powershell/standaloneNetworkSelfscheduler/**"
+      - ".github/workflows/standalone-selfscheduler-tests.yml"
+  push:
+    branches: ["main"]
+    paths:
+      - "src/powershell/standaloneNetworkSelfscheduler/**"
+      - ".github/workflows/standalone-selfscheduler-tests.yml"
+  workflow_dispatch:
+
+concurrency:
+  group: selfscheduler-tests-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: Tests (${{ matrix.shell == 'powershell' && 'Windows PowerShell 5.1' || 'PowerShell 7' }})
+    runs-on: windows-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        shell: [powershell, pwsh]
+    defaults:
+      run:
+        shell: ${{ matrix.shell }}
+        working-directory: src/powershell/standaloneNetworkSelfscheduler
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Show PowerShell version
+        run: $PSVersionTable | Format-Table -AutoSize | Out-String -Width 200
+
+      - name: Run the self-test suite
+        run: |
+          & ./tests/Invoke-SelfTests.ps1 -Concurrency 16
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
