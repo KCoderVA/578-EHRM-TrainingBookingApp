@@ -19,6 +19,26 @@ Component versions (Canvas app, each flow, SharePoint assets, etc.) are tracked 
 
 ---
 
+## [1.8.43] - 2026-12-16
+
+> Release type: Feature (Schedule Explorer v9 two-step role picker + redesigned master schedule workbook with counted seats)
+>
+> **Easier role picking and a safer seat design.** Staff now pick an *area* first and then their exact EHRM role from a short list, so a Mental Health Nurse no longer lands on *Inpatient Nurse* by mistake. The new schedule workbook shows how to count class seats from a registration log instead of adding and subtracting them on many role rows, so 25–50 people submitting at once cannot overwrite each other. The workbook is a design and import template; the canvas app and flows are not changed in this release.
+
+### Added
+- **Schedule Explorer v9 (`docs/index.html`) — two-step EHRM role picker:** staff now pick an **area** first (16 areas such as *Nursing*, *Scheduling, Front Desk & Clerks*, *Physicians & Providers*), then their exact EHRM role from a short list grouped by specialty or job family. *Most common* roles (e.g. general MSA, Inpatient Nurse, Mental Health Nurse, Primary Care Provider) come first, each area shows guidance (for example, inpatient psychiatric nurses pick *Mental Health Nurse*, not *Inpatient Nurse*), each role shows a "pick this if" line and the roles with the same classes, and rare one-off roles go in a final *Specialized roles* section. The search box searches every role by name and keyword (e.g. "scheduler", "ICU"). Navigation only: role names, sessions, seats and role-to-class data are unchanged.
+- **Role taxonomy data (`src/scripts/python/learningLabExplorer/data/`):** `v1.8.42_roleTopics.csv` (picker areas and guidance), `v1.8.42_roleTaxonomy.csv` (all 199 official roles with area, also-listed areas, job family, specialty, care setting, most-common flag, pick-this-if text, search keywords, consolidation group, recommendation and issue notes, plus computed session/class counts, class list and roles with an identical class list) and `v1.8.42_explorerRoleSessions.csv` (the page's embedded data extracted as one row per role per session, with the taxonomy columns). `.gitignore` now publishes these CSVs (they hold only public role and class names).
+- **Redesigned master schedule workbook (`src/sharePoint/list/users_MasterScheduleList/v1.8.42_userMasterScheduleListRedesign.xlsx`), built by the new `src/scripts/python/learningLabExplorer/buildMasterScheduleWorkbook.py` (needs `openpyxl`):** every User_MasterScheduleList row (1,010 role rows, 250 sessions, rebuilt from `docs/index.html`; `--schedule <csv>` keeps every original column and writes to a git-ignored `local/` folder) plus topic, job family, specialty and care-setting columns, a Teams link placeholder, and a list of registered student e-mails. Seats are now **counted, not incremented**: one row per session (`Sessions`, proposed list `User_TrainingSessions`) owns the seat numbers, and `SeatsTaken`/`SeatsAvailable`/`SeatsWaitlisted` are counted from a `Registrations` log (the Desk Reservations rows), with registrations over capacity flagged for the waitlist. The `README` sheet describes the proposed concurrency-safe process for 25–50 users at once: SUBMIT only creates the reservation, and one Power Automate flow running one copy at a time recounts seats, waitlists anyone over capacity and writes the e-mail list. The canvas app and flows are not changed yet.
+- **`buildLearningLabExplorer.py` options:** `--from-html` (rebuild from an existing page without the schedule CSVs), `--topics` / `--taxonomy`, `--update-taxonomy` and `--export-sessions`.
+
+### Changed
+- **`buildLearningLabExplorer.py` template synced with the hand-edited page:** `docs/index.html` had been edited by hand (dark-mode toggle, VA logo in the top bar, new hero steps and colors), which the next rebuild would have undone. The script's template is now that page, so rebuilds keep those changes.
+
+### Fixed
+- **`buildLearningLabExplorer.py`:** default paths now resolve on Linux/macOS as well as Windows.
+
+---
+
 ## [1.8.42] - 2026-12-15
 
 > Release type: Feature (Schedule Explorer v8 from colleague feedback + canvas app v1.8.40 → v1.8.42 virtual Microsoft Teams classes)

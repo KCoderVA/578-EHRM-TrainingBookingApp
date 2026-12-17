@@ -57,7 +57,9 @@ src/scripts/
 │       └── sharePoint/                        exportSuperUserListData.ps1, sharePointListWebRequest.ps1
 ├── python/
 │   ├── learningLabExplorer/
-│   │   └── buildLearningLabExplorer.py        builds docs/index.html (Learning Lab class registration page)
+│   │   ├── buildLearningLabExplorer.py        builds docs/index.html (Learning Lab class registration page)
+│   │   ├── buildMasterScheduleWorkbook.py     builds the redesigned master schedule .xlsx (sessions, seat counts, registrations)
+│   │   └── data/                              v*_roleTopics.csv, v*_roleTaxonomy.csv (role picker areas), v*_explorerRoleSessions.csv
 │   ├── userGuide/
 │   │   └── buildRegistrationGuide.py          builds docs/userGuides/ (registration user guide + app Help text)
 │   └── local/                                 ── git-ignored ──
@@ -123,6 +125,21 @@ in the script, so **edit the script and rerun it — never edit `docs/index.html
 **Explorer v8** (shopping-style *My Class List*, *Proceed to Checkout* that clears the list, *My Active Classes* link,
 CST/CDT times, virtual Microsoft Teams classes for building 888/999 with the optional `VirtualEvent_TeamsLink_url` link,
 and a fresh start on every visit: nothing is saved in the browser, and old `llRegistration_*` keys are deleted on load).
+**Explorer v9** (unreleased) adds a **two-step role picker**. Step 1: pick an area (Nursing, Scheduling, Physicians, ...)
+or search every role by name and keyword. Step 2: the area's roles, grouped by specialty or job family, with *Most common*
+roles first, a one-line "pick this if", "Same classes as" hints, and rare one-off roles in a final *Specialized roles*
+section. The areas come from [`data/v*_roleTopics.csv`](python/learningLabExplorer/data/) and each role's area, specialty,
+keywords and consolidation notes from `data/v*_roleTaxonomy.csv` (newest version prefix wins). This is navigation only:
+the official role names, sessions, seats and role-to-class data are unchanged, so the Training App deep link still matches.
+
+```powershell
+# Rebuild from the page itself (no schedule CSVs needed), e.g. after editing the taxonomy CSVs
+python src\scripts\python\learningLabExplorer\buildLearningLabExplorer.py --from-html docs\index.html
+# Refresh the computed taxonomy columns (session/class counts, identical class lists) and add rows for new roles
+python src\scripts\python\learningLabExplorer\buildLearningLabExplorer.py --from-html docs\index.html --update-taxonomy
+# Write the one-row-per-role-per-session extract with the taxonomy columns
+python src\scripts\python\learningLabExplorer\buildLearningLabExplorer.py --from-html docs\index.html --export-sessions
+```
 
 ```powershell
 python src\scripts\python\learningLabExplorer\buildLearningLabExplorer.py
@@ -135,6 +152,25 @@ the classes that still have no description. Page images are embedded from
 [`assets/images/learningLabExplorer/`](../../assets/images/learningLabExplorer/) (override with `--images`): web-sized copies of
 `assets/images/logos/banner_HinesVA.png`, `23715-Hines-Site-Theme-DASH-cheetah_14x9-SCREEN.png`, the seal cropped from the banner,
 and `Hines Analytics Logo/SVG/...-IM-07.svg`. Replace a file with the same name to change an image.
+
+### Master schedule workbook generator
+
+[`python/learningLabExplorer/buildMasterScheduleWorkbook.py`](python/learningLabExplorer/buildMasterScheduleWorkbook.py) (unreleased)
+writes `src/sharePoint/list/users_MasterScheduleList/v<VERSION>_userMasterScheduleListRedesign.xlsx`: the
+User_MasterScheduleList rows with the role picker's topic columns, a Teams link placeholder, the registered students'
+e-mails, and seat counts that are **counted** from a registrations log instead of being added and subtracted on every
+role row. Sheets: `README` (the design), `Sessions` (one row per class session, owns the seats), `SessionRoles` (the
+original list, one row per role per session), `Registrations`, `Roles`, `Topics` and `ColumnGuide`. Needs `openpyxl`
+(`pip install openpyxl`).
+
+```powershell
+python src\scripts\python\learningLabExplorer\buildMasterScheduleWorkbook.py
+python src\scripts\python\learningLabExplorer\buildMasterScheduleWorkbook.py --schedule <User_MasterScheduleList.csv>
+```
+
+Without `--schedule` the rows are rebuilt from `docs/index.html`, so columns the page does not hold (original row
+numbers, student/change-consultant columns) are blank or rebuilt. With `--schedule` every column of the export is kept and
+the file goes to the git-ignored `local/` subfolder, because the export may hold student e-mails.
 
 ### Learning Lab registration user guide generator
 

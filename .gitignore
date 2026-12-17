@@ -150,6 +150,12 @@ src/**/.zip/**
 *.xlsm
 *.xlsb
 *.ods
+# Published on purpose: the registration page's role taxonomy and its role-by-session
+# extract hold only role and class names that docs/index.html already shows publicly.
+!src/scripts/python/learningLabExplorer/data/*.csv
+# The redesigned schedule workbook rebuilt from docs/index.html (no student data; built from a real
+# CSV export it goes to users_MasterScheduleList/local/ and stays ignored).
+!src/sharePoint/list/users_MasterScheduleList/v*_userMasterScheduleListRedesign.xlsx
 
 # ------------------------------------------------------------
 # 10. TMS area — FULL deny-all (work-in-progress, NOT for public
