@@ -59,6 +59,21 @@ per-list `*.url` view shortcuts, and (when present) `searchConfig/SearchConfigur
 | `SuperUserList` | `list/superUserList/` | Super User roster; bulk-synced into `DeskAccessControl` by the app. |
 | `backupList_DeskReservations` | `list/backupList_DeskReservations/` | Redundant reservation records written by the `CreateBackups` flow from confirmation emails. |
 
+### Proposed seat tracking redesign (not deployed)
+
+Today SUBMIT reads the seat counts and writes `live+1` back to every role row of the class. When two people submit at the
+same moment, both read the same count and one seat is lost. The proposed fix is in
+[`list/users_MasterScheduleList/v1.8.42_userMasterScheduleListRedesign.xlsx`](list/users_MasterScheduleList/) (`README`
+and `ColumnGuide` sheets):
+
+- a new `User_TrainingSessions` list with **one row per class session** that owns `SeatsMax`, `SeatsTaken`,
+  `SeatsAvailable`, `SeatsWaitlisted`, the Teams link and the registered students' e-mails;
+- two new `Desk Reservations` columns, `reservationSessionKey_text` (indexed) and `RegistrationStatus_text`
+  (Active / Waitlisted / Cancelled);
+- SUBMIT only creates the reservation row; one Power Automate flow with concurrency set to 1 **recounts** each session from
+  its reservations, waitlists anyone over capacity and writes the totals. Recounting gives the same answer however often
+  it runs, so overlapping submits cannot leave wrong numbers.
+
 ## National EHRM reference lists (read-only) — site `vacoehrmioeue/Sandbox`
 
 Each folder holds a tracked `*.url` shortcut to the live list view plus a git-ignored `local/` CSV/IQY
