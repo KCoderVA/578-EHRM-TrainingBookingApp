@@ -59,7 +59,7 @@ jobs:
         working-directory: src/powershell/standaloneNetworkSelfscheduler
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Show PowerShell version
         run: $PSVersionTable | Format-Table -AutoSize | Out-String -Width 200
