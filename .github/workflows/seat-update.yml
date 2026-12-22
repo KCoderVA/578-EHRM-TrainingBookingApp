@@ -1,0 +1,93 @@
+# Save as .github/workflows/seat-update.yml in the repo.
+# Triggered when the Power Automate flow opens an issue titled "[seat-update] ...".
+# Commits seats.json (read by index.html) to main, then closes the issue.
+name: Seat update from issue
+
+on:
+  issues:
+    types: [opened]
+
+permissions:
+  contents: write
+  issues: write
+  pages: write
+
+concurrency:
+  group: seat-update
+  cancel-in-progress: false
+
+jobs:
+  apply:
+    # Public repo: anyone can open issues, so only trust the repo owner's account + the title prefix.
+    if: github.event.issue.user.login == 'KCoderVA' && startsWith(github.event.issue.title, '[seat-update]')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Validate issue body and write seats.json
+        env:
+          EVENT_PATH: ${{ github.event_path }}   # body is read from the event file, never interpolated into a shell
+        run: |
+          python3 - <<'PY'
+          import json, os, re, sys
+          ev = json.load(open(os.environ['EVENT_PATH']))
+          body = ev['issue']['body'] or ''
+          m = re.search(r'```json\s*(\{.*?\})\s*```', body, re.S)
+          if not m: sys.exit('No JSON block found in issue body')
+          data = json.loads(m.group(1))
+          html = open('index.html', encoding='utf-8').read()
+          dm = re.search(r'const DATA = (\{.*?\});\r?\n', html, re.S)
+          sessions = json.loads(dm.group(1))['sessions']
+          cap = {'|'.join([s['sc'], s['d'], s['st'], s['rnum']]): s['cap'] for s in sessions}
+          taken = data.get('taken')
+          if not isinstance(taken, list): sys.exit('taken must be a list')
+          clean, seen = [], set()
+          for x in taken:
+              k, n = x.get('key'), x.get('n')
+              if k not in cap: sys.exit(f'Unknown session key: {k!r}')
+              if k in seen: sys.exit(f'Duplicate key: {k!r}')
+              if not isinstance(n, int) or n < 0 or n > cap[k]: sys.exit(f'Bad count for {k!r}: {n!r}')
+              seen.add(k); clean.append({'key': k, 'n': n})
+          out = {'asOfText': str(data.get('asOfText', ''))[:60], 'asOf': str(data.get('asOf', ''))[:40], 'taken': sorted(clean, key=lambda x: x['key'])}
+          json.dump(out, open('seats.json', 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
+          print(f'seats.json written: {len(clean)} sessions with registrations')
+          PY
+
+      - name: Commit and push if changed
+        id: commit
+        run: |
+          git config user.name  "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add seats.json
+          if git diff --cached --quiet; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          else
+            git commit -m "Update seat counts from issue #${{ github.event.issue.number }}"
+            git pull --rebase origin main
+            git push origin HEAD:main
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Ask GitHub Pages to rebuild (pushes by GITHUB_TOKEN may not trigger it)
+        if: steps.commit.outputs.changed == 'true'
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X POST "repos/${{ github.repository }}/pages/builds"
+
+      - name: Comment and close issue
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CHANGED: ${{ steps.commit.outputs.changed }}
+          JOB: ${{ job.status }}
+        run: |
+          if [ "$JOB" = "success" ]; then
+            msg=$([ "$CHANGED" = "true" ] && echo "seats.json updated and pushed to main." || echo "No change in seat counts; nothing committed.")
+            gh issue comment ${{ github.event.issue.number }} --repo "${{ github.repository }}" --body "$msg"
+            gh issue close   ${{ github.event.issue.number }} --repo "${{ github.repository }}"
+          else
+            gh issue comment ${{ github.event.issue.number }} --repo "${{ github.repository }}" --body "Seat update FAILED validation or push. See the Actions run log. Issue left open."
+          fi
