@@ -79,6 +79,7 @@ VS Code tasks are defined in [.vscode/tasks.json](.vscode/tasks.json).
 ## Documentation
 
 - Learning Lab class registration page (GitHub Pages; generated, do not edit by hand): [docs/index.html](docs/index.html) — rebuild with [`src/scripts/python/learningLabExplorer/buildLearningLabExplorer.py`](src/scripts/python/learningLabExplorer/buildLearningLabExplorer.py)
+- Seat-count sync: [`.github/workflows/seat-update.yml`](.github/workflows/seat-update.yml) validates the `[seat-update]` issue payload against the published session catalog before updating [`docs/seats.json`](docs/seats.json).
 - Project status / release readiness: [docs/PROJECT_STATUS.md](docs/PROJECT_STATUS.md)
 - Power Automate flows (all five, including the Student 1-Week Reminder flow): [src/powerAutomate/README.md](src/powerAutomate/README.md)
 - Scripts, hooks & the Super User Registration dashboard: [src/scripts/README.md](src/scripts/README.md)
