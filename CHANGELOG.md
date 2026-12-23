@@ -16,7 +16,7 @@ Component versions (Canvas app, each flow, SharePoint assets, etc.) are tracked 
 - (Add changes here before the next release.)
 
 ### Fixed
-- (Add fixes here before the next release.)
+- **Seat update workflow:** reconciles stale start-time keys only when class, date, and room identify exactly one catalog session; merges those counts and validates the combined total against capacity. Ambiguous, unknown, duplicate-input, or over-capacity data still fails validation.
 
 ---
 
