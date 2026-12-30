@@ -1,11 +1,19 @@
-# Save as .github/workflows/seat-update.yml in the repo.
-# Triggered when the Power Automate flow opens an issue titled "[seat-update] ...".
-# Commits docs/seats.json (read by docs/index.html, which is what GitHub Pages serves) to main, then closes the issue.
+# Copyright 2026 Coder, Kyle J. (github.com/KCoderVA)
+#
+# Licensed under the Apache License, Version 2.0 (the "License"); you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at http://www.apache.org/licenses/LICENSE-2.0
+# Unless required by applicable law or agreed to in writing, software distributed under the License is distributed on an
+# "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+
+# Triggered when the Power Automate flow opens (or someone reopens) an issue titled "[seat-update] ...".
+# .github/scripts/applySeatUpdate.py writes docs/seats.json (the first data source of docs/index.html) and the
+# fallback counts embedded in docs/index.html; the workflow commits them to main and closes the issue.
+# Runs only on the public github.com mirror; the enterprise (va.ghe.com) copy of this file stays inert.
 name: Seat update from issue
 
 on:
   issues:
-    types: [opened]
+    types: [opened, reopened]
 
 permissions:
   contents: write
@@ -19,56 +27,41 @@ concurrency:
 jobs:
   apply:
     # Public repo: anyone can open issues, so only trust the repo owner's account + the title prefix.
-    if: github.event.issue.user.login == 'KCoderVA' && startsWith(github.event.issue.title, '[seat-update]')
+    if: github.server_url == 'https://github.com' && github.event.issue.user.login == 'KCoderVA' && startsWith(github.event.issue.title, '[seat-update]')
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           ref: main
 
-      - name: Validate issue body and write docs/seats.json
-        env:
-          EVENT_PATH: ${{ github.event_path }}   # body is read from the event file, never interpolated into a shell
-        run: |
-          python3 - <<'PY'
-          import json, os, re, sys
-          ev = json.load(open(os.environ['EVENT_PATH']))
-          body = ev['issue']['body'] or ''
-          m = re.search(r'```json\s*(\{.*?\})\s*```', body, re.S)
-          if not m: sys.exit('No JSON block found in issue body')
-          data = json.loads(m.group(1))
-          html = open('docs/index.html', encoding='utf-8').read()
-          dm = re.search(r'const DATA = (\{.*?\});\r?\n', html, re.S)
-          sessions = json.loads(dm.group(1))['sessions']
-          cap = {'|'.join([s['sc'], s['d'], s['st'], s['rnum']]): s['cap'] for s in sessions}
-          taken = data.get('taken')
-          if not isinstance(taken, list): sys.exit('taken must be a list')
-          clean, seen = [], set()
-          for x in taken:
-              k, n = x.get('key'), x.get('n')
-              if k not in cap: sys.exit(f'Unknown session key: {k!r}')
-              if k in seen: sys.exit(f'Duplicate key: {k!r}')
-              if not isinstance(n, int) or n < 0 or n > cap[k]: sys.exit(f'Bad count for {k!r}: {n!r}')
-              seen.add(k); clean.append({'key': k, 'n': n})
-          out = {'asOfText': str(data.get('asOfText', ''))[:60], 'asOf': str(data.get('asOf', ''))[:40], 'taken': sorted(clean, key=lambda x: x['key'])}
-          json.dump(out, open('docs/seats.json', 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
-          print(f'docs/seats.json written: {len(clean)} sessions with registrations')
-          PY
-
-      - name: Commit and push if changed
+      - name: Apply the issue body to docs/seats.json and docs/index.html, then push
         id: commit
+        env:
+          ISSUE: ${{ github.event.issue.number }}
+          REPORT: ${{ runner.temp }}/seat-report.md
+        # The issue body is read from the event file (EVENT_PATH), never interpolated into a shell.
         run: |
           git config user.name  "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -f docs/seats.json   # -f in case .gitignore excludes data files
-          if git diff --cached --quiet; then
-            echo "changed=false" >> "$GITHUB_OUTPUT"
-          else
-            git commit -m "Update seat counts from issue #${{ github.event.issue.number }}"
-            git pull --rebase origin main
-            git push origin HEAD:main
-            echo "changed=true" >> "$GITHUB_OUTPUT"
-          fi
+          export EVENT_PATH="$GITHUB_EVENT_PATH"
+          # If main moves while this runs, start again from the new main instead of merging generated files.
+          for attempt in 1 2 3; do
+            git fetch origin main
+            git reset --hard origin/main
+            python3 .github/scripts/applySeatUpdate.py --report "$REPORT"
+            git add -f docs/seats.json docs/index.html   # -f in case .gitignore excludes data files
+            if git diff --cached --quiet; then
+              echo "changed=false" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+            git commit -m "Update seat counts from issue #$ISSUE"
+            if git push origin HEAD:main; then
+              echo "changed=true" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+            sleep 10
+          done
+          exit 1
 
       - name: Ask GitHub Pages to rebuild (pushes by GITHUB_TOKEN may not trigger it)
         if: steps.commit.outputs.changed == 'true'
@@ -77,17 +70,31 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: gh api -X POST "repos/${{ github.repository }}/pages/builds"
 
-      - name: Comment and close issue
+      - name: Comment and close this issue and any older seat-update issues
         if: always()
         env:
           GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          ISSUE: ${{ github.event.issue.number }}
           CHANGED: ${{ steps.commit.outputs.changed }}
           JOB: ${{ job.status }}
+          REPORT: ${{ runner.temp }}/seat-report.md
         run: |
-          if [ "$JOB" = "success" ]; then
-            msg=$([ "$CHANGED" = "true" ] && echo "seats.json updated and pushed to main." || echo "No change in seat counts; nothing committed.")
-            gh issue comment ${{ github.event.issue.number }} --repo "${{ github.repository }}" --body "$msg"
-            gh issue close   ${{ github.event.issue.number }} --repo "${{ github.repository }}"
-          else
-            gh issue comment ${{ github.event.issue.number }} --repo "${{ github.repository }}" --body "Seat update FAILED validation or push. See the Actions run log. Issue left open."
+          report=$(cat "$REPORT" 2>/dev/null || true)
+          if [ "$JOB" != "success" ]; then
+            gh issue comment "$ISSUE" --body "Seat update FAILED; the issue is left open. See the Actions run log.
+
+          $report"
+            exit 0
           fi
+          msg=$([ "$CHANGED" = "true" ] && echo "Seat data updated and pushed to main." || echo "Nothing to change; nothing committed.")
+          gh issue comment "$ISSUE" --body "$msg
+
+          $report"
+          gh issue close "$ISSUE"
+          # Each update is a full snapshot, so older open seat-update issues are obsolete.
+          gh issue list --state open --author KCoderVA --limit 500 --json number,title \
+            --jq ".[] | select(.number < $ISSUE and (.title | startswith(\"[seat-update]\"))) | .number" |
+          while read -r old; do
+            gh issue close "$old" --comment "Superseded by #$ISSUE." || true
+          done
