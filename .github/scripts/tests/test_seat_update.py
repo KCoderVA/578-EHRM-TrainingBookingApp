@@ -62,6 +62,30 @@ class NormalizeTakenTests(unittest.TestCase):
             ],
         )
 
+    def test_new_allergist_alias_from_later_issue_is_canonicalized(self):
+        sessions = [
+            {
+                "sc": "Allergist",
+                "d": "2027-02-22",
+                "st": "08:00",
+                "rnum": "221",
+                "cap": 10,
+            }
+        ]
+        clean, normalized = normalize_taken(
+            [{"key": "Allergist|2027-02-22|07:00|221", "n": 1}],
+            sessions,
+        )
+
+        self.assertEqual(
+            clean,
+            [{"key": "Allergist|2027-02-22|08:00|221", "n": 1}],
+        )
+        self.assertEqual(
+            normalized,
+            [("Allergist|2027-02-22|07:00|221", "Allergist|2027-02-22|08:00|221")],
+        )
+
     def test_unknown_and_ambiguous_keys_are_rejected(self):
         with self.assertRaisesRegex(SystemExit, "no matching session"):
             normalize_taken(
